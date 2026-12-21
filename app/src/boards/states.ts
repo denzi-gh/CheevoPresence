@@ -6,6 +6,8 @@ import type {
   Settings,
   Snapshot,
   Status,
+  UpdateStatus,
+  Updates,
 } from "../backend";
 
 export interface BoardState {
@@ -13,6 +15,7 @@ export interface BoardState {
   account: Account;
   settings: Settings;
   activity: { playing: Activity; developing: Activity };
+  updates: Updates;
   tab: "presence" | "account" | "app" | "logs";
 }
 
@@ -106,10 +109,17 @@ function state(changes: Partial<BoardState> = {}): BoardState {
     account: ACCOUNT,
     settings: SETTINGS,
     activity: { playing: PLAYING, developing: DEVELOPING },
+    updates: updates({ kind: "up_to_date" }),
     tab: "presence",
     ...changes,
   };
 }
+
+function updates(status: UpdateStatus): Updates {
+  return { status, last_check: at("13:04") };
+}
+
+const AVAILABLE = updates({ kind: "available", version: "2.1.0" });
 
 function gone(status: Status, wait_seconds: number | null = 60): Snapshot {
   return { ...NO_GAME, status, wait_seconds };
@@ -138,7 +148,17 @@ const LONG_GAME: Snapshot = {
 export const STATES: Record<string, BoardState> = {
   "G-Presence": state(),
   "G-Account": state({ tab: "account" }),
-  "G-App": state({ tab: "app" }),
+  "G-App": state({ tab: "app", updates: AVAILABLE }),
+  "G-Updating": state({
+    tab: "app",
+    updates: updates({ kind: "downloading", version: "2.1.0", percent: 17 }),
+  }),
+  "G-UpdateFailed": state({
+    tab: "app",
+    updates: updates({ kind: "failed", version: "2.1.0", reason: "wrong_signature" }),
+  }),
+  "N-PresenceDot": state({ updates: AVAILABLE }),
+  "N-UpToDate": state({ tab: "app" }),
   "G-Logs": state({
     tab: "logs",
     snapshot: gone({ kind: "ra_failed", error: { kind: "network" } }),
@@ -173,6 +193,9 @@ export const STATES: Record<string, BoardState> = {
   ServerError: state({
     snapshot: gone({ kind: "ra_failed", error: { kind: "status", code: 503 } }),
   }),
+  CheckingForUpdates: state({ tab: "app", updates: updates({ kind: "checking" }) }),
+  UpdatesNotChecked: state({ tab: "app", updates: updates({ kind: "not_checked" }) }),
+  UpdatesOff: state({ tab: "app", updates: { status: { kind: "off" }, last_check: null } }),
   NoRole: state({ snapshot: { ...GAME, role: null, dev_mode: false } }),
   Developing: state({
     snapshot: { ...GAME, presence: { game_title: "Metroid Fusion", developing: true } },

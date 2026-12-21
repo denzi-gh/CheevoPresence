@@ -12,12 +12,11 @@ const TEXTS: Record<System, { autostart: string; tray: string; system: string }>
   linux: { autostart: "Start at login", tray: "tray", system: "your system" },
 };
 
-export function showAppInfo({ version, system }: AppInfo): void {
+export function showAppInfo({ system }: AppInfo): void {
   const { autostart, tray, system: name } = TEXTS[system];
   setText("start-on-boot-title", autostart);
   setText("start-on-boot-sub", `Opens in the ${tray} and reconnects with your saved account`);
   setText("theme-sub", `System uses Paper or Graphite, following ${name}`);
-  setText("version", `CheevoPresence ${version}`);
 }
 
 export function bindAppTab(store: SettingsStore): void {

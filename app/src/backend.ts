@@ -108,6 +108,19 @@ export interface AppInfo {
   system: System;
 }
 
+export type UpdateFailure = "interrupted" | "wrong_signature" | "not_installed";
+
+export type UpdateStatus =
+  | { kind: "off" | "checking" | "up_to_date" | "not_checked" }
+  | { kind: "available"; version: string }
+  | { kind: "downloading"; version: string; percent: number | null }
+  | { kind: "failed"; version: string; reason: UpdateFailure };
+
+export interface Updates {
+  status: UpdateStatus;
+  last_check: string | null;
+}
+
 export const backend = {
   snapshot: () => invoke<Snapshot>("snapshot"),
   account: () => invoke<Account>("account"),
@@ -124,4 +137,7 @@ export const backend = {
   openLogs: () => invoke<boolean>("open_logs"),
   openLink: (link: Link) => invoke<void>("open_link", { link }),
   appInfo: () => invoke<AppInfo>("app_info"),
+  updates: () => invoke<Updates>("updates"),
+  checkForUpdates: () => invoke<void>("check_for_updates"),
+  installUpdate: () => invoke<void>("install_update"),
 };

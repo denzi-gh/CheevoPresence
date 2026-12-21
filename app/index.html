@@ -80,6 +80,7 @@
             <line x1="18" y1="16" x2="22" y2="16" />
           </svg>
           App
+          <span id="update-dot" class="update-dot" role="img" aria-label="update available" hidden></span>
         </button>
         <button type="button" role="tab" class="tab" id="tab-logs" aria-controls="panel-logs" aria-selected="false">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -330,12 +331,27 @@
               <span>GPL-3.0</span>
             </div>
           </div>
-          <div class="group">
-            <div class="row">
-              <div class="row-text">
-                <div class="row-title" id="version">CheevoPresence</div>
-                <div class="row-sub"><button type="button" role="link" class="link" data-link="releases">Release notes<svg class="icon-external" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-external" /></svg></button></div>
+          <div id="updates">
+            <div id="update-info" class="group">
+              <div class="row">
+                <div class="row-text" aria-live="polite">
+                  <div class="row-title" id="update-title">CheevoPresence</div>
+                  <div class="row-sub"><span id="update-sub"></span> <button type="button" role="link" class="link" id="update-notes" data-link="releases" hidden>Release notes<svg class="icon-external" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-external" /></svg></button></div>
+                </div>
+                <button type="button" id="update-action" class="button" hidden>Check now</button>
               </div>
+            </div>
+            <div id="update-progress" class="group group-padded" hidden>
+              <div class="row-title" id="update-progress-title"></div>
+              <div id="update-bar" class="progress" role="progressbar" aria-labelledby="update-progress-title" aria-valuemin="0" aria-valuemax="100" tabindex="-1"></div>
+              <div class="row-sub">Then the signature is checked and the app restarts.</div>
+            </div>
+            <div id="update-failed" class="alert" role="alert" hidden>
+              <div class="alert-row">
+                <div class="row-text"><strong>Update failed.</strong> <span id="update-reason"></span></div>
+                <button type="button" id="update-retry" class="button">Try again</button>
+              </div>
+              <button type="button" role="link" class="link" data-link="releases"><span id="update-download"></span><svg class="icon-external" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-external" /></svg></button>
             </div>
           </div>
         </section>

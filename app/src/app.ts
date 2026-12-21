@@ -1,3 +1,4 @@
+import { listen } from "@tauri-apps/api/event";
 import { accountView, type AccountView } from "./account";
 import { bindAppTab, showAppInfo } from "./app_tab";
 import { backend, type ClearAfter, type Snapshot } from "./backend";
@@ -12,6 +13,7 @@ import { showRole } from "./role";
 import { SettingsStore } from "./settings";
 import { followSnapshots } from "./state";
 import { bindTabs } from "./tabs";
+import { bindUpdates, focusUpdates } from "./updates";
 
 const TRY_NOW_MS = 1000;
 
@@ -52,6 +54,7 @@ export async function startApp(): Promise<void> {
     backend.account(),
   ]);
   showAppInfo(info);
+  await bindUpdates(info);
   const store = new SettingsStore(settings);
   bindSwitches(document, store);
   bindAppTab(store);
@@ -65,6 +68,10 @@ export async function startApp(): Promise<void> {
   if (!account.signedIn) {
     selectTab("tab-account");
   }
+  await listen("show-updates", () => {
+    selectTab("tab-app");
+    focusUpdates();
+  });
   panels.forEach((panel) => panel.toggleAttribute("inert", false));
   store.follow((settings) => {
     clearAfter = settings.clear_after;
