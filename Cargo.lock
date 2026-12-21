@@ -582,6 +582,11 @@ version = "2.0.0-alpha.1"
 dependencies = [
  "cheevo-core",
  "cheevo-discord",
+ "objc2",
+ "objc2-app-kit",
+ "objc2-core-foundation",
+ "objc2-foundation",
+ "objc2-quartz-core",
  "regex",
  "serde",
  "serde_json",
@@ -591,6 +596,7 @@ dependencies = [
  "tauri-plugin-opener",
  "tauri-plugin-single-instance",
  "tempfile",
+ "thiserror 2.0.21",
  "time",
  "tokio",
  "tracing-subscriber",
@@ -2524,6 +2530,7 @@ dependencies = [
  "block2",
  "objc2",
  "objc2-core-foundation",
+ "objc2-core-graphics",
  "objc2-foundation",
  "objc2-quartz-core",
 ]
@@ -2653,6 +2660,7 @@ dependencies = [
  "bitflags",
  "objc2",
  "objc2-core-foundation",
+ "objc2-core-graphics",
  "objc2-foundation",
 ]
 

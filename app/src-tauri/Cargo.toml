@@ -22,6 +22,7 @@ tauri = { version = "2.13.1", features = ["tray-icon"] }
 tauri-plugin-autostart = "2.7.0"
 tauri-plugin-opener = "2.7.3"
 tauri-plugin-single-instance = "2.5.5"
+thiserror = "2.0.21"
 time = { version = "0.3.55", features = ["formatting", "local-offset", "macros"] }
 tokio = { version = "1.55.0", features = ["macros", "rt", "sync", "time"] }
 tracing-subscriber = { version = "0.3.24", default-features = false, features = ["fmt"] }
@@ -31,3 +32,10 @@ regex = "1.13.2"
 serde_json = "1.0.157"
 tempfile = "3.27.0"
 tokio = { version = "1.55.0", features = ["test-util"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6.5"
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSButton", "NSColor", "NSControl", "NSResponder", "NSStatusBarButton", "NSStatusItem", "NSView", "objc2-core-foundation", "objc2-core-graphics", "objc2-quartz-core"] }
+objc2-core-foundation = { version = "0.3.2", default-features = false, features = ["std", "CFCGTypes"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSArray", "NSString"] }
+objc2-quartz-core = { version = "0.3.2", default-features = false, features = ["std", "CALayer", "objc2-core-foundation", "objc2-core-graphics"] }

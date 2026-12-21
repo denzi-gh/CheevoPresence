@@ -1,5 +1,6 @@
 mod args;
 mod logging;
+mod runtime;
 mod smoke;
 mod tray;
 mod window;

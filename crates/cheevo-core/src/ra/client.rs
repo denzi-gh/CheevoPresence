@@ -2,6 +2,7 @@ use std::time::Duration;
 
 use reqwest::header::ACCEPT;
 use reqwest::{Client, RequestBuilder, redirect};
+use serde::Serialize;
 use serde_json::{Map, Value};
 
 use super::models::{
@@ -18,7 +19,8 @@ const USER_AGENT: &str = concat!("CheevoPresence/", env!("CARGO_PKG_VERSION"));
 const TIMEOUT: Duration = Duration::from_secs(10);
 const MAX_REDIRECTS: usize = 5;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, thiserror::Error)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, thiserror::Error)]
+#[serde(tag = "kind", content = "code", rename_all = "snake_case")]
 pub enum RaError {
     #[error("API error: request timed out")]
     Timeout,
