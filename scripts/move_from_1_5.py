@@ -76,6 +76,17 @@ def wait_for(what, done, seconds=120):
     print(f"ok: {what}", flush=True)
 
 
+def explain_mac():
+    log = Path(old_app.get_app_support_dir()) / "logs" / "cheevo.log"
+    if log.exists():
+        print(log.read_text(encoding="utf-8")[-4000:])
+    about_app = 'process == "CheevoPresence" OR eventMessage CONTAINS[c] "cheevopresence"'
+    system_log = ["log", "show", "--last", "3m", "--style", "compact", "--predicate", about_app]
+    for command in (["pgrep", "-fl", "CheevoPresence"], system_log):
+        output = subprocess.run(command, capture_output=True, text=True, check=False).stdout
+        print("\n".join(output.splitlines()[:150]))
+
+
 def is_2_0_installed():
     if WINDOWS:
         return WINDOWS_APP.exists() and (WINDOWS_APP.parent / "uninstall.exe").exists()
@@ -100,7 +111,11 @@ def main(old_asset, new_asset):
     app = subprocess.Popen([new_exe, "--tray"]) if WINDOWS else None
     expected = f'"{new_exe}" --tray' if WINDOWS else f"{new_exe} --tray"
     try:
-        wait_for("2.0 took over the autostart entry", lambda: autostart_command() == expected)
+        wait_for("2.0 took over the autostart entry", lambda: autostart_command() == expected, 40)
+    except AssertionError:
+        if not WINDOWS:
+            explain_mac()
+        raise
     finally:
         print("2.0 starts with", autostart_command())
         if app:
