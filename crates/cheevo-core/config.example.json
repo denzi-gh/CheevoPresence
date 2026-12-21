@@ -1,0 +1,17 @@
+{
+  "username": "",
+  "show_profile_button": true,
+  "show_gamepage_button": true,
+  "show_achievement_progress": true,
+  "show_total_playtime": true,
+  "show_console_name_in_title": false,
+  "strip_game_type_from_title": true,
+  "use_retroachievements_developer_titles": true,
+  "show_developer_sets_button": true,
+  "interval": 45,
+  "clear_after": 3,
+  "start_on_boot": false,
+  "theme": "graphite",
+  "log_level": "info",
+  "schema_version": 3
+}
