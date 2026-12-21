@@ -14,7 +14,7 @@ pub struct LastGame {
     pub image_icon: Option<String>,
     pub achievements: Vec<Unlock>,
     pub mode: Option<PlayMode>,
-    pub playtime_seconds: Option<u64>,
+    pub playtime_seconds: Option<u32>,
     #[serde(with = "rfc3339")]
     pub seen_at: OffsetDateTime,
 }

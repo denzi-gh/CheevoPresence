@@ -1,6 +1,7 @@
 pub mod achievements;
 pub mod config;
 pub mod log;
+pub mod ra;
 pub mod roles;
 pub mod secrets;
 pub mod settings;
