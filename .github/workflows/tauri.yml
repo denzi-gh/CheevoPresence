@@ -5,6 +5,8 @@ on:
     paths:
       - "app/**"
       - "crates/**"
+      - "console_icons.ini"
+      - "desktop/**"
       - "docs/redesign/tokens/**"
       - "Cargo.*"
       - "rust-toolchain.toml"
@@ -14,6 +16,8 @@ on:
     paths:
       - "app/**"
       - "crates/**"
+      - "console_icons.ini"
+      - "desktop/**"
       - "docs/redesign/tokens/**"
       - "Cargo.*"
       - "rust-toolchain.toml"
@@ -92,6 +96,7 @@ jobs:
             libwebkit2gtk-4.1-dev \
             libayatana-appindicator3-dev \
             librsvg2-dev \
+            gnome-keyring \
             xvfb
 
       - name: setup node
@@ -126,6 +131,18 @@ jobs:
 
       - name: unit tests
         run: cargo test --locked
+
+      - name: migrate a 1.5 config into the OS keyring
+        if: runner.os != 'Linux'
+        run: cargo test --locked -p cheevo-core --test os_keyring -- --ignored
+
+      - name: migrate a 1.5 config into the OS keyring (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          dbus-run-session -- bash -c '
+            echo -n ci | gnome-keyring-daemon --unlock --components=secrets > /dev/null
+            cargo test --locked -p cheevo-core --test os_keyring -- --ignored
+          '
 
       - name: build app
         working-directory: app
