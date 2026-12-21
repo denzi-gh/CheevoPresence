@@ -1,0 +1,152 @@
+name: tauri
+
+on:
+  pull_request:
+    paths:
+      - "app/**"
+      - "crates/**"
+      - "docs/redesign/tokens/**"
+      - "Cargo.*"
+      - "rust-toolchain.toml"
+      - ".github/workflows/tauri.yml"
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "crates/**"
+      - "docs/redesign/tokens/**"
+      - "Cargo.*"
+      - "rust-toolchain.toml"
+      - ".github/workflows/tauri.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tauri-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  frontend:
+    name: frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: app
+
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: setup node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: install dependencies
+        run: npm ci
+
+      - name: typecheck
+        run: npm run typecheck
+
+      - name: unit tests
+        run: npm test
+
+  app:
+    name: app (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows
+            os: windows-latest
+            build: --no-bundle
+            binary: target/release/CheevoPresence.exe
+          - name: macos
+            os: macos-latest
+            build: --bundles app --target universal-apple-darwin
+            binary: target/universal-apple-darwin/release/bundle/macos/CheevoPresence Dev.app/Contents/MacOS/CheevoPresence
+          - name: linux
+            os: ubuntu-22.04
+            build: --no-bundle
+            binary: target/release/CheevoPresence
+            runner: dbus-run-session -- xvfb-run -a
+
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: install system dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            xvfb
+
+      - name: setup node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: setup rust
+        run: rustup toolchain install
+
+      - name: add the Intel target
+        if: runner.os == 'macOS'
+        run: rustup target add x86_64-apple-darwin
+
+      - name: cache rust build
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+
+      - name: build frontend
+        working-directory: app
+        run: |
+          npm ci
+          npm run build
+
+      - name: rustfmt
+        if: runner.os == 'Linux'
+        run: cargo fmt --check
+
+      - name: clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: unit tests
+        run: cargo test --locked
+
+      - name: build app
+        working-directory: app
+        run: npm run app:build -- ${{ matrix.build }}
+
+      - name: smoke test
+        run: ${{ matrix.runner }} "${{ matrix.binary }}" --smoke 2>&1 | cat
+
+      - name: package the macOS app
+        if: runner.os == 'macOS'
+        run: ditto -c -k --keepParent "target/universal-apple-darwin/release/bundle/macos/CheevoPresence Dev.app" CheevoPresence-Dev-macos.zip
+
+      - name: package the Windows app
+        if: runner.os == 'Windows'
+        run: cp target/release/CheevoPresence.exe CheevoPresence-Dev.exe
+
+      - name: upload test build
+        if: runner.os != 'Linux'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          path: ${{ runner.os == 'macOS' && 'CheevoPresence-Dev-macos.zip' || 'CheevoPresence-Dev.exe' }}
+          archive: false
+          retention-days: 7
+          if-no-files-found: error
