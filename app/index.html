@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" data-theme="graphite">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CheevoPresence</title>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <aside class="now" aria-label="Now playing">
+      <header class="game">
+        <div class="game-art game-art-empty" aria-hidden="true">
+          <img src="/src/assets/trophy.png" alt="" width="28" height="28" />
+        </div>
+        <h1 class="game-title">Presence is off</h1>
+      </header>
+      <div id="mosaic" class="mosaic" role="img" aria-label="No game yet"></div>
+      <p class="now-note">Discord shows nothing from CheevoPresence until you connect again.</p>
+      <div class="status">
+        <div role="status" class="status-line" data-state="stopped">
+          <span class="status-dot" aria-hidden="true"></span>Stopped
+        </div>
+      </div>
+    </aside>
+
+    <main class="settings">
+      <div id="tabs" class="tabs" role="tablist" aria-label="Settings">
+        <button type="button" role="tab" class="tab" id="tab-presence" aria-controls="panel-presence" aria-selected="true">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6" />
+            <path d="M2 12a9 9 0 0 1 8 8" />
+            <path d="M2 16a5 5 0 0 1 4 4" />
+            <line x1="2" y1="20" x2="2.01" y2="20" />
+          </svg>
+          Presence
+        </button>
+        <button type="button" role="tab" class="tab" id="tab-account" aria-controls="panel-account" aria-selected="false">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
+          </svg>
+          Account
+        </button>
+        <button type="button" role="tab" class="tab" id="tab-app" aria-controls="panel-app" aria-selected="false">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <line x1="4" y1="21" x2="4" y2="14" />
+            <line x1="4" y1="10" x2="4" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12" y2="3" />
+            <line x1="20" y1="21" x2="20" y2="16" />
+            <line x1="20" y1="12" x2="20" y2="3" />
+            <line x1="2" y1="14" x2="6" y2="14" />
+            <line x1="10" y1="8" x2="14" y2="8" />
+            <line x1="18" y1="16" x2="22" y2="16" />
+          </svg>
+          App
+        </button>
+        <button type="button" role="tab" class="tab" id="tab-logs" aria-controls="panel-logs" aria-selected="false">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <polyline points="4 17 10 11 4 5" />
+            <line x1="12" y1="19" x2="20" y2="19" />
+          </svg>
+          Logs
+        </button>
+      </div>
+
+      <div role="tabpanel" class="panel" id="panel-presence" aria-labelledby="tab-presence" tabindex="0"></div>
+      <div role="tabpanel" class="panel" id="panel-account" aria-labelledby="tab-account" tabindex="0" hidden></div>
+      <div role="tabpanel" class="panel" id="panel-app" aria-labelledby="tab-app" hidden>
+        <section>
+          <h2 class="section-heading">General</h2>
+          <div class="group">
+            <div class="row">
+              <div class="row-text">
+                <div class="row-title">Theme</div>
+                <div class="row-sub">System uses Paper or Graphite, following your system</div>
+              </div>
+              <select id="theme" class="select" aria-label="Theme">
+                <option value="system">System</option>
+                <option value="graphite">Graphite</option>
+                <option value="paper">Paper</option>
+                <option value="moss">Moss</option>
+                <option value="coal">Coal</option>
+                <option value="ra">RA style</option>
+              </select>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div role="tabpanel" class="panel" id="panel-logs" aria-labelledby="tab-logs" tabindex="0" hidden></div>
+    </main>
+  </body>
+</html>

@@ -43,3 +43,8 @@ $RECYCLE.BIN/
 
 #macOS
 .DS_Store
+
+# Tauri app
+target/
+node_modules/
+app/src-tauri/gen/
