@@ -1,10 +1,21 @@
 use cheevo_core::config::Config;
+use cheevo_core::presence::Activity;
+use cheevo_core::storage::{AppPaths, System};
 use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
 use tauri_plugin_autostart::ManagerExt;
+use tauri_plugin_opener::OpenerExt;
 
 use crate::AppRuntime;
-use crate::runtime::{ConnectError, Snapshot};
+use crate::links::{self, Link};
+use crate::log_view::{self, LogLine};
+use crate::runtime::{Account, ConnectError, SignOutError, Snapshot};
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct AppInfo {
+    version: String,
+    system: System,
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -16,6 +27,16 @@ pub enum SettingsError {
 #[tauri::command]
 pub fn snapshot(runtime: State<'_, AppRuntime>) -> Snapshot {
     runtime.snapshot()
+}
+
+#[tauri::command]
+pub async fn account(app: AppHandle) -> Account {
+    app.state::<AppRuntime>().account().await
+}
+
+#[tauri::command]
+pub fn saved_key(runtime: State<'_, AppRuntime>) -> Option<String> {
+    runtime.saved_key().map(|key| key.expose().to_owned())
 }
 
 #[tauri::command]
@@ -31,6 +52,11 @@ pub async fn connect(
 #[tauri::command]
 pub async fn disconnect(app: AppHandle) {
     app.state::<AppRuntime>().disconnect().await;
+}
+
+#[tauri::command]
+pub async fn sign_out(app: AppHandle) -> Result<(), SignOutError> {
+    app.state::<AppRuntime>().sign_out().await
 }
 
 #[tauri::command]
@@ -70,4 +96,38 @@ pub async fn save_settings(app: AppHandle, settings: Config) -> Result<(), Setti
         autostart.disable()
     };
     changed.map_err(|_| SettingsError::AutostartFailed)
+}
+
+#[tauri::command]
+pub fn preview(
+    runtime: State<'_, AppRuntime>,
+    settings: Config,
+    developing: bool,
+) -> Option<Activity> {
+    runtime.preview(&settings, developing)
+}
+
+#[tauri::command]
+pub async fn log_lines(app: AppHandle) -> Vec<LogLine> {
+    log_view::read(&app.state::<AppPaths>().log_file()).unwrap_or_default()
+}
+
+#[tauri::command]
+pub fn open_logs(app: AppHandle, paths: State<'_, AppPaths>) -> bool {
+    let folder = paths.log_dir.to_string_lossy();
+    app.opener().open_path(folder, None::<&str>).is_ok()
+}
+
+#[tauri::command]
+pub async fn open_link(app: AppHandle, link: Link) {
+    let username = app.state::<AppRuntime>().account().await.username;
+    links::open(&app, link, &username);
+}
+
+#[tauri::command]
+pub fn app_info(app: AppHandle) -> AppInfo {
+    AppInfo {
+        version: app.package_info().version.to_string(),
+        system: System::CURRENT,
+    }
 }

@@ -2,13 +2,15 @@ use std::fs;
 use std::time::Duration;
 
 use cheevo_core::config::{ClearAfter, Config};
-use cheevo_core::ra::RaError;
+use cheevo_core::ra::{RaError, UserActivity};
 use cheevo_core::roles::Role;
+use cheevo_core::secrets::KeyLocation;
 use cheevo_core::settings::KeyState;
+use cheevo_discord::SinkError;
 use tokio::time::{Instant, sleep};
 
 use super::fakes::{App, activity, with_roles};
-use crate::runtime::{ConnectError, Status, lock};
+use crate::runtime::{Account, ConnectError, SavedKey, SignOutError, Status, lock};
 
 async fn app(checks: usize) -> App {
     App::new(vec![Ok(activity()); checks], Config::default()).await
@@ -196,5 +198,132 @@ async fn the_last_game_is_there_right_after_a_restart() {
     let snapshot = restarted.snapshot.borrow().clone();
     assert_eq!(Status::Starting, snapshot.status);
     assert_eq!("Mega Game", snapshot.last_game.unwrap().title);
+    assert_eq!(10, snapshot.badges.len());
+    assert_eq!(None, snapshot.badges[0]);
+    assert_eq!(
+        Some("https://media.retroachievements.org/Badge/00001"),
+        snapshot.badges[1].as_deref()
+    );
     assert_eq!(Some(Role::Artist), snapshot.role);
+}
+
+fn account(username: &str, key: SavedKey) -> Account {
+    Account {
+        username: username.to_owned(),
+        key,
+        key_location: KeyLocation::Keyring,
+    }
+}
+
+#[tokio::test(start_paused = true)]
+async fn signing_out_forgets_the_account_but_keeps_the_settings() {
+    let config = Config {
+        interval: 90,
+        ..Config::default()
+    };
+    let app = App::new([Ok(activity())], config).await;
+    app.runtime.connect_saved().await.unwrap();
+    sleep(Duration::from_secs(1)).await;
+    assert_eq!(
+        account("user", SavedKey::Saved),
+        app.runtime.account().await
+    );
+
+    app.runtime.sign_out().await.unwrap();
+    assert_eq!(account("", SavedKey::Missing), app.runtime.account().await);
+    assert_eq!(None, app.runtime.saved_key());
+    assert_eq!(None, app.keys.0.lock().unwrap().key);
+    assert_eq!(90, app.runtime.settings().await.interval);
+    assert_eq!((None, None), (app.state().last_game, app.state().role));
+    assert_eq!(None, app.discord.lock().shown);
+    let snapshot = app.runtime.snapshot();
+    assert_eq!(Status::MissingCredentials, snapshot.status);
+    assert_eq!((None, None), (snapshot.last_game, snapshot.game_image));
+    let missing = Err(ConnectError::MissingCredentials);
+    assert_eq!(missing, app.runtime.connect_saved().await);
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_key_that_cannot_be_removed_keeps_the_account() {
+    let app = app(0).await;
+    app.keys.0.lock().unwrap().broken = true;
+    let failed = Err(SignOutError::KeyNotRemoved);
+    assert_eq!(failed, app.runtime.sign_out().await);
+    assert_eq!(
+        account("user", SavedKey::Saved),
+        app.runtime.account().await
+    );
+}
+
+#[tokio::test(start_paused = true)]
+async fn the_preview_follows_the_settings_without_saving_them() {
+    let app = app(1).await;
+    let settings = Config::default();
+    assert_eq!(None, app.runtime.preview(&settings, false));
+    app.runtime.connect_saved().await.unwrap();
+    sleep(Duration::from_secs(1)).await;
+    assert_eq!(
+        app.discord.lock().shown,
+        app.runtime.preview(&settings, false)
+    );
+
+    let changed = Config {
+        show_console_name_in_title: true,
+        show_profile_button: false,
+        ..Config::default()
+    };
+    let preview = app.runtime.preview(&changed, false).unwrap();
+    assert_eq!("Mega Game (NES)", preview.name);
+    assert_eq!(1, preview.buttons.len());
+    assert_eq!(1, app.updates().len());
+
+    let developing = app.runtime.preview(&settings, true).unwrap();
+    assert_eq!("Developing RetroAchievements", developing.name);
+    assert_eq!(Some("Mega Game"), developing.details.as_deref());
+
+    app.runtime.disconnect().await;
+    assert_eq!(None, app.runtime.preview(&settings, false));
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_developer_can_preview_playing() {
+    let developing = UserActivity {
+        rich_presence: "Fixing Achievements".to_owned(),
+        ..activity()
+    };
+    let app = App::new([Ok(developing)], Config::default()).await;
+    app.runtime.connect_saved().await.unwrap();
+    sleep(Duration::from_secs(1)).await;
+    let preview = |developing| {
+        let preview = app.runtime.preview(&Config::default(), developing);
+        preview.unwrap()
+    };
+    assert_eq!("Fixing RetroAchievements", preview(true).name);
+    let playing = preview(false);
+    assert_eq!(("Mega Game", None), (&*playing.name, playing.details));
+}
+
+#[tokio::test(start_paused = true)]
+async fn the_rich_presence_line_stays_while_discord_is_closed() {
+    let answers = [Ok(activity()), Ok(activity()), Err(RaError::Network)];
+    let app = App::new(answers, Config::default()).await;
+    app.discord.lock().errors.push_back(SinkError::NotOpen);
+    let lines: Vec<_> = app
+        .finish()
+        .await
+        .into_iter()
+        .map(|snapshot| (snapshot.status, snapshot.rich_presence))
+        .collect();
+    let playing = Some("Playing Level 1".to_owned());
+    let failed = Status::RaFailed {
+        error: RaError::Network,
+    };
+    assert_eq!(
+        [
+            (Status::DiscordNotOpen, playing.clone()),
+            (Status::Shown, playing),
+            (failed, None),
+        ],
+        *lines
+    );
 }

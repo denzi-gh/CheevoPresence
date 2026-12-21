@@ -4,6 +4,8 @@ mod legacy;
 
 use std::fmt;
 
+use serde::Serialize;
+
 use crate::log::{REDACTED, register_secret};
 use crate::storage::{AppPaths, System};
 
@@ -46,7 +48,8 @@ pub enum KeyStoreError {
     NotKept,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
 pub enum KeyLocation {
     Keyring,
     File,

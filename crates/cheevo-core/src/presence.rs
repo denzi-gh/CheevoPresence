@@ -98,10 +98,7 @@ impl Presence {
                 details: (!details.is_empty()).then(|| shorten(&details, MAX_TEXT_UNITS)),
                 state,
                 started_at: session.started_at,
-                large_image: game
-                    .image_icon
-                    .as_ref()
-                    .map(|icon| format!("{MEDIA_URL}{icon}")),
+                large_image: game.image_icon.as_deref().map(image_url),
                 large_text: if counted {
                     format!("{earned}/{total} achievements")
                 } else {
@@ -121,6 +118,18 @@ impl Presence {
             developing: developer_title.is_some(),
         }
     }
+}
+
+pub fn image_url(icon: &str) -> String {
+    format!("{MEDIA_URL}{icon}")
+}
+
+pub fn badge_url(name: &str) -> String {
+    format!("{MEDIA_URL}/Badge/{name}")
+}
+
+pub fn profile_url(username: &str) -> String {
+    format!("{SITE_URL}/user/{}", quote(username))
 }
 
 fn strip_game_types(title: &str) -> &str {
@@ -161,7 +170,7 @@ fn achievement_state(progress: Progress, mode: Option<PlayMode>) -> (String, u32
 
 fn buttons(config: &Config, session: &Session, developing: bool) -> Vec<Button> {
     let username = session.username;
-    let profile_url = format!("{SITE_URL}/user/{}", quote(username));
+    let profile_url = profile_url(username);
     let mut buttons = Vec::new();
     if config.show_gamepage_button {
         buttons.push(Button {

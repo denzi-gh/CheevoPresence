@@ -2,7 +2,7 @@ use std::ffi::OsString;
 use std::fs;
 use std::path::Path;
 
-use cheevo_core::achievements::{PlayMode, Unlock};
+use cheevo_core::achievements::{Achievement, PlayMode, Unlock};
 use cheevo_core::config::Config;
 use cheevo_core::roles::Role;
 use cheevo_core::state::{AppState, LastGame};
@@ -31,7 +31,16 @@ fn state() -> AppState {
             title: "Metroid Fusion".to_owned(),
             console_name: "Game Boy Advance".to_owned(),
             image_icon: Some("/Images/001588.png".to_owned()),
-            achievements: vec![Unlock::Hardcore, Unlock::Softcore, Unlock::Locked],
+            achievements: vec![
+                Achievement {
+                    unlock: Unlock::Hardcore,
+                    badge: Some("250336".to_owned()),
+                },
+                Achievement {
+                    unlock: Unlock::Locked,
+                    badge: None,
+                },
+            ],
             mode: Some(PlayMode::Hardcore),
             playtime_seconds: Some(22330),
             seen_at: datetime!(2026-12-21 13:04 UTC),

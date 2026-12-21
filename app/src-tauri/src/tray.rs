@@ -1,23 +1,17 @@
 #[cfg(target_os = "macos")]
 mod mac_dot;
 
-use cheevo_core::log::Area;
-use cheevo_core::log::tracing::Level;
-use cheevo_core::log_event;
 use tauri::{
     AppHandle, Manager, Runtime,
     menu::{Menu, MenuEvent, MenuItem, PredefinedMenuItem},
     tray::{TrayIcon, TrayIconBuilder},
 };
-use tauri_plugin_opener::OpenerExt;
 
+use crate::links::{self, Link};
 use crate::runtime::{Light, Snapshot, Status};
 use crate::{AppRuntime, window};
 
 pub const TRAY_ID: &str = "main";
-
-const RA_SETTINGS_URL: &str = "https://retroachievements.org/settings";
-const HELP_URL: &str = "https://github.com/denzi-gh/CheevoPresence#readme";
 
 const MAX_STATUS_CHARS: usize = 72;
 
@@ -234,8 +228,8 @@ fn on_menu_event<R: Runtime>(app: &AppHandle<R>, event: MenuEvent) {
     match event.id().as_ref() {
         TOGGLE => toggle_connection(app.clone()),
         SETTINGS => window::show(app),
-        RA_SETTINGS => open_in_browser(app, RA_SETTINGS_URL),
-        HELP => open_in_browser(app, HELP_URL),
+        RA_SETTINGS => links::open(app, Link::RaSettings, ""),
+        HELP => links::open(app, Link::Help, ""),
         QUIT => app.exit(0),
         _ => {}
     }
@@ -250,18 +244,6 @@ fn toggle_connection<R: Runtime>(app: AppHandle<R>) {
             window::show(&app);
         }
     });
-}
-
-fn open_in_browser<R: Runtime>(app: &AppHandle<R>, url: &str) {
-    if let Err(error) = app.opener().open_url(url, None::<&str>) {
-        log_event!(
-            Level::WARN,
-            Area::Error,
-            "browser_not_opened",
-            url = url,
-            detail = error.to_string(),
-        );
-    }
 }
 
 #[cfg(test)]

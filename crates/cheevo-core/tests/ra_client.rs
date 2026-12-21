@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 use std::net::TcpListener;
 use std::time::Duration;
 
-use cheevo_core::achievements::{PlayMode, Progress, Unlock};
+use cheevo_core::achievements::{Achievement, PlayMode, Progress, Unlock};
 use cheevo_core::ra::{
     Credentials, GameInfo, GameMetadata, PlayerGame, RaClient, RaError, UserActivity, latest_mode,
 };
@@ -596,6 +596,13 @@ async fn older_endpoints_use_their_own_parameters() {
     }
 }
 
+fn achievement(unlock: Unlock, badge: Option<&str>) -> Achievement {
+    Achievement {
+        unlock,
+        badge: badge.map(str::to_owned),
+    }
+}
+
 #[tokio::test]
 async fn game_info_lists_achievements_in_display_order() {
     let api = Api::json(&json!({
@@ -609,12 +616,13 @@ async fn game_info_lists_achievements_in_display_order() {
         "NumAwardedToUserHardcore": 1,
         "UserTotalPlaytime": 22330,
         "Achievements": {
-            "10": {"DisplayOrder": 2, "DateEarned": "2026-09-24 10:30:00"},
-            "9": {"DisplayOrder": 2},
+            "10": {"DisplayOrder": 2, "DateEarned": "2026-09-24 10:30:00", "BadgeName": "250336"},
+            "9": {"DisplayOrder": 2, "BadgeName": "../1"},
             "11": {
                 "DisplayOrder": 1,
                 "DateEarned": "2026-09-24 10:30:00",
                 "DateEarnedHardcore": "2026-09-24 10:30:00",
+                "BadgeName": "00136",
             },
             "8": {"DisplayOrder": 3, "DateEarned": ""},
         },
@@ -636,10 +644,10 @@ async fn game_info_lists_achievements_in_display_order() {
             }),
             playtime_seconds: Some(22330),
             achievements: vec![
-                Unlock::Hardcore,
-                Unlock::Locked,
-                Unlock::Softcore,
-                Unlock::Locked,
+                achievement(Unlock::Hardcore, Some("00136")),
+                achievement(Unlock::Locked, None),
+                achievement(Unlock::Softcore, Some("250336")),
+                achievement(Unlock::Locked, None),
             ],
         }),
         api.client.game_info(&user(), 668).await

@@ -1,5 +1,7 @@
 mod args;
 mod commands;
+mod links;
+mod log_view;
 mod logging;
 mod runtime;
 mod smoke;
@@ -41,11 +43,19 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
             commands::snapshot,
+            commands::account,
+            commands::saved_key,
             commands::connect,
             commands::disconnect,
+            commands::sign_out,
             commands::try_now,
             commands::settings,
             commands::save_settings,
+            commands::preview,
+            commands::log_lines,
+            commands::open_logs,
+            commands::open_link,
+            commands::app_info,
         ])
         .on_window_event(window::hide_on_close)
         .setup(move |app| {
@@ -67,6 +77,7 @@ pub fn run() {
             };
 
             app.manage(Logging::start(&paths));
+            app.manage(paths.clone());
             app.manage(AppRuntime::new(
                 paths,
                 keys,

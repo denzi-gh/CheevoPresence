@@ -3,7 +3,7 @@ use std::future::pending;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
-use cheevo_core::achievements::{Progress, Unlock};
+use cheevo_core::achievements::{Achievement, Progress, Unlock};
 use cheevo_core::config::Config;
 use cheevo_core::presence::Activity;
 use cheevo_core::ra::{Credentials, GameInfo, GameMetadata, PlayerGame, RaError, UserActivity};
@@ -84,10 +84,17 @@ pub fn game_info() -> GameInfo {
     }
 }
 
-pub fn tiles(earned: usize) -> Vec<Unlock> {
-    let mut tiles = vec![Unlock::Locked; 10];
-    tiles[..earned].fill(Unlock::Hardcore);
-    tiles
+pub fn tiles(earned: usize) -> Vec<Achievement> {
+    (0..10)
+        .map(|index| Achievement {
+            unlock: if index < earned {
+                Unlock::Hardcore
+            } else {
+                Unlock::Locked
+            },
+            badge: (index > 0).then(|| format!("0000{index}")),
+        })
+        .collect()
 }
 
 pub fn unlocked(
@@ -297,7 +304,11 @@ impl KeyStore for FakeKeys {
     }
 
     fn delete(&self) -> Result<(), KeyStoreError> {
-        self.0.lock().unwrap().key = None;
+        let mut keys = self.0.lock().unwrap();
+        if keys.broken {
+            return Err(KeyStoreError::NotKept);
+        }
+        keys.key = None;
         Ok(())
     }
 

@@ -1,4 +1,6 @@
-export function bindTabs(tablist: HTMLElement): void {
+export type SelectTab = (id: string) => void;
+
+export function bindTabs(tablist: HTMLElement, onSelect: SelectTab = () => {}): SelectTab {
   const tabs = Array.from(tablist.querySelectorAll<HTMLElement>('[role="tab"]'));
 
   const select = (selected: HTMLElement): void => {
@@ -8,6 +10,7 @@ export function bindTabs(tablist: HTMLElement): void {
       tab.tabIndex = active ? 0 : -1;
       panelOf(tab).hidden = !active;
     }
+    onSelect(selected.id);
   };
 
   tablist.addEventListener("click", (event) => {
@@ -32,6 +35,13 @@ export function bindTabs(tablist: HTMLElement): void {
   if (initial) {
     select(initial);
   }
+
+  return (id) => {
+    const tab = tabs.find((tab) => tab.id === id);
+    if (tab) {
+      select(tab);
+    }
+  };
 }
 
 function panelOf(tab: HTMLElement): HTMLElement {

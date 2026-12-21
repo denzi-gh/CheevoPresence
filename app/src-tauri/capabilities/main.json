@@ -7,10 +7,18 @@
     "core:event:allow-listen",
     "core:event:allow-unlisten",
     "allow-snapshot",
+    "allow-account",
+    "allow-saved-key",
     "allow-connect",
     "allow-disconnect",
+    "allow-sign-out",
     "allow-try-now",
     "allow-settings",
-    "allow-save-settings"
+    "allow-save-settings",
+    "allow-preview",
+    "allow-log-lines",
+    "allow-open-logs",
+    "allow-open-link",
+    "allow-app-info"
   ]
 }

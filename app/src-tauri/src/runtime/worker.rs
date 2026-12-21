@@ -5,16 +5,16 @@ use cheevo_core::config::Config;
 use cheevo_core::log::Area;
 use cheevo_core::log::tracing::Level;
 use cheevo_core::log_event;
-use cheevo_core::presence::{Presence, Session};
+use cheevo_core::presence::Presence;
 use cheevo_core::ra::{Credentials, RaError, UserActivity};
 use cheevo_core::roles::{ForcedRole, Role, needs_permissions, resolve_dev_mode, resolve_role};
 use cheevo_discord::{PresenceSink, SinkError};
 use time::OffsetDateTime;
 
-use super::Shared;
 use super::api::RaApi;
-use super::session::Game;
+use super::session::{Game, Playing};
 use super::status::Status;
+use super::{Shared, lock};
 
 const RETRY_SECONDS: u32 = 60;
 
@@ -27,6 +27,7 @@ pub struct Worker<A, S> {
     permissions: Option<Option<i64>>,
     roles: Option<(Option<Role>, bool)>,
     game: Option<Game>,
+    playing: Option<Playing>,
     presence: Option<Presence>,
     failures: u32,
     status: Status,
@@ -49,6 +50,7 @@ impl<A: RaApi, S: PresenceSink> Worker<A, S> {
             permissions: None,
             roles: None,
             game: None,
+            playing: None,
             presence: None,
             failures: 0,
             status: Status::Starting,
@@ -91,6 +93,7 @@ impl<A: RaApi, S: PresenceSink> Worker<A, S> {
     }
 
     async fn poll(&mut self) -> Status {
+        self.playing = None;
         match self.check().await {
             Ok(status) => {
                 self.failures = 0;
@@ -141,25 +144,15 @@ impl<A: RaApi, S: PresenceSink> Worker<A, S> {
         let last_game = game.last_game();
         self.shared
             .update_state(|state| state.last_game = Some(last_game));
-        let presence = self.build_presence(&game, &activity.rich_presence);
-        self.game = Some(game);
+        self.game = Some(game.clone());
+        let playing = Playing {
+            username: self.user.username.clone(),
+            game,
+            rich_presence: activity.rich_presence,
+        };
+        let presence = playing.presence(&self.config());
+        self.playing = Some(playing);
         Ok(self.show(presence).await)
-    }
-
-    fn build_presence(&self, game: &Game, rich_presence: &str) -> Presence {
-        let config = self.config();
-        Presence::build(
-            &config,
-            &Session {
-                username: &self.user.username,
-                game_id: game.id,
-                game: &game.metadata,
-                rich_presence,
-                progress: game.progress,
-                mode: game.mode,
-                started_at: Some(game.started_at(config.show_total_playtime)),
-            },
-        )
     }
 
     async fn show(&mut self, presence: Presence) -> Status {
@@ -207,9 +200,14 @@ impl<A: RaApi, S: PresenceSink> Worker<A, S> {
     fn publish(&mut self, status: Status, wait: u32) {
         let changed = self.status != status;
         self.status = status;
+        lock(&self.shared.playing).clone_from(&self.playing);
         self.shared.publish(|snapshot| {
             snapshot.status = status;
             snapshot.wait_seconds = Some(wait);
+            snapshot.rich_presence = self
+                .playing
+                .as_ref()
+                .map(|playing| playing.rich_presence.clone());
             snapshot.presence.clone_from(&self.presence);
             if let Some(roles) = self.roles {
                 (snapshot.role, snapshot.dev_mode) = roles;

@@ -3,7 +3,7 @@ use serde_json::Value;
 use time::OffsetDateTime;
 use time::serde::rfc3339;
 
-use crate::achievements::{PlayMode, Unlock};
+use crate::achievements::{Achievement, PlayMode};
 use crate::roles::Role;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -12,7 +12,7 @@ pub struct LastGame {
     pub title: String,
     pub console_name: String,
     pub image_icon: Option<String>,
-    pub achievements: Vec<Unlock>,
+    pub achievements: Vec<Achievement>,
     pub mode: Option<PlayMode>,
     pub playtime_seconds: Option<u32>,
     #[serde(with = "rfc3339")]

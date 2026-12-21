@@ -14,7 +14,8 @@ use crate::state::AppState;
 
 pub const APP_NAME: &str = "CheevoPresence";
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
 pub enum System {
     Windows,
     Mac,

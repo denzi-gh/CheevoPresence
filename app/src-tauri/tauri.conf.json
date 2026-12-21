@@ -26,7 +26,7 @@
     "security": {
       "csp": {
         "default-src": "'self'",
-        "img-src": "'self' https://media.retroachievements.org",
+        "img-src": "'self' https://media.retroachievements.org https://static.retroachievements.org",
         "connect-src": "ipc: http://ipc.localhost",
         "object-src": "'none'",
         "base-uri": "'none'",

@@ -6,13 +6,9 @@ import "@fontsource/atkinson-hyperlegible-mono/400.css";
 import "./styles/themes.css";
 import "./styles/base.css";
 import "./styles/layout.css";
+import "./styles/controls.css";
+import "./styles/discord.css";
 
-import { element } from "./dom";
-import { showNow } from "./now";
-import { followSnapshots } from "./state";
-import { bindTabs } from "./tabs";
-import { bindThemeSelect } from "./theme";
+import { startApp } from "./app";
 
-bindTabs(element("tabs"));
-bindThemeSelect(element<HTMLSelectElement>("theme"));
-void followSnapshots(showNow);
+void startApp();

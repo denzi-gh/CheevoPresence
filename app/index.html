@@ -7,20 +7,44 @@
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
+    <svg hidden>
+      <symbol id="icon-external" viewBox="0 0 24 24">
+        <path d="M15 3h6v6" />
+        <path d="M10 14 21 3" />
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+      </symbol>
+      <symbol id="icon-code" viewBox="0 0 24 24">
+        <polyline points="16 18 22 12 16 6" />
+        <polyline points="8 6 2 12 8 18" />
+      </symbol>
+    </svg>
+
     <aside class="now" aria-label="Now playing">
       <header class="game">
-        <div class="game-art game-art-empty" aria-hidden="true">
-          <img src="/src/assets/trophy.png" alt="" width="28" height="28" />
+        <div id="game-art" class="art game-art" data-empty="true" aria-hidden="true">
+          <img src="/src/assets/trophy.png" alt="" />
         </div>
-        <h1 id="game-title" class="game-title">Looking for your game</h1>
+        <div class="game-text">
+          <h1 id="game-title" class="game-title">Looking for your game</h1>
+          <div id="game-console" class="game-console" hidden></div>
+        </div>
       </header>
+      <p id="rich-presence" class="rich-presence" hidden></p>
       <div id="mosaic" class="mosaic" role="img" aria-label="No game yet"></div>
+      <div id="count" class="count" hidden>
+        <span><strong id="count-value" class="count-value"></strong> <span id="count-rest"></span></span>
+        <span id="playtime"></span>
+      </div>
       <p id="now-note" class="now-note" hidden></p>
       <div class="status">
-        <div id="status" role="status" class="status-line" data-tone="off">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span id="status-title">Starting…</span>
+        <div id="status" role="status" data-tone="off">
+          <div class="status-line">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="status-title">Starting…</span>
+          </div>
+          <div id="status-sub" class="status-sub" hidden></div>
         </div>
+        <button type="button" id="status-action" class="button status-action" hidden></button>
       </div>
     </aside>
 
@@ -41,6 +65,7 @@
             <path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
           </svg>
           Account
+          <span id="account-attention" class="attention" role="img" aria-label="needs attention" hidden></span>
         </button>
         <button type="button" role="tab" class="tab" id="tab-app" aria-controls="panel-app" aria-selected="false">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -65,30 +90,277 @@
         </button>
       </div>
 
-      <div role="tabpanel" class="panel" id="panel-presence" aria-labelledby="tab-presence" tabindex="0"></div>
-      <div role="tabpanel" class="panel" id="panel-account" aria-labelledby="tab-account" tabindex="0" hidden></div>
+      <div id="problem" class="problem" role="alert" hidden></div>
+
+      <div role="tabpanel" class="panel" id="panel-presence" aria-labelledby="tab-presence">
+        <div class="presence-grid">
+          <div class="column">
+            <section aria-labelledby="activity-heading">
+              <div class="section-row"><h2 id="activity-heading">Activity</h2></div>
+              <div class="group">
+                <div class="row">
+                  <div class="row-text">
+                    <div class="row-title" id="show-achievement-progress-title">Achievement progress</div>
+                    <div class="row-sub" id="show-achievement-progress-sub">Adds the unlocked count, e.g.&nbsp;31&nbsp;of&nbsp;59</div>
+                  </div>
+                  <button type="button" role="switch" class="switch" data-setting="show_achievement_progress" aria-checked="false" aria-labelledby="show-achievement-progress-title" aria-describedby="show-achievement-progress-sub"></button>
+                </div>
+                <div class="row">
+                  <div class="row-text">
+                    <div class="row-title" id="show-total-playtime-title">Total playtime as timer</div>
+                    <div class="row-sub" id="show-total-playtime-sub">Timer starts at your total time in this game</div>
+                  </div>
+                  <button type="button" role="switch" class="switch" data-setting="show_total_playtime" aria-checked="false" aria-labelledby="show-total-playtime-title" aria-describedby="show-total-playtime-sub"></button>
+                </div>
+                <div class="row">
+                  <div class="row-text">
+                    <div class="row-title" id="show-console-name-in-title-title">Console in game title</div>
+                    <div class="row-sub" id="show-console-name-in-title-sub">Metroid Fusion (Game Boy Advance)</div>
+                  </div>
+                  <button type="button" role="switch" class="switch" data-setting="show_console_name_in_title" aria-checked="false" aria-labelledby="show-console-name-in-title-title" aria-describedby="show-console-name-in-title-sub"></button>
+                </div>
+                <div class="row">
+                  <div class="row-text">
+                    <div class="row-title" id="strip-game-type-from-title-title">Hide game type tags</div>
+                    <div class="row-sub" id="strip-game-type-from-title-sub">Drops prefixes like ~Hack~ or ~Homebrew~</div>
+                  </div>
+                  <button type="button" role="switch" class="switch" data-setting="strip_game_type_from_title" aria-checked="false" aria-labelledby="strip-game-type-from-title-title" aria-describedby="strip-game-type-from-title-sub"></button>
+                </div>
+              </div>
+            </section>
+            <section aria-labelledby="buttons-heading">
+              <div class="section-row"><h2 id="buttons-heading">Buttons</h2></div>
+              <div class="group">
+                <div class="row">
+                  <div class="row-text">
+                    <div class="row-title" id="show-gamepage-button-title">Game page</div>
+                  </div>
+                  <button type="button" role="switch" class="switch" data-setting="show_gamepage_button" aria-checked="false" aria-labelledby="show-gamepage-button-title"></button>
+                </div>
+                <div class="row">
+                  <div class="row-text">
+                    <div class="row-title" id="show-profile-button-title">Profile</div>
+                  </div>
+                  <button type="button" role="switch" class="switch" data-setting="show_profile_button" aria-checked="false" aria-labelledby="show-profile-button-title"></button>
+                </div>
+              </div>
+            </section>
+          </div>
+          <div class="column">
+            <section aria-labelledby="preview-heading">
+              <div class="section-row">
+                <h2 id="preview-heading">Preview</h2>
+                <div id="preview-as" class="segmented" role="group" aria-label="Preview as" hidden>
+                  <button type="button" data-value="playing" aria-pressed="true">Playing</button>
+                  <button type="button" data-value="developing" aria-pressed="false">Developing</button>
+                </div>
+              </div>
+              <div id="preview" hidden>
+                <div class="discord">
+                  <div class="discord-kind">Playing</div>
+                  <div class="discord-body">
+                    <div class="discord-art">
+                      <div id="discord-large" class="art" data-empty="true"><img src="/src/assets/trophy.png" alt="" /></div>
+                      <div id="discord-small" class="art discord-console" data-empty="true"><img src="/src/assets/trophy.png" alt="" /></div>
+                    </div>
+                    <div class="discord-text">
+                      <div id="discord-name" class="discord-name"></div>
+                      <div id="discord-details" class="discord-line"></div>
+                      <div id="discord-timer" class="discord-timer">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <rect x="2" y="7" width="20" height="11" rx="5" />
+                          <line x1="7" y1="10.5" x2="7" y2="14.5" />
+                          <line x1="5" y1="12.5" x2="9" y2="12.5" />
+                          <line x1="15" y1="12" x2="15.01" y2="12" />
+                          <line x1="18" y1="13.5" x2="18.01" y2="13.5" />
+                        </svg>
+                        <span id="discord-elapsed"></span>
+                      </div>
+                      <div id="discord-state" class="discord-line"></div>
+                    </div>
+                  </div>
+                  <div id="discord-buttons" class="discord-buttons"></div>
+                </div>
+                <p class="caption">Discord updates on the next check.</p>
+              </div>
+              <div id="no-preview" class="no-preview">
+                <div id="no-preview-title" class="no-preview-title"></div>
+                <div id="no-preview-text" class="no-preview-text"></div>
+                <button type="button" role="link" id="change-time" class="link" hidden>Change the time</button>
+              </div>
+            </section>
+            <section id="developer" aria-labelledby="developer-role" hidden>
+              <div class="section-row">
+                <h2><span id="developer-role" class="badge"><svg class="icon-badge" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-code" /></svg><span class="badge-label"></span></span></h2>
+                <span class="section-note">From your RA account</span>
+              </div>
+              <div class="group group-role">
+                <div class="row">
+                  <div class="row-text">
+                    <div class="row-title" id="use-retroachievements-developer-titles-title">Developer activity as title</div>
+                    <div class="row-sub" id="use-retroachievements-developer-titles-sub">Shows “Developing RetroAchievements”, game on the second line</div>
+                  </div>
+                  <button type="button" role="switch" class="switch" data-setting="use_retroachievements_developer_titles" aria-checked="false" aria-labelledby="use-retroachievements-developer-titles-title" aria-describedby="use-retroachievements-developer-titles-sub"></button>
+                </div>
+                <div class="row">
+                  <div class="row-text">
+                    <div class="row-title" id="show-developer-sets-button-title">Created sets button</div>
+                    <div class="row-sub" id="show-developer-sets-button-sub">Replaces the profile button</div>
+                  </div>
+                  <button type="button" role="switch" class="switch" data-setting="show_developer_sets_button" aria-checked="false" aria-labelledby="show-developer-sets-button-title" aria-describedby="show-developer-sets-button-sub"></button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <div role="tabpanel" class="panel" id="panel-account" aria-labelledby="tab-account" data-view="signed-in" hidden>
+        <div id="first-run" class="first-run">
+          <h2>Connect your RetroAchievements account</h2>
+          <p>CheevoPresence reads your current game from RetroAchievements and shows it on Discord. It works with any emulator that supports RetroAchievements.</p>
+        </div>
+        <section aria-labelledby="account-heading">
+          <div class="section-row signed-in"><h2 id="account-heading">Account</h2></div>
+          <form id="account-form" class="group" novalidate>
+            <div class="fields">
+              <div class="field">
+                <label for="username">Username</label>
+                <div class="well">
+                  <input id="username" type="text" placeholder="Your RA username" autocomplete="off" autocapitalize="off" spellcheck="false" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="api-key">Web API key</label>
+                <div class="well">
+                  <input id="api-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="api-key-help" />
+                  <button type="button" id="show-key" class="button-ghost" aria-controls="api-key">Show</button>
+                </div>
+                <div class="help"><span id="api-key-help"></span> <button type="button" role="link" class="link" data-link="ra_settings">Open RA settings<svg class="icon-external" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-external" /></svg></button></div>
+              </div>
+            </div>
+            <div class="actions">
+              <div class="actions-info signed-in">
+                <button type="button" role="link" class="link" data-link="ra_profile">Your RA profile<svg class="icon-external" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-external" /></svg></button>
+                <span id="account-role" class="badge" hidden><svg class="icon-badge" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-code" /></svg><span class="badge-label"></span></span>
+              </div>
+              <div id="first-run-note" class="actions-info first-run"></div>
+              <button type="button" id="sign-out" class="button button-danger signed-in">Sign out</button>
+              <button type="submit" id="save-account" class="button button-primary"></button>
+            </div>
+          </form>
+        </section>
+        <p id="key-note" class="caption signed-in"></p>
+      </div>
+
       <div role="tabpanel" class="panel" id="panel-app" aria-labelledby="tab-app" hidden>
-        <section>
-          <h2 class="section-heading">General</h2>
+        <section aria-labelledby="general-heading">
+          <div class="section-row"><h2 id="general-heading">General</h2></div>
           <div class="group">
             <div class="row">
               <div class="row-text">
-                <div class="row-title">Theme</div>
-                <div class="row-sub">System uses Paper or Graphite, following your system</div>
+                <div class="row-title" id="start-on-boot-title">Start with Windows</div>
+                <div class="row-sub" id="start-on-boot-sub">Opens in the tray and reconnects with your saved account</div>
               </div>
-              <select id="theme" class="select" aria-label="Theme">
-                <option value="system">System</option>
-                <option value="graphite">Graphite</option>
-                <option value="paper">Paper</option>
-                <option value="moss">Moss</option>
-                <option value="coal">Coal</option>
-                <option value="ra">RA style</option>
-              </select>
+              <button type="button" role="switch" class="switch" data-setting="start_on_boot" aria-checked="false" aria-labelledby="start-on-boot-title" aria-describedby="start-on-boot-sub"></button>
+            </div>
+            <div class="row">
+              <div class="row-text">
+                <label class="row-title" for="theme">Theme</label>
+                <div class="row-sub" id="theme-sub">System uses Paper or Graphite, following Windows</div>
+              </div>
+              <div class="select">
+                <select id="theme" aria-describedby="theme-sub">
+                  <option value="system">System</option>
+                  <option value="graphite" selected>Graphite</option>
+                  <option value="paper">Paper</option>
+                  <option value="moss">Moss</option>
+                  <option value="coal">Coal</option>
+                  <option value="ra">RA style</option>
+                </select>
+                <svg class="select-arrow" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section aria-labelledby="detection-heading">
+          <div class="section-row"><h2 id="detection-heading">Activity detection</h2></div>
+          <div class="group">
+            <div class="row">
+              <div class="row-text">
+                <div class="row-title">Check RetroAchievements every</div>
+                <div class="row-sub">45 to 120 s. Shorter is faster but sends more API requests.</div>
+              </div>
+              <div id="interval" class="stepper" role="group" aria-label="Check interval">
+                <button type="button" data-step="down" aria-label="Shorter">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12" /></svg>
+                </button>
+                <span class="stepper-value" aria-live="polite"></span>
+                <button type="button" data-step="up" aria-label="Longer">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+                </button>
+              </div>
+            </div>
+            <div class="row">
+              <div class="row-text">
+                <label class="row-title" for="clear-after">Clear the presence after</label>
+                <div class="row-sub" id="clear-after-sub">Counted from your last RetroAchievements activity</div>
+              </div>
+              <div class="select">
+                <select id="clear-after" aria-describedby="clear-after-sub">
+                  <option value="never">Never</option>
+                  <option value="3">3 minutes</option>
+                  <option value="5">5 minutes</option>
+                  <option value="10">10 minutes</option>
+                  <option value="30">30 minutes</option>
+                  <option value="60">1 hour</option>
+                </select>
+                <svg class="select-arrow" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section aria-labelledby="updates-heading">
+          <div class="section-row">
+            <h2 id="updates-heading">Updates</h2>
+            <div class="section-note">
+              <button type="button" role="link" class="link" data-link="source_code">Source code<svg class="icon-external" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-external" /></svg></button>
+              <button type="button" role="link" class="link" data-link="issues">Report a problem<svg class="icon-external" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-external" /></svg></button>
+              <button type="button" role="link" class="link" data-link="ko_fi">Support on Ko-fi<svg class="icon-external" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-external" /></svg></button>
+              <span>GPL-3.0</span>
+            </div>
+          </div>
+          <div class="group">
+            <div class="row">
+              <div class="row-text">
+                <div class="row-title" id="version">CheevoPresence</div>
+                <div class="row-sub"><button type="button" role="link" class="link" data-link="releases">Release notes<svg class="icon-external" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-external" /></svg></button></div>
+              </div>
             </div>
           </div>
         </section>
       </div>
-      <div role="tabpanel" class="panel" id="panel-logs" aria-labelledby="tab-logs" tabindex="0" hidden></div>
+
+      <div role="tabpanel" class="panel" id="panel-logs" aria-labelledby="tab-logs" hidden>
+        <div class="log-tools">
+          <div id="log-level" class="segmented" role="group" aria-label="Minimum level">
+            <button type="button" data-value="error" aria-pressed="false">Errors</button>
+            <button type="button" data-value="warning" aria-pressed="false">Warnings</button>
+            <button type="button" data-value="info" aria-pressed="true">Info</button>
+            <button type="button" data-value="debug" aria-pressed="false">Debug</button>
+          </div>
+          <div class="select select-small">
+            <select id="log-area" aria-label="Area">
+              <option value="">All areas</option>
+            </select>
+            <svg class="select-arrow" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+          </div>
+          <button type="button" id="copy-log" class="button">Copy</button>
+          <button type="button" id="open-logs" class="button">Open folder</button>
+        </div>
+        <div id="log" class="log" role="log" aria-label="cheevo.log" tabindex="0"></div>
+        <div class="caption">cheevo.log, rotated at 2 MB, the last 5 files are kept. Keys and passwords are always redacted.</div>
+      </div>
     </main>
   </body>
 </html>
