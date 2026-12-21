@@ -5,7 +5,7 @@ use time::format_description::well_known::Rfc3339;
 use time::{OffsetDateTime, UtcOffset};
 
 use super::RaError;
-use crate::achievements::{PlayMode, Progress, Unlock};
+use crate::achievements::{Achievement, PlayMode, Progress, Unlock};
 
 type Fields = Map<String, Value>;
 type Parsed<T> = Result<T, RaError>;
@@ -116,7 +116,7 @@ pub struct GameInfo {
     pub metadata: Option<GameMetadata>,
     pub progress: Option<Progress>,
     pub playtime_seconds: Option<u32>,
-    pub achievements: Vec<Unlock>,
+    pub achievements: Vec<Achievement>,
 }
 
 impl GameInfo {
@@ -156,7 +156,7 @@ fn progress(fields: &Fields, [total, earned, earned_hardcore]: [&str; 3]) -> Opt
     })
 }
 
-fn achievements(info: &Fields) -> Vec<Unlock> {
+fn achievements(info: &Fields) -> Vec<Achievement> {
     let earned = |achievement: &Fields, key: &str| {
         achievement
             .get(key)
@@ -166,7 +166,7 @@ fn achievements(info: &Fields) -> Vec<Unlock> {
     let Some(items) = info.get("Achievements").and_then(Value::as_object) else {
         return Vec::new();
     };
-    let ordered: BTreeMap<(u32, u32), Unlock> = items
+    let ordered: BTreeMap<(u32, u32), Achievement> = items
         .iter()
         .filter_map(|(id, achievement)| {
             let achievement = achievement.as_object()?;
@@ -178,10 +178,17 @@ fn achievements(info: &Fields) -> Vec<Unlock> {
                 Unlock::Locked
             };
             let order = count(achievement.get("DisplayOrder")).unwrap_or(0);
-            Some(((order, id.parse().ok()?), unlock))
+            let badge = badge_name(achievement.get("BadgeName"));
+            Some(((order, id.parse().ok()?), Achievement { unlock, badge }))
         })
         .collect();
     ordered.into_values().collect()
+}
+
+fn badge_name(value: Option<&Value>) -> Option<String> {
+    let name = value?.as_str()?;
+    let valid = !name.is_empty() && name.bytes().all(|byte| byte.is_ascii_alphanumeric());
+    valid.then(|| name.to_owned())
 }
 
 fn count(value: Option<&Value>) -> Option<u32> {

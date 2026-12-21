@@ -1,4 +1,12 @@
-import type { Account, Activity, LogLine, Settings, Snapshot, Status, Unlock } from "../backend";
+import type {
+  Account,
+  Achievement,
+  Activity,
+  LogLine,
+  Settings,
+  Snapshot,
+  Status,
+} from "../backend";
 
 export interface BoardState {
   snapshot: Snapshot;
@@ -32,8 +40,15 @@ const NO_ACCOUNT: Account = { username: "", key: "missing", key_location: "keyri
 const TILES = "xx......x.xxx...xxxx.xx.x...xxxx.x..x.xxx...xxx..xxx...x.xx";
 const LONG_TILES = Array.from({ length: 213 }, (_, index) => (index % 3 === 0 ? "x" : ".")).join("");
 
-function achievements(tiles: string): Unlock[] {
-  return Array.from(tiles, (tile) => (tile === "x" ? "hardcore" : "locked"));
+function achievements(tiles: string): Achievement[] {
+  return Array.from(tiles, (tile, index) => ({
+    unlock: tile === "x" ? "hardcore" : "locked",
+    badge: String(index % 4),
+  }));
+}
+
+function badges(count: number): string[] {
+  return Array.from({ length: count }, (_, index) => `/src/boards/badges/${index % 4}`);
 }
 
 function at(time: string): string {
@@ -58,6 +73,7 @@ const GAME: Snapshot = {
     seen_at: at("13:04"),
   },
   game_image: "/src/boards/game.svg",
+  badges: badges(TILES.length),
   role: "developer",
   dev_mode: true,
 };
@@ -116,6 +132,7 @@ const LONG_GAME: Snapshot = {
     developing: false,
   },
   game_image: null,
+  badges: badges(LONG_TILES.length),
 };
 
 export const STATES: Record<string, BoardState> = {
@@ -142,6 +159,7 @@ export const STATES: Record<string, BoardState> = {
       ...gone({ kind: "missing_credentials" }, null),
       last_game: null,
       game_image: null,
+      badges: [],
       role: null,
       dev_mode: false,
     },
@@ -175,8 +193,13 @@ export const STATES: Record<string, BoardState> = {
     },
   }),
   NoAchievements: state({
-    snapshot: { ...GAME, last_game: { ...GAME.last_game!, achievements: [], playtime_seconds: 0 } },
+    snapshot: {
+      ...GAME,
+      last_game: { ...GAME.last_game!, achievements: [], playtime_seconds: 0 },
+      badges: [],
+    },
   }),
+  NoPictures: state({ snapshot: { ...GAME, badges: Array<null>(TILES.length).fill(null) } }),
   KeyUnreadable: state({
     tab: "account",
     account: { ...ACCOUNT, key: "unreadable" },

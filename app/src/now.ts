@@ -90,7 +90,13 @@ function showGame(snapshot: Snapshot, game: LastGame, live: boolean): void {
     renderEmptyMosaic(element("mosaic"), "No achievements");
     return;
   }
-  const count = renderMosaic(element("mosaic"), game.achievements, game.mode, !live);
+  const count = renderMosaic(
+    element("mosaic"),
+    game.achievements,
+    snapshot.badges,
+    game.mode,
+    !live,
+  );
   element("count").dataset.stale = String(!live);
   setText("count-value", String(count));
   setText("count-rest", `of ${total} ${game.mode ? `in ${game.mode}` : "unlocked"}`);

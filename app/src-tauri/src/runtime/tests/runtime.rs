@@ -198,6 +198,12 @@ async fn the_last_game_is_there_right_after_a_restart() {
     let snapshot = restarted.snapshot.borrow().clone();
     assert_eq!(Status::Starting, snapshot.status);
     assert_eq!("Mega Game", snapshot.last_game.unwrap().title);
+    assert_eq!(10, snapshot.badges.len());
+    assert_eq!(None, snapshot.badges[0]);
+    assert_eq!(
+        Some("https://media.retroachievements.org/Badge/00001"),
+        snapshot.badges[1].as_deref()
+    );
     assert_eq!(Some(Role::Artist), snapshot.role);
 }
 

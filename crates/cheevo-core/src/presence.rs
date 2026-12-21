@@ -124,6 +124,10 @@ pub fn image_url(icon: &str) -> String {
     format!("{MEDIA_URL}{icon}")
 }
 
+pub fn badge_url(name: &str) -> String {
+    format!("{MEDIA_URL}/Badge/{name}")
+}
+
 pub fn profile_url(username: &str) -> String {
     format!("{SITE_URL}/user/{}", quote(username))
 }

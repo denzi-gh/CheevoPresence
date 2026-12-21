@@ -1,5 +1,6 @@
+import { emit } from "@tauri-apps/api/event";
 import { describe, expect, it } from "vitest";
-import type { Snapshot, Unlock } from "../src/backend";
+import type { Achievement, Snapshot, Unlock } from "../src/backend";
 import { STATES } from "../src/boards/states";
 import { byId, click, commands, named, openWindow, settle, text, useWindow } from "./window";
 
@@ -7,6 +8,14 @@ const GAME = STATES["G-Presence"]!.snapshot;
 
 async function show(changes: Partial<Snapshot>): Promise<void> {
   await openWindow("G-Presence", { snapshot: { ...GAME, ...changes } });
+}
+
+function set(...unlocks: Unlock[]): Achievement[] {
+  return unlocks.map((unlock) => ({ unlock, badge: null }));
+}
+
+function pictures(): HTMLImageElement[] {
+  return Array.from(document.querySelectorAll<HTMLImageElement>("#mosaic img"));
 }
 
 function cells(kind: string): number {
@@ -51,7 +60,7 @@ describe("the left pane", () => {
   });
 
   it("counts only hardcore unlocks in hardcore mode", async () => {
-    const achievements: Unlock[] = ["hardcore", "softcore", "locked"];
+    const achievements = set("hardcore", "softcore", "locked");
     await show({ last_game: { ...GAME.last_game!, achievements } });
     expect([cells("unlocked"), cells("locked")]).toEqual([1, 2]);
     expect(text("count-rest")).toBe("of 3 in hardcore");
@@ -61,10 +70,45 @@ describe("the left pane", () => {
     ["softcore", "of 3 in softcore"],
     [null, "of 3 unlocked"],
   ] as const)("counts every unlock in %s mode", async (mode, rest) => {
-    const achievements: Unlock[] = ["hardcore", "softcore", "locked"];
+    const achievements = set("hardcore", "softcore", "locked");
     await show({ last_game: { ...GAME.last_game!, achievements, mode } });
     expect(cells("unlocked")).toBe(2);
     expect(text("count-rest")).toBe(rest);
+  });
+
+  it("puts the badges on the tiles, grey while they are locked", async () => {
+    const achievements = set("hardcore", "locked", "locked");
+    const badges = ["https://media.test/1", "https://media.test/2", null];
+    await show({ last_game: { ...GAME.last_game!, achievements }, badges });
+    expect(pictures().map((picture) => [picture.src, picture.hidden])).toEqual([
+      ["https://media.test/1.png", true],
+      ["https://media.test/2_lock.png", true],
+    ]);
+    pictures().forEach((picture) => picture.dispatchEvent(new Event("load")));
+    expect(pictures().map((picture) => picture.hidden)).toEqual([false, false]);
+  });
+
+  it("keeps loaded badges and swaps the one that was just unlocked", async () => {
+    const badges = ["https://media.test/1", "https://media.test/2"];
+    const game = (...unlocks: Unlock[]): Snapshot => ({
+      ...GAME,
+      last_game: { ...GAME.last_game!, achievements: set(...unlocks) },
+      badges,
+    });
+    await openWindow("G-Presence", { snapshot: game("hardcore", "locked") });
+    const [first, second] = pictures();
+    await emit("snapshot", game("hardcore", "hardcore"));
+    expect(pictures()[0]).toBe(first);
+    expect(pictures()[1]).not.toBe(second);
+    expect(pictures()[1]!.src).toBe("https://media.test/2.png");
+  });
+
+  it("falls back to the plain tile and tries a missing badge again", async () => {
+    await openWindow("G-Presence");
+    pictures()[0]!.dispatchEvent(new Event("error"));
+    expect(document.querySelector("#mosaic .cell")!.children).toHaveLength(0);
+    await emit("snapshot", { ...GAME, wait_seconds: 90 });
+    expect(document.querySelector("#mosaic .cell")!.children).toHaveLength(1);
   });
 
   it("keeps the last game in stale gold", async () => {
@@ -121,7 +165,7 @@ describe("the left pane", () => {
     [65, "9"],
     [213, "15"],
   ])("fits %i tiles into the square", async (count, columns) => {
-    const achievements = Array<Unlock>(count).fill("locked");
+    const achievements = set(...Array<Unlock>(count).fill("locked"));
     await show({ last_game: { ...GAME.last_game!, achievements } });
     expect(byId("mosaic").style.getPropertyValue("--columns")).toBe(columns);
   });

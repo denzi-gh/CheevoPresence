@@ -1,4 +1,4 @@
-use cheevo_core::achievements::{PlayMode, Progress, Unlock};
+use cheevo_core::achievements::{Achievement, PlayMode, Progress};
 use cheevo_core::config::Config;
 use cheevo_core::log::Area;
 use cheevo_core::log::tracing::Level;
@@ -57,7 +57,7 @@ pub struct Game {
     pub metadata: GameMetadata,
     pub progress: Progress,
     pub mode: Option<PlayMode>,
-    achievements: Vec<Unlock>,
+    achievements: Vec<Achievement>,
     playtime_seconds: Option<u32>,
     loaded_at: OffsetDateTime,
     updated_at: OffsetDateTime,

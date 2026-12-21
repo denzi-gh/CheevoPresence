@@ -34,10 +34,15 @@ export type Status =
     }
   | { kind: "ra_failed"; error: RaError };
 
+export interface Achievement {
+  unlock: Unlock;
+  badge: string | null;
+}
+
 export interface LastGame {
   title: string;
   console_name: string;
-  achievements: Unlock[];
+  achievements: Achievement[];
   mode: PlayMode | null;
   playtime_seconds: number | null;
   seen_at: string;
@@ -50,6 +55,7 @@ export interface Snapshot {
   rich_presence: string | null;
   last_game: LastGame | null;
   game_image: string | null;
+  badges: (string | null)[];
   role: string | null;
   dev_mode: boolean;
 }

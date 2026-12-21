@@ -88,7 +88,17 @@
   border-radius: calc(32px / var(--columns, 8));
 }
 
-.cell-unlocked {
+.cell img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: calc(16px / var(--columns, 8));
+  object-fit: cover;
+}
+
+.cell-unlocked,
+.cell-stale {
+  padding: calc(16px / var(--columns, 8));
   background: var(--gold);
 }
 
@@ -96,9 +106,18 @@
   background: var(--stale);
 }
 
+.cell-stale img {
+  filter: saturate(0.35);
+  opacity: 0.7;
+}
+
 .cell-locked {
   background: var(--locked);
   border: 1px solid var(--lockedline);
+}
+
+.cell-locked img {
+  opacity: 0.45;
 }
 
 .cell-empty {
