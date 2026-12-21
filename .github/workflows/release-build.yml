@@ -7,8 +7,6 @@ on:
         description: "Release version, for example v1.2.3"
         required: false
         type: string
-  push:
-    branches: [main]
 
 jobs:
   preflight:

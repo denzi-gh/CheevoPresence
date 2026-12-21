@@ -1,0 +1,192 @@
+name: release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+
+jobs:
+  draft:
+    name: draft release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.draft.outputs.tag }}
+      id: ${{ steps.draft.outputs.id }}
+
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: check the update key
+        env:
+          SIGNING_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          pubkey="$(jq -r .plugins.updater.pubkey app/src-tauri/tauri.conf.json)"
+          if [[ -z "$SIGNING_KEY" || -z "$pubkey" ]]; then
+            echo "::error::Updates need the secret TAURI_SIGNING_PRIVATE_KEY and its public key in app/src-tauri/tauri.conf.json."
+            exit 1
+          fi
+
+      - name: create or reuse the draft
+        id: draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml)"
+          tag="v$version"
+          notes=".github/release-notes/$tag.md"
+          [[ -f "$notes" ]] || notes=/dev/null
+          releases="repos/$GITHUB_REPOSITORY/releases"
+          release="$(gh api "$releases?per_page=100" --jq ".[] | select(.tag_name == \"$tag\")")"
+          if [[ -n "$release" && "$(jq .draft <<< "$release")" != true ]]; then
+            echo "::error::$tag is already published."
+            exit 1
+          fi
+          fields=(
+            -f tag_name="$tag" -f name="$tag" -f target_commitish="$GITHUB_SHA" -F body=@"$notes"
+            -F draft=true -F prerelease="$([[ "$version" == *-* ]] && echo true || echo false)"
+          )
+          if [[ -n "$release" ]]; then
+            id="$(gh api -X PATCH "$releases/$(jq .id <<< "$release")" "${fields[@]}" --jq .id)"
+          else
+            id="$(gh api "$releases" "${fields[@]}" --jq .id)"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: build (${{ matrix.name }})
+    needs: draft
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      matrix:
+        include:
+          - name: windows
+            os: windows-latest
+            args: --bundles nsis
+            asset: CheevoPresence[ext]
+          - name: macos
+            os: macos-latest
+            args: --bundles app,dmg --target universal-apple-darwin
+            asset: CheevoPresence-macos-[arch][ext]
+          - name: linux
+            os: ubuntu-22.04
+            args: --bundles appimage,deb
+            asset: CheevoPresence-linux-x86_64[ext]
+    env:
+      TAG: ${{ needs.draft.outputs.tag }}
+
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: install system dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev
+
+      - name: setup node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "24"
+
+      - name: setup rust
+        run: rustup toolchain install
+
+      - name: add the Intel target
+        if: runner.os == 'macOS'
+        run: rustup target add x86_64-apple-darwin
+
+      - name: install dependencies
+        working-directory: app
+        run: npm ci
+
+      - name: choose the macOS signature
+        if: runner.os == 'macOS'
+        env:
+          CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          ID: ${{ secrets.APPLE_ID }}
+          PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [[ -z "$CERTIFICATE" ]]; then
+            echo "APPLE_SIGNING_IDENTITY=-" >> "$GITHUB_ENV"
+            exit
+          fi
+          for name in CERTIFICATE CERTIFICATE_PASSWORD ID PASSWORD TEAM_ID; do
+            echo "APPLE_$name=$(tr -d '\n' <<< "${!name}")" >> "$GITHUB_ENV"
+          done
+
+      - name: build, sign and upload
+        uses: tauri-apps/tauri-action@2bdb93444bec41549fade7826d20ae1631b599eb # v1
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          projectPath: app
+          releaseId: ${{ needs.draft.outputs.id }}
+          releaseDraft: true
+          releaseAssetNamePattern: ${{ matrix.asset }}
+          uploadUpdaterSignatures: false
+          args: ${{ matrix.args }} --config '{"bundle":{"createUpdaterArtifacts":true}}'
+
+      - name: scan the installer with Defender
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Update-MpSignature
+          $installer = Get-Item target\release\bundle\nsis\*-setup.exe
+          & "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" -Scan -ScanType 3 -File $installer.FullName -DisableRemediation
+
+      - name: add the files 1.5 updates from
+        if: runner.os != 'Linux'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            app=target/universal-apple-darwin/release/bundle/macos/CheevoPresence.app
+            ditto -c -k --keepParent "$app" CheevoPresence-macos-arm64.zip
+            cp CheevoPresence-macos-arm64.zip CheevoPresence-macos-x86_64.zip
+            for zip in CheevoPresence-macos-*.zip; do shasum -a 256 "$zip" > "$zip.sha256"; done
+            gh release upload "$TAG" CheevoPresence-macos-*.zip* --clobber
+          else
+            cp target/release/bundle/nsis/*-setup.exe CheevoPresence.exe
+            sha256sum CheevoPresence.exe > CheevoPresence.exe.sha256
+            gh release upload "$TAG" CheevoPresence.exe.sha256 --clobber
+          fi
+
+  check:
+    name: check latest.json
+    needs: [draft, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: every system finds its update
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.draft.outputs.tag }}
+        run: |
+          gh release download "$TAG" --pattern latest.json
+          jq . latest.json
+          jq -e --arg version "${TAG#v}" '
+            .version == $version and
+            (["windows-x86_64", "darwin-aarch64", "darwin-x86_64", "linux-x86_64", "linux-x86_64-deb"]
+              - (.platforms | keys) == [])
+          ' latest.json
