@@ -12,9 +12,10 @@ use cheevo_core::config::Config;
 use cheevo_core::log::Area;
 use cheevo_core::log::tracing::Level;
 use cheevo_core::log_event;
+use cheevo_core::presence::Activity;
 use cheevo_core::ra::Credentials;
 use cheevo_core::roles::{ForcedRole, Role};
-use cheevo_core::secrets::{ApiKey, KeyStore, LegacyKeys};
+use cheevo_core::secrets::{ApiKey, KeyLocation, KeyStore, LegacyKeys};
 use cheevo_core::settings::{KeyState, Settings, load_settings};
 use cheevo_core::state::AppState;
 use cheevo_core::storage::{AppPaths, load_state, save_config, save_state};
@@ -25,6 +26,7 @@ use tokio::sync::{Mutex as AsyncMutex, Notify, oneshot, watch};
 use tokio::task::{JoinHandle, spawn_blocking};
 
 pub use api::RaApi;
+use session::Playing;
 pub use status::{Light, Snapshot, Status};
 use worker::Worker;
 
@@ -37,6 +39,31 @@ pub enum ConnectError {
     MissingCredentials,
     #[error("Could not write the configuration file")]
     NotSaved,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, thiserror::Error)]
+#[serde(rename_all = "snake_case")]
+pub enum SignOutError {
+    #[error("Could not remove the API key")]
+    KeyNotRemoved,
+    #[error("Could not write the configuration file")]
+    NotSaved,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SavedKey {
+    Saved,
+    NotKept,
+    Missing,
+    Unreadable,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct Account {
+    pub username: String,
+    pub key: SavedKey,
+    pub key_location: KeyLocation,
 }
 
 pub struct Runtime<A, S> {
@@ -129,6 +156,55 @@ impl<A: RaApi, S: PresenceSink + 'static> Runtime<A, S> {
         self.start(&mut running)
     }
 
+    pub async fn sign_out(&self) -> Result<(), SignOutError> {
+        self.wait_until_loaded().await;
+        let mut running = self.running.lock().await;
+        stop(&mut running).await;
+        let keys = Arc::clone(&self.keys);
+        let removed = spawn_blocking(move || keys.delete()).await;
+        if !matches!(removed, Ok(Ok(()))) {
+            log_event!(Level::WARN, Area::Config, "key_not_removed");
+            return Err(SignOutError::KeyNotRemoved);
+        }
+        *lock(&self.key) = KeyState::Missing;
+        let settings = Config {
+            username: String::new(),
+            ..self.shared.config.borrow().clone()
+        };
+        save_config(&self.shared.paths, &settings).map_err(|_| SignOutError::NotSaved)?;
+        self.shared.config.send_replace(settings);
+        self.shared.forget_account();
+        self.shared.show(Status::MissingCredentials);
+        Ok(())
+    }
+
+    pub async fn account(&self) -> Account {
+        self.wait_until_loaded().await;
+        let username = self.shared.config.borrow().username.clone();
+        let key = match *lock(&self.key) {
+            KeyState::Ready(_) => SavedKey::Saved,
+            KeyState::NotKept(_) => SavedKey::NotKept,
+            KeyState::Missing => SavedKey::Missing,
+            KeyState::Unreadable => SavedKey::Unreadable,
+        };
+        Account {
+            username,
+            key,
+            key_location: self.keys.location(),
+        }
+    }
+
+    pub fn saved_key(&self) -> Option<ApiKey> {
+        lock(&self.key).key().cloned()
+    }
+
+    pub fn preview(&self, settings: &Config, developing: bool) -> Option<Activity> {
+        let playing = lock(&self.shared.playing);
+        playing
+            .as_ref()
+            .map(|playing| playing.preview(settings, developing))
+    }
+
     pub async fn disconnect(&self) {
         stop(&mut *self.running.lock().await).await;
     }
@@ -214,25 +290,27 @@ struct Shared {
     config: watch::Sender<Config>,
     snapshot: watch::Sender<Snapshot>,
     state: Mutex<AppState>,
+    playing: Mutex<Option<Playing>>,
     wake: Notify,
 }
 
 impl Shared {
     fn new(paths: AppPaths, clock: Clock) -> Self {
         let state = load_state(&paths);
-        let snapshot = Snapshot {
+        let mut snapshot = Snapshot {
             status: Status::Starting,
-            last_game: state.last_game.clone(),
             role: state.role,
             dev_mode: state.role.is_some_and(Role::grants_dev_mode),
             ..Snapshot::default()
         };
+        snapshot.set_last_game(state.last_game.as_ref());
         Self {
             paths,
             clock,
             config: watch::Sender::default(),
             snapshot: watch::Sender::new(snapshot),
             state: Mutex::new(state),
+            playing: Mutex::new(None),
             wake: Notify::new(),
         }
     }
@@ -242,10 +320,12 @@ impl Shared {
     }
 
     fn show(&self, status: Status) {
+        *lock(&self.playing) = None;
         self.publish(|snapshot| {
             snapshot.status = status;
             snapshot.wait_seconds = None;
             snapshot.presence = None;
+            snapshot.rich_presence = None;
         });
     }
 
@@ -253,7 +333,7 @@ impl Shared {
         self.snapshot.send_if_modified(|snapshot| {
             let before = snapshot.clone();
             change(snapshot);
-            snapshot.last_game.clone_from(&lock(&self.state).last_game);
+            snapshot.set_last_game(lock(&self.state).last_game.as_ref());
             *snapshot != before
         });
     }

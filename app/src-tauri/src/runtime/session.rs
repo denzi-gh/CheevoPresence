@@ -1,7 +1,9 @@
 use cheevo_core::achievements::{PlayMode, Progress, Unlock};
+use cheevo_core::config::Config;
 use cheevo_core::log::Area;
 use cheevo_core::log::tracing::Level;
 use cheevo_core::log_event;
+use cheevo_core::presence::{Activity, Presence, Session};
 use cheevo_core::ra::{Credentials, GameMetadata, RaError, latest_mode};
 use cheevo_core::state::LastGame;
 use time::OffsetDateTime;
@@ -9,6 +11,45 @@ use time::OffsetDateTime;
 use super::api::RaApi;
 
 const RECENT_GAMES: u32 = 10;
+const DEVELOPING: &str = "Developing Achievements";
+
+#[derive(Clone, Debug)]
+pub struct Playing {
+    pub username: String,
+    pub game: Game,
+    pub rich_presence: String,
+}
+
+impl Playing {
+    pub fn presence(&self, config: &Config) -> Presence {
+        self.presence_with(&self.rich_presence, config)
+    }
+
+    pub fn preview(&self, config: &Config, developing: bool) -> Activity {
+        let current = self.presence(config);
+        if current.developing == developing {
+            return current.activity;
+        }
+        let rich_presence = if developing { DEVELOPING } else { "" };
+        self.presence_with(rich_presence, config).activity
+    }
+
+    fn presence_with(&self, rich_presence: &str, config: &Config) -> Presence {
+        let game = &self.game;
+        Presence::build(
+            config,
+            &Session {
+                username: &self.username,
+                game_id: game.id,
+                game: &game.metadata,
+                rich_presence,
+                progress: game.progress,
+                mode: game.mode,
+                started_at: Some(game.started_at(config.show_total_playtime)),
+            },
+        )
+    }
+}
 
 #[derive(Clone, Debug)]
 pub struct Game {

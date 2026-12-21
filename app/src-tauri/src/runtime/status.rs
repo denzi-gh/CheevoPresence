@@ -1,4 +1,4 @@
-use cheevo_core::presence::Presence;
+use cheevo_core::presence::{Presence, image_url};
 use cheevo_core::ra::RaError;
 use cheevo_core::roles::Role;
 use cheevo_core::state::LastGame;
@@ -52,12 +52,21 @@ pub struct Snapshot {
     pub status: Status,
     pub wait_seconds: Option<u32>,
     pub presence: Option<Presence>,
+    pub rich_presence: Option<String>,
     pub last_game: Option<LastGame>,
+    pub game_image: Option<String>,
     pub role: Option<Role>,
     pub dev_mode: bool,
 }
 
 impl Snapshot {
+    pub fn set_last_game(&mut self, last_game: Option<&LastGame>) {
+        self.last_game = last_game.cloned();
+        self.game_image = last_game
+            .and_then(|game| game.image_icon.as_deref())
+            .map(image_url);
+    }
+
     pub fn headline(&self) -> String {
         match (self.status, &self.presence) {
             (Status::Shown, Some(presence)) if presence.developing => {

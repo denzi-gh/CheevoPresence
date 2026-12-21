@@ -297,7 +297,11 @@ impl KeyStore for FakeKeys {
     }
 
     fn delete(&self) -> Result<(), KeyStoreError> {
-        self.0.lock().unwrap().key = None;
+        let mut keys = self.0.lock().unwrap();
+        if keys.broken {
+            return Err(KeyStoreError::NotKept);
+        }
+        keys.key = None;
         Ok(())
     }
 
