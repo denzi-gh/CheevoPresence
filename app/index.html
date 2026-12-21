@@ -12,13 +12,14 @@
         <div class="game-art game-art-empty" aria-hidden="true">
           <img src="/src/assets/trophy.png" alt="" width="28" height="28" />
         </div>
-        <h1 class="game-title">Presence is off</h1>
+        <h1 id="game-title" class="game-title">Looking for your game</h1>
       </header>
       <div id="mosaic" class="mosaic" role="img" aria-label="No game yet"></div>
-      <p class="now-note">Discord shows nothing from CheevoPresence until you connect again.</p>
+      <p id="now-note" class="now-note" hidden></p>
       <div class="status">
-        <div role="status" class="status-line" data-state="stopped">
-          <span class="status-dot" aria-hidden="true"></span>Stopped
+        <div id="status" role="status" class="status-line" data-tone="off">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="status-title">Starting…</span>
         </div>
       </div>
     </aside>

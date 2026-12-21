@@ -8,10 +8,12 @@ use std::{
     time::{Duration, Instant},
 };
 
+use cheevo_core::secrets::{KeyFile, KeyStore};
 use cheevo_core::storage::AppPaths;
-use tauri::{AppHandle, Manager, Runtime, WebviewWindow};
+use tauri::{AppHandle, Emitter, Manager, Runtime, WebviewWindow};
 
-use crate::{args::TRAY_FLAG, tray, window};
+use crate::runtime::{Snapshot, Status};
+use crate::{SNAPSHOT_EVENT, args::TRAY_FLAG, tray, window};
 
 const STEP_TIMEOUT: Duration = Duration::from_secs(20);
 const TOTAL_TIMEOUT: Duration = Duration::from_secs(90);
@@ -19,9 +21,12 @@ const POLL: Duration = Duration::from_millis(100);
 
 const UI_READY: &str = r#"
     document.querySelectorAll(".mosaic .cell").length === 56 &&
+    document.getElementById("status-title").textContent === "Not connected" &&
     document.documentElement.dataset.theme === "graphite" &&
     [...document.fonts].some((font) => font.status === "loaded")
 "#;
+
+const UI_UPDATED: &str = r#"document.getElementById("status-title").textContent === "Not playing""#;
 
 static PASSED: AtomicBool = AtomicBool::new(false);
 
@@ -33,6 +38,10 @@ pub fn paths() -> AppPaths {
         log_dir: folder.join("logs"),
         config_dir: folder,
     }
+}
+
+pub fn key_store(paths: &AppPaths) -> Box<dyn KeyStore> {
+    Box::new(KeyFile::new(paths.key_file()))
 }
 
 pub fn start<R: Runtime>(app: AppHandle<R>) {
@@ -68,7 +77,14 @@ fn run<R: Runtime>(app: &AppHandle<R>) -> Step {
 
     window::show(app);
     wait_until("show the window", || visible(&main))?;
-    wait_until("load the interface", || ui_ready(&main))?;
+    wait_until("load the interface", || holds(&main, UI_READY))?;
+    let update = Snapshot {
+        status: Status::NotPlaying,
+        ..Snapshot::default()
+    };
+    app.emit(SNAPSHOT_EVENT, update)
+        .map_err(|error| error.to_string())?;
+    wait_until("update the interface", || holds(&main, UI_UPDATED))?;
 
     close(&main)?;
 
@@ -107,9 +123,9 @@ fn start_again(args: &[&str]) -> Step {
     Err("the second start kept running".into())
 }
 
-fn ui_ready<R: Runtime>(main: &WebviewWindow<R>) -> Result<bool, String> {
+fn holds<R: Runtime>(main: &WebviewWindow<R>, condition: &str) -> Result<bool, String> {
     let (sender, receiver) = mpsc::channel();
-    main.eval_with_callback(UI_READY, move |result| {
+    main.eval_with_callback(condition, move |result| {
         let _ = sender.send(result == "true");
     })
     .map_err(|error| error.to_string())?;
