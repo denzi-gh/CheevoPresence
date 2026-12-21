@@ -144,6 +144,10 @@ jobs:
             cargo test --locked -p cheevo-core --test os_keyring -- --ignored
           '
 
+      - name: talk to a fake Discord over a named pipe
+        if: runner.os == 'Windows'
+        run: cargo test --locked -p cheevo-discord --test ipc -- --ignored --test-threads=1
+
       - name: build app
         working-directory: app
         run: npm run app:build -- ${{ matrix.build }}

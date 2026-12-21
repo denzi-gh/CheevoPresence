@@ -43,13 +43,26 @@
 
 .mosaic {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 4px;
+  grid-template-columns: repeat(var(--columns, 8), minmax(0, 1fr));
+  gap: calc(32px / var(--columns, 8));
 }
 
 .cell {
   aspect-ratio: 1;
-  border-radius: 4px;
+  border-radius: calc(32px / var(--columns, 8));
+}
+
+.cell-unlocked {
+  background: var(--gold);
+}
+
+.cell-stale {
+  background: var(--stale);
+}
+
+.cell-locked {
+  background: var(--locked);
+  border: 1px solid var(--lockedline);
 }
 
 .cell-empty {
@@ -75,6 +88,18 @@
   color: var(--text2);
   font-size: 13.5px;
   font-weight: 700;
+}
+
+.status-line[data-tone="live"] {
+  color: var(--live);
+}
+
+.status-line[data-tone="warn"] {
+  color: var(--warn);
+}
+
+.status-line[data-tone="error"] {
+  color: var(--err);
 }
 
 .status-dot {

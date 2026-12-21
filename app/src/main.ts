@@ -7,18 +7,12 @@ import "./styles/themes.css";
 import "./styles/base.css";
 import "./styles/layout.css";
 
-import { renderEmptyMosaic } from "./mosaic";
+import { element } from "./dom";
+import { showNow } from "./now";
+import { followSnapshots } from "./state";
 import { bindTabs } from "./tabs";
 import { bindThemeSelect } from "./theme";
 
-function element<T extends HTMLElement>(id: string): T {
-  const found = document.getElementById(id);
-  if (!found) {
-    throw new Error(`#${id} is missing from index.html`);
-  }
-  return found as T;
-}
-
-renderEmptyMosaic(element("mosaic"));
 bindTabs(element("tabs"));
 bindThemeSelect(element<HTMLSelectElement>("theme"));
+void followSnapshots(showNow);

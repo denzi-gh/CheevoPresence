@@ -1,7 +1,16 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "main",
-  "description": "What the settings window may call. Nothing yet: it has no commands.",
+  "description": "What the settings window may call.",
   "windows": ["main"],
-  "permissions": []
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-snapshot",
+    "allow-connect",
+    "allow-disconnect",
+    "allow-try-now",
+    "allow-settings",
+    "allow-save-settings"
+  ]
 }
