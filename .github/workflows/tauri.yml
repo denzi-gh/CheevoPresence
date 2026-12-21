@@ -7,6 +7,7 @@ on:
       - "crates/**"
       - "console_icons.ini"
       - "desktop/**"
+      - "scripts/move_from_1_5.py"
       - "docs/redesign/tokens/**"
       - "Cargo.*"
       - "rust-toolchain.toml"
@@ -18,6 +19,7 @@ on:
       - "crates/**"
       - "console_icons.ini"
       - "desktop/**"
+      - "scripts/move_from_1_5.py"
       - "docs/redesign/tokens/**"
       - "Cargo.*"
       - "rust-toolchain.toml"
@@ -62,7 +64,7 @@ jobs:
   app:
     name: app (${{ matrix.name }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     defaults:
       run:
         shell: bash
@@ -72,12 +74,14 @@ jobs:
         include:
           - name: windows
             os: windows-latest
-            build: --no-bundle
+            build: --bundles nsis
             binary: target/release/CheevoPresence.exe
+            old-asset: CheevoPresence.exe
           - name: macos
             os: macos-latest
             build: --bundles app --target universal-apple-darwin
             binary: target/universal-apple-darwin/release/bundle/macos/CheevoPresence Dev.app/Contents/MacOS/CheevoPresence
+            old-asset: CheevoPresence-macos-arm64.zip
           - name: linux
             os: ubuntu-22.04
             build: --no-bundle
@@ -96,6 +100,7 @@ jobs:
             libwebkit2gtk-4.1-dev \
             libayatana-appindicator3-dev \
             librsvg2-dev \
+            libfuse2 \
             gnome-keyring \
             xvfb
 
@@ -159,15 +164,41 @@ jobs:
         if: runner.os == 'macOS'
         run: ditto -c -k --keepParent "target/universal-apple-darwin/release/bundle/macos/CheevoPresence Dev.app" CheevoPresence-Dev-macos.zip
 
-      - name: package the Windows app
+      - name: package the Windows installer
         if: runner.os == 'Windows'
-        run: cp target/release/CheevoPresence.exe CheevoPresence-Dev.exe
+        run: cp target/release/bundle/nsis/*-setup.exe CheevoPresence-Dev-setup.exe
+
+      - name: scan the Windows installer with Defender
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Update-MpSignature
+          & "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" -Scan -ScanType 3 -File "$PWD\CheevoPresence-Dev-setup.exe" -DisableRemediation
 
       - name: upload test build
         if: runner.os != 'Linux'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          path: ${{ runner.os == 'macOS' && 'CheevoPresence-Dev-macos.zip' || 'CheevoPresence-Dev.exe' }}
+          path: ${{ runner.os == 'macOS' && 'CheevoPresence-Dev-macos.zip' || 'CheevoPresence-Dev-setup.exe' }}
           archive: false
           retention-days: 7
           if-no-files-found: error
+
+      - name: update a real build
+        run: ${{ matrix.runner }} node app/scripts/update-test.mjs
+
+      - name: download 1.5
+        if: runner.os != 'Linux'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download v1.5.0 --pattern "${{ matrix.old-asset }}" --dir target/1.5
+
+      - name: move from 1.5
+        if: runner.os != 'Linux'
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            ditto -c -k --keepParent target/update-test/current/CheevoPresence.app target/CheevoPresence.zip
+          else
+            cp target/update-test/current/*-setup.exe target/CheevoPresence.exe
+          fi
+          python3 scripts/move_from_1_5.py "target/1.5/${{ matrix.old-asset }}" target/CheevoPresence.*
