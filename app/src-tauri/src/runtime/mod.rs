@@ -221,6 +221,24 @@ impl<A: RaApi, S: PresenceSink + 'static> Runtime<A, S> {
         self.shared.snapshot.subscribe()
     }
 
+    pub fn last_update_check(&self) -> Option<OffsetDateTime> {
+        lock(&self.shared.state).last_update_check
+    }
+
+    pub fn keep_update_check(&self, checked_at: OffsetDateTime) {
+        self.shared
+            .update_state(|state| state.last_update_check = Some(checked_at));
+    }
+
+    pub fn announce_once(&self, version: &str) -> bool {
+        let mut new = false;
+        self.shared.update_state(|state| {
+            new = state.notified_version.as_deref() != Some(version);
+            state.notified_version = Some(version.to_owned());
+        });
+        new
+    }
+
     pub fn configs(&self) -> watch::Receiver<Config> {
         self.shared.config.subscribe()
     }

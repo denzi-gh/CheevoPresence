@@ -19,6 +19,9 @@
     "allow-log-lines",
     "allow-open-logs",
     "allow-open-link",
-    "allow-app-info"
+    "allow-app-info",
+    "allow-updates",
+    "allow-check-for-updates",
+    "allow-install-update"
   ]
 }

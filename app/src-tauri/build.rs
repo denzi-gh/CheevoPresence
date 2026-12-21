@@ -13,6 +13,9 @@ const COMMANDS: &[&str] = &[
     "open_logs",
     "open_link",
     "app_info",
+    "updates",
+    "check_for_updates",
+    "install_update",
 ];
 
 fn main() {

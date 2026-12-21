@@ -3,13 +3,14 @@ use cheevo_core::presence::Activity;
 use cheevo_core::storage::{AppPaths, System};
 use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
-use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_opener::OpenerExt;
 
-use crate::AppRuntime;
+use crate::autostart;
 use crate::links::{self, Link};
 use crate::log_view::{self, LogLine};
 use crate::runtime::{Account, ConnectError, SignOutError, Snapshot};
+use crate::updates::UpdateView;
+use crate::{AppRuntime, AppUpdates};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct AppInfo {
@@ -68,10 +69,7 @@ pub fn try_now(runtime: State<'_, AppRuntime>) {
 pub async fn settings(app: AppHandle) -> Config {
     let settings = app.state::<AppRuntime>().settings().await;
     Config {
-        start_on_boot: app
-            .autolaunch()
-            .is_enabled()
-            .unwrap_or(settings.start_on_boot),
+        start_on_boot: autostart::is_enabled(&app).unwrap_or(settings.start_on_boot),
         ..settings
     }
 }
@@ -83,19 +81,7 @@ pub async fn save_settings(app: AppHandle, settings: Config) -> Result<(), Setti
         .save_settings(settings)
         .await
         .map_err(|_| SettingsError::NotSaved)?;
-    let autostart = app.autolaunch();
-    if autostart
-        .is_enabled()
-        .is_ok_and(|enabled| enabled == start_on_boot)
-    {
-        return Ok(());
-    }
-    let changed = if start_on_boot {
-        autostart.enable()
-    } else {
-        autostart.disable()
-    };
-    changed.map_err(|_| SettingsError::AutostartFailed)
+    autostart::set(&app, start_on_boot).map_err(|_| SettingsError::AutostartFailed)
 }
 
 #[tauri::command]
@@ -130,4 +116,19 @@ pub fn app_info(app: AppHandle) -> AppInfo {
         version: app.package_info().version.to_string(),
         system: System::CURRENT,
     }
+}
+
+#[tauri::command]
+pub fn updates(updates: State<'_, AppUpdates>) -> UpdateView {
+    updates.view()
+}
+
+#[tauri::command]
+pub async fn check_for_updates(app: AppHandle) {
+    app.state::<AppUpdates>().check().await;
+}
+
+#[tauri::command]
+pub async fn install_update(app: AppHandle) {
+    app.state::<AppUpdates>().install().await;
 }

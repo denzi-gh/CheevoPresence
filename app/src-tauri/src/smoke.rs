@@ -1,9 +1,6 @@
 use std::{
     process::{Command, exit},
-    sync::{
-        atomic::{AtomicBool, Ordering},
-        mpsc,
-    },
+    sync::{OnceLock, mpsc},
     thread,
     time::{Duration, Instant},
 };
@@ -12,8 +9,10 @@ use cheevo_core::secrets::{KeyFile, KeyStore};
 use cheevo_core::storage::AppPaths;
 use tauri::{AppHandle, Emitter, Manager, Runtime, WebviewWindow};
 
+use crate::args::{Smoke, TRAY_FLAG};
 use crate::runtime::{Snapshot, Status};
-use crate::{SNAPSHOT_EVENT, args::TRAY_FLAG, tray, window};
+use crate::updates::UpdateStatus;
+use crate::{AppUpdates, SNAPSHOT_EVENT, tray, window};
 
 const STEP_TIMEOUT: Duration = Duration::from_secs(20);
 const TOTAL_TIMEOUT: Duration = Duration::from_secs(90);
@@ -25,7 +24,7 @@ const UI_READY: &str = r#"
     document.documentElement.dataset.theme === "graphite" &&
     !document.querySelector("[inert]") &&
     !document.getElementById("panel-account").hidden &&
-    document.getElementById("version").textContent.startsWith("CheevoPresence ") &&
+    document.getElementById("update-title").textContent.startsWith("CheevoPresence ") &&
     [...document.fonts].some((font) => font.status === "loaded")
 "#;
 
@@ -35,9 +34,9 @@ const TABS: [&str; 4] = ["presence", "account", "app", "logs"];
 const LOG_SHOWN: &str = r##"document.querySelectorAll("#log .log-line").length > 0"##;
 const SETTING: &str = "show_total_playtime";
 
-static PASSED: AtomicBool = AtomicBool::new(false);
-
 type Step = Result<(), String>;
+
+static RESULT: OnceLock<Step> = OnceLock::new();
 
 pub fn paths() -> AppPaths {
     let folder = std::env::temp_dir().join(format!("cheevopresence-smoke-{}", std::process::id()));
@@ -51,28 +50,51 @@ pub fn key_store(paths: &AppPaths) -> Box<dyn KeyStore> {
     Box::new(KeyFile::new(paths.key_file()))
 }
 
-pub fn start<R: Runtime>(app: AppHandle<R>) {
+pub fn start(app: AppHandle, kind: Smoke) {
     thread::spawn(|| {
         thread::sleep(TOTAL_TIMEOUT);
         eprintln!("smoke_failed reason=timeout");
         exit(2);
     });
     thread::spawn(move || {
-        match run(&app) {
-            Ok(()) => PASSED.store(true, Ordering::SeqCst),
-            Err(reason) => eprintln!("smoke_failed reason={reason:?}"),
-        }
+        let result = match kind {
+            Smoke::Interface => run(&app),
+            Smoke::Update => update(&app),
+        };
+        let _ = RESULT.set(result);
         app.exit(0);
     });
 }
 
-pub fn finish() -> ! {
-    if PASSED.load(Ordering::SeqCst) {
-        println!("smoke_passed");
-        exit(0);
+pub fn finish(kind: Smoke) {
+    match RESULT.get() {
+        Some(Ok(())) => {
+            println!("smoke_passed");
+            exit(0);
+        }
+        None if kind == Smoke::Update => {}
+        result => {
+            eprintln!("smoke_failed {result:?}");
+            exit(1);
+        }
     }
-    eprintln!("smoke_failed");
-    exit(1);
+}
+
+fn update(app: &AppHandle) -> Step {
+    let updates = app.state::<AppUpdates>();
+    wait_until("look for an update", || {
+        Ok(updates.view().status != UpdateStatus::Checking)
+    })?;
+    match updates.view().status {
+        UpdateStatus::UpToDate => return Ok(()),
+        UpdateStatus::Available { .. } => {}
+        status => return Err(format!("{status:?}")),
+    }
+    tauri::async_runtime::block_on(updates.install());
+    match updates.view().status {
+        UpdateStatus::Failed { reason, .. } => Err(format!("{reason:?}")),
+        _ => wait_until("restart", || Ok(false)),
+    }
 }
 
 fn run<R: Runtime>(app: &AppHandle<R>) -> Step {

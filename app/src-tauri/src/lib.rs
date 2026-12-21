@@ -1,16 +1,20 @@
 mod args;
+mod autostart;
 mod commands;
 mod links;
 mod log_view;
 mod logging;
+mod notice;
 mod runtime;
 mod smoke;
 mod tray;
+mod updater;
+mod updates;
 mod window;
 
 use std::time::Duration;
 
-use args::StartupArgs;
+use args::{Smoke, StartupArgs};
 use cheevo_core::ra::RaClient;
 use cheevo_core::secrets::{KEY_SERVICE, SystemLegacyKeys, system_key_store};
 use cheevo_core::storage::{APP_NAME, AppPaths};
@@ -19,10 +23,14 @@ use logging::Logging;
 use runtime::Runtime;
 use tauri::{AppHandle, Emitter, Manager, RunEvent};
 use time::OffsetDateTime;
+use updater::TauriUpdater;
+use updates::{UpdateStatus, Updates};
 
 pub type AppRuntime = Runtime<RaClient, IpcSink>;
+pub type AppUpdates = Updates<TauriUpdater>;
 
 const SNAPSHOT_EVENT: &str = "snapshot";
+const UPDATES_EVENT: &str = "updates";
 const EXIT_TIMEOUT: Duration = Duration::from_secs(3);
 
 pub fn run() {
@@ -35,11 +43,8 @@ pub fn run() {
                 window::show(app);
             }
         }))
-        .plugin(
-            tauri_plugin_autostart::Builder::new()
-                .arg(args::TRAY_FLAG)
-                .build(),
-        )
+        .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
             commands::snapshot,
@@ -56,6 +61,9 @@ pub fn run() {
             commands::open_logs,
             commands::open_link,
             commands::app_info,
+            commands::updates,
+            commands::check_for_updates,
+            commands::install_update,
         ])
         .on_window_event(window::hide_on_close)
         .setup(move |app| {
@@ -63,7 +71,7 @@ pub fn run() {
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
 
             let app = app.handle();
-            let (paths, old_paths, keys) = if args.smoke {
+            let (paths, old_paths, keys) = if args.smoke.is_some() {
                 let paths = smoke::paths();
                 let keys = smoke::key_store(&paths);
                 (paths.clone(), paths, keys)
@@ -85,15 +93,28 @@ pub fn run() {
                 IpcSink::default,
                 OffsetDateTime::now_utc,
             ));
+            let source = if args.smoke == Some(Smoke::Interface) {
+                None
+            } else {
+                TauriUpdater::new(app)
+            };
+            let last_check = app.state::<AppRuntime>().last_update_check();
+            app.manage(AppUpdates::new(source, last_check));
+            notice::open_updates_on_click(app);
             tray::create(app)?;
             tauri::async_runtime::spawn(connect_at_start(app.clone(), old_paths));
             tauri::async_runtime::spawn(follow_snapshots(app.clone()));
             tauri::async_runtime::spawn(follow_log_level(app.clone()));
+            tauri::async_runtime::spawn(follow_updates(app.clone()));
+            tauri::async_runtime::spawn(look_for_updates(app.clone()));
 
-            if args.smoke {
-                smoke::start(app.clone());
-            } else if !args.tray {
-                window::show(app);
+            if let Some(kind) = args.smoke {
+                smoke::start(app.clone(), kind);
+            } else {
+                autostart::point_to_this_app(app);
+                if !args.tray {
+                    window::show(app);
+                }
             }
             Ok(())
         });
@@ -104,8 +125,8 @@ pub fn run() {
         .run(move |app, event| match event {
             RunEvent::Exit => {
                 clear_presence(app);
-                if args.smoke {
-                    smoke::finish();
+                if let Some(kind) = args.smoke {
+                    smoke::finish(kind);
                 }
             }
             #[cfg(target_os = "macos")]
@@ -146,6 +167,34 @@ async fn follow_log_level(app: AppHandle) {
             return;
         }
     }
+}
+
+async fn follow_updates(app: AppHandle) {
+    let mut views = app.state::<AppUpdates>().views();
+    loop {
+        let view = views.borrow_and_update().clone();
+        let _ = app.emit(UPDATES_EVENT, &view);
+        let runtime = app.state::<AppRuntime>();
+        if let Some(checked_at) = view.last_check {
+            runtime.keep_update_check(checked_at);
+        }
+        if let UpdateStatus::Available { version } = &view.status
+            && runtime.announce_once(version)
+        {
+            notice::announce(&app, version);
+        }
+        let main_app = app.clone();
+        let _ = app.run_on_main_thread(move || {
+            let _ = tray::show_update(&main_app, view.status.version());
+        });
+        if views.changed().await.is_err() {
+            return;
+        }
+    }
+}
+
+async fn look_for_updates(app: AppHandle) {
+    app.state::<AppUpdates>().run().await;
 }
 
 fn clear_presence(app: &AppHandle) {

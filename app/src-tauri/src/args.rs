@@ -1,10 +1,17 @@
 pub const TRAY_FLAG: &str = "--tray";
 const SMOKE_FLAG: &str = "--smoke";
+const SMOKE_UPDATE_FLAG: &str = "--smoke-update";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Smoke {
+    Interface,
+    Update,
+}
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub struct StartupArgs {
     pub tray: bool,
-    pub smoke: bool,
+    pub smoke: Option<Smoke>,
 }
 
 impl StartupArgs {
@@ -13,7 +20,8 @@ impl StartupArgs {
         for arg in args {
             match arg.as_str() {
                 TRAY_FLAG => parsed.tray = true,
-                SMOKE_FLAG => parsed.smoke = true,
+                SMOKE_FLAG => parsed.smoke = Some(Smoke::Interface),
+                SMOKE_UPDATE_FLAG => parsed.smoke = Some(Smoke::Update),
                 _ => {}
             }
         }
@@ -46,8 +54,13 @@ mod tests {
             args,
             StartupArgs {
                 tray: false,
-                smoke: true
+                smoke: Some(Smoke::Interface)
             }
         );
+    }
+
+    #[test]
+    fn an_update_can_be_smoke_tested() {
+        assert_eq!(Some(Smoke::Update), parse(&["--smoke-update"]).smoke);
     }
 }
