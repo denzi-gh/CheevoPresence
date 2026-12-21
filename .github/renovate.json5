@@ -32,5 +32,20 @@
       matchFileNames: ["requirements/dev.txt"],
       groupName: "dev tooling",
     },
+    {
+      description: "Rust crates arrive as one grouped PR",
+      matchManagers: ["cargo"],
+      groupName: "rust crates",
+    },
+    {
+      description: "Frontend packages arrive as one grouped PR",
+      matchManagers: ["npm"],
+      groupName: "frontend packages",
+    },
+    {
+      description: "Tauri crates and npm packages have to match",
+      matchPackageNames: ["/^tauri/", "/^@tauri-apps//"],
+      groupName: "tauri",
+    },
   ],
 }
