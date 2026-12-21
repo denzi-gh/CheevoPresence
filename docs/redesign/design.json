@@ -1,0 +1,798 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-21T14:34:59Z",
+  "title": "Design System: CheevoPresence",
+  "extensions": {
+    "colorMeta": {
+      "graphite-deep": {
+        "role": "neutral",
+        "displayName": "Graphite Deep",
+        "canonical": "#111010",
+        "oklch": "oklch(17.4% 0.002 17.3)",
+        "usage": "Now pane, input wells, log viewer.",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#434242",
+          "#626161",
+          "#838282",
+          "#a6a5a5",
+          "#cac9c9",
+          "#efeeee"
+        ]
+      },
+      "graphite-ground": {
+        "role": "neutral",
+        "displayName": "Graphite Ground",
+        "canonical": "#161514",
+        "oklch": "oklch(19.6% 0.003 67.7)",
+        "usage": "Window ground; text on bone controls.",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262524",
+          "#434241",
+          "#626160",
+          "#838281",
+          "#a6a5a3",
+          "#cac9c8",
+          "#efeeee"
+        ]
+      },
+      "graphite-panel": {
+        "role": "neutral",
+        "displayName": "Graphite Panel",
+        "canonical": "#1d1c1a",
+        "oklch": "oklch(22.7% 0.004 84.6)",
+        "usage": "Panels holding settings rows and forms.",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#262524",
+          "#434240",
+          "#62615f",
+          "#838280",
+          "#a6a5a2",
+          "#cac9c7",
+          "#efeeed"
+        ]
+      },
+      "graphite-raised": {
+        "role": "neutral",
+        "displayName": "Graphite Raised",
+        "canonical": "#262422",
+        "oklch": "oklch(26.2% 0.005 67.6)",
+        "usage": "Secondary buttons and selects.",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#262523",
+          "#434240",
+          "#63615e",
+          "#84827f",
+          "#a7a4a2",
+          "#cac9c7",
+          "#efeeed"
+        ]
+      },
+      "graphite-hover": {
+        "role": "neutral",
+        "displayName": "Graphite Hover",
+        "canonical": "#2f2c29",
+        "oklch": "oklch(29.5% 0.007 67.6)",
+        "usage": "Hover fill for secondary, danger, ghost and stepper buttons.",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#262523",
+          "#44413f",
+          "#64615d",
+          "#85827e",
+          "#a8a4a1",
+          "#cbc9c6",
+          "#efeeed"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#2d2b28",
+        "oklch": "oklch(29.0% 0.006 78.2)",
+        "usage": "Panel borders, row dividers, pane edge, tab baseline.",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#262523",
+          "#43423f",
+          "#63615d",
+          "#84827e",
+          "#a7a5a1",
+          "#cac9c6",
+          "#efeeed"
+        ]
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "canonical": "#3a3733",
+        "oklch": "oklch(33.8% 0.008 75.3)",
+        "usage": "Control borders and dashed outlines of absence.",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#262522",
+          "#44413e",
+          "#64615c",
+          "#85827d",
+          "#a8a4a0",
+          "#cbc9c5",
+          "#efeeec"
+        ]
+      },
+      "bone": {
+        "role": "primary",
+        "displayName": "Bone",
+        "canonical": "#eeebe6",
+        "oklch": "oklch(94.1% 0.007 80.7)",
+        "usage": "Primary text and the ink of every control.",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#262522",
+          "#44423e",
+          "#63615d",
+          "#85827d",
+          "#a7a5a1",
+          "#cbc9c6",
+          "#efeeec"
+        ]
+      },
+      "ash": {
+        "role": "primary",
+        "displayName": "Ash",
+        "canonical": "#b1aba2",
+        "oklch": "oklch(74.4% 0.014 78.2)",
+        "usage": "Secondary text, section headings, inactive tabs.",
+        "tonalRamp": [
+          "#0c0b09",
+          "#282520",
+          "#46413b",
+          "#666058",
+          "#878179",
+          "#a9a49d",
+          "#ccc8c3",
+          "#f0eeeb"
+        ]
+      },
+      "smoke": {
+        "role": "primary",
+        "displayName": "Smoke",
+        "canonical": "#948e85",
+        "oklch": "oklch(64.9% 0.015 78.2)",
+        "usage": "Placeholders, off switch, log timestamps.",
+        "tonalRamp": [
+          "#0c0b09",
+          "#282520",
+          "#46413a",
+          "#666058",
+          "#878179",
+          "#a9a49c",
+          "#ccc8c2",
+          "#f0eeeb"
+        ]
+      },
+      "cheevo-gold": {
+        "role": "secondary",
+        "displayName": "Cheevo Gold",
+        "canonical": "#e8b54a",
+        "oklch": "oklch(80.0% 0.135 82.9)",
+        "usage": "Unlocked achievement tiles and the unlocked count. Nothing else.",
+        "tonalRamp": [
+          "#120a00",
+          "#322200",
+          "#563d01",
+          "#7c5b0a",
+          "#a57a12",
+          "#c89e47",
+          "#e4c588",
+          "#feeccb"
+        ]
+      },
+      "stale-gold": {
+        "role": "secondary",
+        "displayName": "Stale Gold",
+        "canonical": "#856c3a",
+        "oklch": "oklch(54.4% 0.075 83.3)",
+        "usage": "Unlocked tiles while the data is last-known, not live.",
+        "tonalRamp": [
+          "#100a02",
+          "#2f230c",
+          "#503f1d",
+          "#735e36",
+          "#957f56",
+          "#b6a27e",
+          "#d6c7ac",
+          "#f6edde"
+        ]
+      },
+      "locked-tile": {
+        "role": "secondary",
+        "displayName": "Locked Tile",
+        "canonical": "#24221f",
+        "oklch": "oklch(25.3% 0.006 78.2)",
+        "usage": "Locked achievement tile fill; download bar track.",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#262523",
+          "#44423f",
+          "#63615d",
+          "#84827e",
+          "#a7a5a1",
+          "#cac9c6",
+          "#efeeed"
+        ]
+      },
+      "locked-edge": {
+        "role": "secondary",
+        "displayName": "Locked Edge",
+        "canonical": "#322f2b",
+        "oklch": "oklch(30.7% 0.008 75.3)",
+        "usage": "1 px edge of a locked tile.",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#272522",
+          "#44413e",
+          "#64615c",
+          "#85827d",
+          "#a8a4a0",
+          "#cbc9c5",
+          "#efeeec"
+        ]
+      },
+      "live-green": {
+        "role": "tertiary",
+        "displayName": "Live Green",
+        "canonical": "#6fcf8a",
+        "oklch": "oklch(77.8% 0.135 151.3)",
+        "usage": "'Shown on Discord' status only.",
+        "tonalRamp": [
+          "#001004",
+          "#012e12",
+          "#035025",
+          "#0f743a",
+          "#389858",
+          "#6aba80",
+          "#a0daad",
+          "#d8f8df"
+        ]
+      },
+      "retry-amber": {
+        "role": "tertiary",
+        "displayName": "Retry Amber",
+        "canonical": "#f0a75a",
+        "oklch": "oklch(78.4% 0.127 65.5)",
+        "usage": "Conditions the app retries on its own; WARNING log lines.",
+        "tonalRamp": [
+          "#150800",
+          "#381e00",
+          "#603700",
+          "#8a5208",
+          "#b4711e",
+          "#d49657",
+          "#eebf92",
+          "#feebd8"
+        ]
+      },
+      "error-coral": {
+        "role": "tertiary",
+        "displayName": "Error Coral",
+        "canonical": "#ff8f7f",
+        "oklch": "oklch(76.7% 0.138 29.2)",
+        "usage": "Conditions the user must fix; ERROR log lines; Sign out text.",
+        "tonalRamp": [
+          "#1b0302",
+          "#470d08",
+          "#742018",
+          "#a03b30",
+          "#c75e51",
+          "#e68779",
+          "#fdb4a8",
+          "#ffe9e5"
+        ]
+      },
+      "error-ground": {
+        "role": "tertiary",
+        "displayName": "Error Ground",
+        "canonical": "#2c1916",
+        "oklch": "oklch(23.8% 0.031 29.4)",
+        "usage": "Update-failed alert fill.",
+        "tonalRamp": [
+          "#0f0909",
+          "#2e221f",
+          "#4f3d3a",
+          "#725b57",
+          "#947c78",
+          "#b59f9b",
+          "#d6c5c2",
+          "#f6ecea"
+        ]
+      },
+      "error-edge": {
+        "role": "tertiary",
+        "displayName": "Error Edge",
+        "canonical": "#5e2b25",
+        "oklch": "oklch(35.7% 0.076 28.3)",
+        "usage": "Update-failed alert border.",
+        "tonalRamp": [
+          "#150705",
+          "#391b18",
+          "#60342e",
+          "#875049",
+          "#ab7169",
+          "#cb968e",
+          "#e7beb8",
+          "#fee9e6"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "First-run heading only."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Game title in the now pane (h1) and its empty-state titles."
+      },
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "Unlocked count under the mosaic; gold when live, ash when stale."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Settings-row titles; same size for tabs (500/700) and status titles (700)."
+      },
+      "input": {
+        "displayName": "Input",
+        "purpose": "Values in text fields and selects; stepper value at 700 tabular."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Group headings in ash; field labels in bone."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Every button label."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Sentences: preview messages, alert text, rich-presence line."
+      },
+      "support": {
+        "displayName": "Support",
+        "purpose": "Row sub lines, helper text, platform, playtime; links at 600."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Footnotes; segmented labels at 700."
+      },
+      "log": {
+        "displayName": "Log",
+        "purpose": "Atkinson Hyperlegible Mono, log viewer only."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "indeterminate-sweep",
+        "value": "1.6s ease-in-out infinite; a 30% wide bone segment moves left -30% to 100% over a 4px locked-tile track",
+        "purpose": "The update download, which reports no progress. Only under prefers-reduced-motion: no-preference; otherwise a still full-width bar at 40% opacity. The only motion in the system."
+      }
+    ],
+    "breakpoints": [],
+    "window": {
+      "width": "920px",
+      "height": "600px",
+      "nowPane": "300px",
+      "note": "Fixed-size system webview; no breakpoints."
+    },
+    "focus": {
+      "value": "2px solid #eeebe6",
+      "offset": "2px",
+      "selector": "button, a, input, select :focus-visible"
+    },
+    "hover": {
+      "button-primary": "#ffffff",
+      "button-secondary": "#2f2c29",
+      "button-danger": "#2f2c29",
+      "button-ghost": "#2f2c29",
+      "stepper": "#2f2c29",
+      "tab": "text to #eeebe6",
+      "link": "underline, 2px offset"
+    },
+    "icons": {
+      "style": "inline SVG line icons, 24px grid, stroke 1.8, round caps and joins",
+      "sizes": [
+        "12px",
+        "14px"
+      ],
+      "appIcon": "pixel trophy raster, image-rendering: pixelated"
+    },
+    "fonts": {
+      "ui": "Atkinson Hyperlegible Next 400/500/600/700 (OFL)",
+      "mono": "Atkinson Hyperlegible Mono 400 (OFL)",
+      "loading": "Bundle locally in the app; the Google Fonts CDN link is for the canvas preview only."
+    },
+    "foreignSurfaces": {
+      "discordPreview": {
+        "note": "Discord's own colours and type, not system tokens.",
+        "bg": "#2b2d31",
+        "text": "#f2f3f5",
+        "text2": "#dbdee1",
+        "muted": "#b5bac1",
+        "button": "#4e5058",
+        "timerGreen": "#2fb565",
+        "font": "gg sans"
+      },
+      "nativeChrome": "Tray menu, macOS menu bar and the window caption bar are OS-drawn in OS colours (including OS menu shadows and the macOS blue highlight)."
+    },
+    "themes": {
+      "Graphite": {
+        "scheme": "dark",
+        "win": "#161514",
+        "now": "#111010",
+        "surf": "#1d1c1a",
+        "surf2": "#262422",
+        "line": "#2d2b28",
+        "line2": "#3a3733",
+        "text": "#eeebe6",
+        "text2": "#b1aba2",
+        "muted": "#948e85",
+        "gold": "#e8b54a",
+        "goldtext": "#e8b54a",
+        "locked": "#24221f",
+        "lockedline": "#322f2b",
+        "ink": "#eeebe6",
+        "inkt": "#161514",
+        "live": "#6fcf8a",
+        "warn": "#f0a75a",
+        "warnbg": "#2a2116",
+        "warnline": "#5a4322",
+        "err": "#ff8f7f",
+        "errbg": "#2c1916",
+        "errline": "#5e2b25",
+        "off": "#948e85",
+        "stale": "#856c3a",
+        "hover": "#2f2c29",
+        "prihover": "#ffffff",
+        "capfg": "#e6e3de",
+        "role": "#c4a3f0",
+        "rolebg": "#2e2933",
+        "roletint": "#292529",
+        "roleedge": "#68597a",
+        "roleline": "#423a49"
+      },
+      "Paper": {
+        "scheme": "light",
+        "win": "#f8f6f1",
+        "now": "#efebe3",
+        "surf": "#ffffff",
+        "surf2": "#f3f0ea",
+        "line": "#e2ddd3",
+        "line2": "#cdc6b9",
+        "text": "#1d1b17",
+        "text2": "#57524a",
+        "muted": "#6b655b",
+        "gold": "#a87300",
+        "goldtext": "#8a5c00",
+        "locked": "#e4dfd5",
+        "lockedline": "#d2cbbf",
+        "ink": "#1d1b17",
+        "inkt": "#f8f6f1",
+        "live": "#1e7a3d",
+        "warn": "#9a5200",
+        "warnbg": "#fbf0e1",
+        "warnline": "#e9cda3",
+        "err": "#b42318",
+        "errbg": "#fdece9",
+        "errline": "#eebfb8",
+        "off": "#7a7468",
+        "stale": "#857a66",
+        "hover": "#e8e4dc",
+        "prihover": "#000000",
+        "capfg": "#1d1b17",
+        "role": "#6b44c0",
+        "rolebg": "#eae4ec",
+        "roletint": "#f8f6fc",
+        "roleedge": "#bcabe3",
+        "roleline": "#ded6f1"
+      },
+      "Moss": {
+        "scheme": "dark",
+        "win": "#121811",
+        "now": "#0c110b",
+        "surf": "#182218",
+        "surf2": "#212d20",
+        "line": "#263225",
+        "line2": "#344333",
+        "text": "#ebf0e6",
+        "text2": "#aab7a2",
+        "muted": "#8d9a85",
+        "gold": "#e8b54a",
+        "goldtext": "#e8b54a",
+        "locked": "#1c271b",
+        "lockedline": "#2a3729",
+        "ink": "#ebf0e6",
+        "inkt": "#121811",
+        "live": "#86d69a",
+        "warn": "#f0a75a",
+        "warnbg": "#2a2416",
+        "warnline": "#5a4a22",
+        "err": "#ff8f7f",
+        "errbg": "#2c1a16",
+        "errline": "#5e2d25",
+        "off": "#8d9a85",
+        "stale": "#857038",
+        "hover": "#2a3829",
+        "prihover": "#ffffff",
+        "capfg": "#e4e9df",
+        "role": "#c4a3f0",
+        "rolebg": "#2b2b30",
+        "roletint": "#242b27",
+        "roleedge": "#655c79",
+        "roleline": "#3e3e48"
+      },
+      "Coal": {
+        "scheme": "dark",
+        "win": "#0b0b0b",
+        "now": "#000000",
+        "surf": "#131313",
+        "surf2": "#1d1d1d",
+        "line": "#232323",
+        "line2": "#333333",
+        "text": "#f5f5f5",
+        "text2": "#ababab",
+        "muted": "#8f8f8f",
+        "gold": "#f2bb44",
+        "goldtext": "#f2bb44",
+        "locked": "#1a1a1a",
+        "lockedline": "#2a2a2a",
+        "ink": "#f5f5f5",
+        "inkt": "#0b0b0b",
+        "live": "#74d68f",
+        "warn": "#f5ac5e",
+        "warnbg": "#2a2014",
+        "warnline": "#5c4520",
+        "err": "#ff8f7f",
+        "errbg": "#2a1614",
+        "errline": "#5c2924",
+        "off": "#8f8f8f",
+        "stale": "#836a36",
+        "hover": "#262626",
+        "prihover": "#ffffff",
+        "capfg": "#ececec",
+        "role": "#c9a8f4",
+        "rolebg": "#26212c",
+        "roletint": "#201d23",
+        "roleedge": "#655678",
+        "roleline": "#3b3444"
+      },
+      "RA": {
+        "scheme": "dark",
+        "win": "#1a1a1a",
+        "now": "#161616",
+        "surf": "#232323",
+        "surf2": "#2a2a2a",
+        "line": "#303030",
+        "line2": "#5a5a5a",
+        "text": "#2c97fa",
+        "text2": "#9a9a9a",
+        "head": "#2c97fa",
+        "muted": "#8c8c8c",
+        "gold": "#cc9900",
+        "goldtext": "#cc9900",
+        "locked": "#2a2a2a",
+        "lockedline": "#363636",
+        "ink": "#2c97fa",
+        "inkt": "#1a1a1a",
+        "live": "#4ade80",
+        "warn": "#fb923c",
+        "warnbg": "#2a1f12",
+        "warnline": "#5c4019",
+        "err": "#f87171",
+        "errbg": "#2b1717",
+        "errline": "#5c2626",
+        "off": "#8a8a8a",
+        "stale": "#977400",
+        "hover": "#333333",
+        "prihover": "#5cb0fc",
+        "capfg": "#c8c8c8",
+        "role": "#d08ad0",
+        "rolebg": "#332a33",
+        "roletint": "#2f2a2f",
+        "roleedge": "#715171",
+        "roleline": "#493a49"
+      },
+      "_note": "Same roles in every theme. Picker: App > General > Theme (System, Graphite, Paper, Moss, Coal, RA style); System follows the OS (Paper light, Graphite dark). goldtext is the unlocked count; it differs from gold only in Paper. RA style uses RetroAchievements' classic dark colours (RAWeb theme.css); its optional head role colours h2 headings, other themes use text2."
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Bone fill, graphite text: the action that commits (Save and reconnect, Install update, Connect).",
+      "html": "<div class=\"ds-ground\"><button type=\"button\" class=\"ds-btn ds-btn-primary\">Save and reconnect</button></div>",
+      "css": ".ds-ground{background:#161514;color:#eeebe6;font-family:'Atkinson Hyperlegible Next','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;padding:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.ds-btn{height:32px;padding:0 14px;border-radius:6px;font-family:'Atkinson Hyperlegible Next','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:13px;font-weight:600;line-height:1;cursor:pointer;white-space:nowrap}.ds-btn:focus-visible{outline:2px solid #eeebe6;outline-offset:2px}.ds-btn-primary{background:#eeebe6;color:#161514;border:1px solid #eeebe6}.ds-btn-primary:hover,.ds-btn-primary:active{background:#ffffff}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Raised graphite with a strong hairline: Disconnect, Try now, Try again, Copy, Open folder.",
+      "html": "<div class=\"ds-ground\"><button type=\"button\" class=\"ds-btn ds-btn-secondary\">Try now</button></div>",
+      "css": ".ds-ground{background:#161514;color:#eeebe6;font-family:'Atkinson Hyperlegible Next','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;padding:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.ds-btn{height:32px;padding:0 14px;border-radius:6px;font-family:'Atkinson Hyperlegible Next','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:13px;font-weight:600;line-height:1;cursor:pointer;white-space:nowrap}.ds-btn:focus-visible{outline:2px solid #eeebe6;outline-offset:2px}.ds-btn-secondary{background:#262422;color:#eeebe6;border:1px solid #3a3733}.ds-btn-secondary:hover,.ds-btn-secondary:active{background:#2f2c29}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Coral text on transparent, never a coral fill. Sign out only.",
+      "html": "<div class=\"ds-ground\"><button type=\"button\" class=\"ds-btn ds-btn-danger\">Sign out</button></div>",
+      "css": ".ds-ground{background:#161514;color:#eeebe6;font-family:'Atkinson Hyperlegible Next','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;padding:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.ds-btn{height:32px;padding:0 14px;border-radius:6px;font-family:'Atkinson Hyperlegible Next','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:13px;font-weight:600;line-height:1;cursor:pointer;white-space:nowrap}.ds-btn:focus-visible{outline:2px solid #eeebe6;outline-offset:2px}.ds-btn-danger{background:transparent;color:#ff8f7f;border:1px solid #3a3733}.ds-btn-danger:hover,.ds-btn-danger:active{background:#2f2c29}"
+    },
+    {
+      "name": "Switch",
+      "kind": "custom",
+      "refersTo": "switch-on",
+      "description": "36 x 20 pill. On: bone track, graphite knob right. Off: smoke outline and knob left.",
+      "html": "<div class=\"ds-ground\"><button type=\"button\" class=\"ds-switch\" role=\"switch\" aria-checked=\"true\" aria-label=\"Achievement progress\"><span class=\"ds-switch-knob\"></span></button><button type=\"button\" class=\"ds-switch\" role=\"switch\" aria-checked=\"false\" aria-label=\"Console in game title\"><span class=\"ds-switch-knob\"></span></button></div>",
+      "css": ".ds-ground{background:#161514;color:#eeebe6;font-family:'Atkinson Hyperlegible Next','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;padding:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}button.ds-switch{width:36px;height:20px;flex:none;box-sizing:border-box;border-radius:999px;padding:0 3px;display:flex;align-items:center;cursor:pointer}.ds-switch-knob{width:12px;height:12px;border-radius:50%}.ds-switch[aria-checked=true]{background:#eeebe6;border:0;justify-content:flex-end}.ds-switch[aria-checked=true] .ds-switch-knob{background:#161514}.ds-switch[aria-checked=false]{background:transparent;border:1px solid #948e85;justify-content:flex-start}.ds-switch[aria-checked=false] .ds-switch-knob{background:#948e85}.ds-switch:focus-visible{outline:2px solid #eeebe6;outline-offset:2px}"
+    },
+    {
+      "name": "Settings Panel",
+      "kind": "card",
+      "refersTo": "settings-row",
+      "description": "Ash section heading over a graphite panel of rows: bone title, ash sub line, control at the right, hairline dividers.",
+      "html": "<div class=\"ds-ground ds-col\"><section class=\"ds-group\"><h2 class=\"ds-h2\">Activity</h2><div class=\"ds-panel\"><div class=\"ds-row\"><div class=\"ds-row-text\"><div class=\"ds-row-title\">Achievement progress</div><div class=\"ds-row-sub\">Adds the unlocked count, e.g. 31 of 59</div></div><button type=\"button\" class=\"ds-switch\" role=\"switch\" aria-checked=\"true\" aria-label=\"Achievement progress\"><span class=\"ds-switch-knob\"></span></button></div><div class=\"ds-row\"><div class=\"ds-row-text\"><div class=\"ds-row-title\">Console in game title</div><div class=\"ds-row-sub\">Metroid Fusion (Game Boy Advance)</div></div><button type=\"button\" class=\"ds-switch\" role=\"switch\" aria-checked=\"false\" aria-label=\"Console in game title\"><span class=\"ds-switch-knob\"></span></button></div></div></section></div>",
+      "css": ".ds-ground{background:#161514;color:#eeebe6;font-family:'Atkinson Hyperlegible Next','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;padding:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}button.ds-switch{width:36px;height:20px;flex:none;box-sizing:border-box;border-radius:999px;padding:0 3px;display:flex;align-items:center;cursor:pointer}.ds-switch-knob{width:12px;height:12px;border-radius:50%}.ds-switch[aria-checked=true]{background:#eeebe6;border:0;justify-content:flex-end}.ds-switch[aria-checked=true] .ds-switch-knob{background:#161514}.ds-switch[aria-checked=false]{background:transparent;border:1px solid #948e85;justify-content:flex-start}.ds-switch[aria-checked=false] .ds-switch-knob{background:#948e85}.ds-switch:focus-visible{outline:2px solid #eeebe6;outline-offset:2px}.ds-col{display:block;width:380px}.ds-group{margin:0}.ds-h2{display:flex;align-items:center;height:30px;margin:0 0 6px;font-size:13px;font-weight:700;color:#b1aba2}.ds-panel{background:#1d1c1a;border:1px solid #2d2b28;border-radius:8px}.ds-row{display:flex;align-items:center;gap:14px;padding:11px 14px;border-top:1px solid #2d2b28}.ds-row:first-child{border-top:none}.ds-row-text{flex:1;min-width:0}.ds-row-title{font-size:13.5px;font-weight:600;color:#eeebe6}.ds-row-sub{margin-top:2px;font-size:12.5px;line-height:1.4;color:#b1aba2}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "text-field",
+      "description": "Bone label over a deep well with an optional ghost Show button; helper in ash, or coral with aria-invalid on error.",
+      "html": "<div class=\"ds-ground ds-fields\"><div class=\"ds-field\"><label class=\"ds-label\" for=\"ds-user\">Username</label><div class=\"ds-well\"><input id=\"ds-user\" class=\"ds-input\" type=\"text\" placeholder=\"Your RA username\"></div></div><div class=\"ds-field\"><label class=\"ds-label\" for=\"ds-key\">Web API key</label><div class=\"ds-well ds-well-error\"><input id=\"ds-key\" class=\"ds-input\" type=\"password\" value=\"kq3PzW8vLr0aTn5eYc2X\" aria-invalid=\"true\" aria-describedby=\"ds-key-h\"><button type=\"button\" class=\"ds-ghost\">Show</button></div><div id=\"ds-key-h\" class=\"ds-helper ds-helper-error\">RetroAchievements rejected this key. Copy it again from your RA settings and save. <a class=\"ds-link\" href=\"https://retroachievements.org/settings\">Open RA settings<svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 3h6v6\"></path><path d=\"M10 14 21 3\"></path><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"></path></svg></a></div></div></div>",
+      "css": ".ds-ground{background:#161514;color:#eeebe6;font-family:'Atkinson Hyperlegible Next','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;padding:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.ds-link{display:inline-flex;align-items:center;gap:4px;color:#eeebe6;font-size:12.5px;font-weight:600;text-decoration:none;text-underline-offset:2px}.ds-link:hover,.ds-link:active{text-decoration:underline}.ds-link:focus-visible{outline:2px solid #eeebe6;outline-offset:2px}.ds-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:560px;align-items:start}.ds-field{display:flex;flex-direction:column;gap:6px;min-width:0}.ds-label{font-size:13px;font-weight:700;color:#eeebe6}.ds-well{display:flex;align-items:center;height:36px;box-sizing:border-box;border:1px solid #3a3733;border-radius:6px;background:#111010;padding:0 4px 0 10px;gap:6px}.ds-well-error{border-color:#ff8f7f}.ds-input{flex:1;min-width:0;border:0;background:transparent;font-family:'Atkinson Hyperlegible Next','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:13.5px;color:#eeebe6}.ds-input::placeholder{color:#948e85}.ds-input:focus-visible{outline:2px solid #eeebe6;outline-offset:2px}.ds-ghost{height:28px;padding:0 10px;border:0;border-radius:4px;background:transparent;color:#eeebe6;font-family:'Atkinson Hyperlegible Next','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:12.5px;font-weight:600;cursor:pointer}.ds-ghost:hover,.ds-ghost:active{background:#2f2c29}.ds-ghost:focus-visible{outline:2px solid #eeebe6;outline-offset:2px}.ds-helper{font-size:12.5px;line-height:1.45;color:#b1aba2}.ds-helper-error{color:#ff8f7f}"
+    },
+    {
+      "name": "Tabs",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Tabs with a 16 px line icon before each label on a hairline baseline; active is bone 700 with a 2 px bone underline; a coral dot flags a tab needing attention.",
+      "html": "<div class=\"ds-ground ds-tabwrap\"><nav class=\"ds-tabs\" role=\"tablist\" aria-label=\"Settings\"><a class=\"ds-tab\" role=\"tab\" aria-selected=\"false\" href=\"#\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6\"/><path d=\"M2 12a9 9 0 0 1 8 8\"/><path d=\"M2 16a5 5 0 0 1 4 4\"/><line x1=\"2\" y1=\"20\" x2=\"2.01\" y2=\"20\"/></svg>Presence</a><a class=\"ds-tab\" role=\"tab\" aria-selected=\"true\" href=\"#\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 20c0-4 4-6 8-6s8 2 8 6\"/></svg>Account<span class=\"ds-dot\" role=\"img\" aria-label=\"needs attention\"></span></a><a class=\"ds-tab\" role=\"tab\" aria-selected=\"false\" href=\"#\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><line x1=\"4\" y1=\"21\" x2=\"4\" y2=\"14\"/><line x1=\"4\" y1=\"10\" x2=\"4\" y2=\"3\"/><line x1=\"12\" y1=\"21\" x2=\"12\" y2=\"12\"/><line x1=\"12\" y1=\"8\" x2=\"12\" y2=\"3\"/><line x1=\"20\" y1=\"21\" x2=\"20\" y2=\"16\"/><line x1=\"20\" y1=\"12\" x2=\"20\" y2=\"3\"/><line x1=\"2\" y1=\"14\" x2=\"6\" y2=\"14\"/><line x1=\"10\" y1=\"8\" x2=\"14\" y2=\"8\"/><line x1=\"18\" y1=\"16\" x2=\"22\" y2=\"16\"/></svg>App</a><a class=\"ds-tab\" role=\"tab\" aria-selected=\"false\" href=\"#\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"4 17 10 11 4 5\"/><line x1=\"12\" y1=\"19\" x2=\"20\" y2=\"19\"/></svg>Logs</a></nav></div>",
+      "css": ".ds-ground{background:#161514;color:#eeebe6;font-family:'Atkinson Hyperlegible Next','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;padding:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.ds-tabwrap{padding:0;display:block;width:560px}.ds-tabs{display:flex;gap:24px;padding:0 24px;border-bottom:1px solid #2d2b28}.ds-tab{display:flex;align-items:center;gap:8px;height:44px;box-sizing:border-box;padding:0 2px;border-bottom:2px solid transparent;color:#b1aba2;font-size:13.5px;font-weight:500;text-decoration:none}.ds-tab[aria-selected=true]{color:#eeebe6;font-weight:700;border-bottom-color:#eeebe6}.ds-tab:hover,.ds-tab:active{color:#eeebe6}.ds-tab:focus-visible{outline:2px solid #eeebe6;outline-offset:2px}.ds-dot{width:7px;height:7px;border-radius:50%;background:#ff8f7f}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "chip",
+      "refersTo": "segment",
+      "description": "Pressed pill is bone with graphite text; unpressed is ash on transparent. Preview mode and log level. No hover style in the build.",
+      "html": "<div class=\"ds-ground\"><div class=\"ds-seg\" role=\"group\" aria-label=\"Preview as\"><button type=\"button\" class=\"ds-seg-btn\" aria-pressed=\"true\">Playing</button><button type=\"button\" class=\"ds-seg-btn\" aria-pressed=\"false\">Developing</button></div></div>",
+      "css": ".ds-ground{background:#161514;color:#eeebe6;font-family:'Atkinson Hyperlegible Next','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;padding:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.ds-seg{display:flex;padding:2px;border-radius:6px;border:1px solid #3a3733}.ds-seg-btn{height:24px;padding:0 10px;border:0;border-radius:4px;font-family:'Atkinson Hyperlegible Next','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:12px;font-weight:700;cursor:pointer;background:transparent;color:#b1aba2}.ds-seg-btn[aria-pressed=true]{background:#eeebe6;color:#161514}.ds-seg-btn:focus-visible{outline:2px solid #eeebe6;outline-offset:2px}"
+    },
+    {
+      "name": "Achievement Mosaic",
+      "kind": "custom",
+      "refersTo": "mosaic-cell-unlocked",
+      "description": "Signature: one square tile per achievement, 8 columns; gold only when unlocked, graphite tiles when locked, with the count row below.",
+      "html": "<div class=\"ds-ground ds-pane\"><div class=\"ds-mosaic\" role=\"img\" aria-label=\"31 of 59 achievements unlocked\"><span class=\"ds-cell ds-cell-on\"></span><span class=\"ds-cell ds-cell-on\"></span><span class=\"ds-cell ds-cell-off\"></span><span class=\"ds-cell ds-cell-off\"></span><span class=\"ds-cell ds-cell-off\"></span><span class=\"ds-cell ds-cell-off\"></span><span class=\"ds-cell ds-cell-off\"></span><span class=\"ds-cell ds-cell-off\"></span><span class=\"ds-cell ds-cell-on\"></span><span class=\"ds-cell ds-cell-off\"></span><span class=\"ds-cell ds-cell-on\"></span><span class=\"ds-cell ds-cell-on\"></span><span class=\"ds-cell ds-cell-on\"></span><span class=\"ds-cell ds-cell-off\"></span><span class=\"ds-cell ds-cell-off\"></span><span class=\"ds-cell ds-cell-off\"></span><span class=\"ds-cell ds-cell-on\"></span><span class=\"ds-cell ds-cell-on\"></span><span class=\"ds-cell ds-cell-on\"></span><span class=\"ds-cell ds-cell-on\"></span><span class=\"ds-cell ds-cell-off\"></span><span class=\"ds-cell ds-cell-on\"></span><span class=\"ds-cell ds-cell-on\"></span><span class=\"ds-cell ds-cell-off\"></span><span class=\"ds-cell ds-cell-on\"></span><span class=\"ds-cell ds-cell-off\"></span><span class=\"ds-cell ds-cell-off\"></span><span class=\"ds-cell ds-cell-off\"></span><span class=\"ds-cell ds-cell-on\"></span><span class=\"ds-cell ds-cell-on\"></span><span class=\"ds-cell ds-cell-on\"></span><span class=\"ds-cell ds-cell-on\"></span><span class=\"ds-cell ds-cell-off\"></span><span class=\"ds-cell ds-cell-on\"></span><span class=\"ds-cell ds-cell-off\"></span><span class=\"ds-cell ds-cell-off\"></span><span class=\"ds-cell ds-cell-on\"></span><span class=\"ds-cell ds-cell-off\"></span><span class=\"ds-cell ds-cell-on\"></span><span class=\"ds-cell ds-cell-on\"></span><span class=\"ds-cell ds-cell-on\"></span><span class=\"ds-cell ds-cell-off\"></span><span class=\"ds-cell ds-cell-off\"></span><span class=\"ds-cell ds-cell-off\"></span><span class=\"ds-cell ds-cell-on\"></span><span class=\"ds-cell ds-cell-on\"></span><span class=\"ds-cell ds-cell-on\"></span><span class=\"ds-cell ds-cell-off\"></span><span class=\"ds-cell ds-cell-off\"></span><span class=\"ds-cell ds-cell-on\"></span><span class=\"ds-cell ds-cell-on\"></span><span class=\"ds-cell ds-cell-on\"></span><span class=\"ds-cell ds-cell-off\"></span><span class=\"ds-cell ds-cell-off\"></span><span class=\"ds-cell ds-cell-off\"></span><span class=\"ds-cell ds-cell-on\"></span><span class=\"ds-cell ds-cell-off\"></span><span class=\"ds-cell ds-cell-on\"></span><span class=\"ds-cell ds-cell-on\"></span></div><div class=\"ds-count\"><span><strong class=\"ds-num\">31</strong><span class=\"ds-ash\"> of 59 in hardcore</span></span><span class=\"ds-ash ds-tnum\">6 h 12 min played</span></div></div>",
+      "css": ".ds-ground{background:#161514;color:#eeebe6;font-family:'Atkinson Hyperlegible Next','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;padding:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.ds-pane{display:flex;flex-direction:column;align-items:stretch;gap:14px;width:260px;padding:20px;background:#111010}.ds-mosaic{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}.ds-cell{aspect-ratio:1;box-sizing:border-box;border-radius:4px}.ds-cell-on{background:#e8b54a}.ds-cell-off{background:#24221f;border:1px solid #322f2b}.ds-count{display:flex;align-items:baseline;justify-content:space-between;font-size:12.5px}.ds-num{font-size:16px;font-weight:700;color:#e8b54a;font-variant-numeric:tabular-nums}.ds-ash{color:#b1aba2}.ds-tnum{font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Status Block",
+      "kind": "custom",
+      "refersTo": "now-pane",
+      "description": "Foot of the now pane: dot and title in the status colour, the worker's own string, a sub line and at most one action.",
+      "html": "<div class=\"ds-ground ds-foot\"><div role=\"status\" class=\"ds-status\"><div class=\"ds-status-title\"><span class=\"ds-status-dot\" aria-hidden=\"true\"></span>Discord is not open</div><div class=\"ds-status-sub\">Retrying every 60 s</div></div><button type=\"button\" class=\"ds-btn ds-btn-secondary ds-status-act\">Try now</button></div>",
+      "css": ".ds-ground{background:#161514;color:#eeebe6;font-family:'Atkinson Hyperlegible Next','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;padding:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.ds-btn{height:32px;padding:0 14px;border-radius:6px;font-family:'Atkinson Hyperlegible Next','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:13px;font-weight:600;line-height:1;cursor:pointer;white-space:nowrap}.ds-btn:focus-visible{outline:2px solid #eeebe6;outline-offset:2px}.ds-foot{display:flex;flex-direction:column;align-items:flex-start;gap:0;width:260px;padding:14px 20px 20px;background:#111010;border-top:1px solid #2d2b28}.ds-status{display:flex;flex-direction:column;gap:4px}.ds-status-title{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:#f0a75a}.ds-status-dot{width:8px;height:8px;border-radius:50%;background:#f0a75a}.ds-status-sub{font-size:12.5px;color:#b1aba2}.ds-btn-secondary{background:#262422;color:#eeebe6;border:1px solid #3a3733}.ds-btn-secondary:hover,.ds-btn-secondary:active{background:#2f2c29}.ds-status-act{margin-top:8px}"
+    },
+    {
+      "name": "Role Badge",
+      "kind": "badge",
+      "refersTo": "role-badge",
+      "description": "The user's RA role in violet: beside Your RA profile, and as the heading of the Developer section, whose panel takes a violet tint and edge.",
+      "html": "<div class=\"ds-ground\"><span class=\"ds-role\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m16 18 6-6-6-6\"/><path d=\"m8 6-6 6 6 6\"/></svg>Developer</span><div class=\"ds-devbox\">Developer activity as title</div></div>",
+      "css": ".ds-ground{background:#161514;color:#eeebe6;font-family:'Atkinson Hyperlegible Next','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;padding:16px}.ds-role{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px 0 8px;box-sizing:border-box;border-radius:999px;background:#2e2933;border:1px solid #68597a;color:#c4a3f0;font-size:12.5px;font-weight:700}.ds-devbox{margin-top:6px;background:#292529;border:1px solid #68597a;border-radius:8px;padding:11px 14px;font-size:13.5px;font-weight:600}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Lit Mosaic",
+    "overview": "The window is built around one object: the set the player is in, drawn as a grid of square tiles where every unlocked achievement is lit gold and every locked one stays a graphite tile. That mosaic sits in the same place on every tab, in a fixed left pane, beside the game, the count, the playtime and the one live status line. Everything else (settings rows, the account form, the updater, the log) is quiet warm graphite, so the only warm light in the window is progress the player actually earned.\n\nThe ground is warm graphite, never blue: near-blacks that lean toward brown, separated by hairlines instead of shadows. Interaction is drawn in light, not colour: primary buttons, switches, the active tab and focus are bone on graphite. Colour is spent on meaning only: gold for unlocked achievements; green, amber and coral for real state; violet for the user's RA role. One family, Atkinson Hyperlegible Next, carries the whole interface at small, tightly stepped sizes; its mono sibling appears only where the content is a log.\n\nRejected on the owner's word: navy or blue tints anywhere in the shell (\"a nice dark theme, not this blue\"), looking like every other app, and a retro or gaming costume that outweighs the function. Rejected by the chosen direction: a sidebar of settings pages with a status line nobody reads.",
+    "keyCharacteristics": [
+      "A fixed 300 px \"now\" pane on the left and four tabs with icons on the right, in a fixed 920 × 600 window.",
+      "The achievement mosaic is the signature: 8 columns of square tiles, gold only when unlocked.",
+      "Warm graphite neutrals in five tonal steps, 1 px hairlines, no shadows, no gradients.",
+      "Ink-light controls: bone fills carrying graphite text.",
+      "Status colour only when bound to real state, worded with the worker's own strings.",
+      "Atkinson Hyperlegible Next throughout; Atkinson Hyperlegible Mono only in the log viewer."
+    ],
+    "rules": [
+      {
+        "name": "The Gold Means Unlocked Rule",
+        "body": "Cheevo Gold (#e8b54a) marks an unlocked achievement and nothing else: mosaic tiles and the unlocked count. Never a button, link, tab, focus ring, selection, highlight or ornament. Audit test: every gold pixel in the shell counts an achievement.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink-Light Rule",
+        "body": "Controls are lit, not coloured: a primary or \"on\" control is Bone (#eeebe6) carrying Graphite Ground (#161514); a secondary control is Graphite Raised (#262422) with a Hairline Strong (#3a3733) edge.",
+        "section": "colors"
+      },
+      {
+        "name": "The Status Is State Rule",
+        "body": "Green, amber and coral appear only when bound to real state, worded with the worker's own status strings. The single exception is the coral text of the destructive Sign out button, which never gets a coral fill.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Navy Rule",
+        "body": "No shell neutral leans blue. In Graphite, Paper and Coal red is at least green and green at least blue in each hex; in Moss green leads and blue never exceeds red. OS-drawn menus and the Discord card sit outside the shell. RA style is the one exception the owner asked for: pure grey neutrals, blue only as text and control colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Stale Gold Rule",
+        "body": "When the game shown is last-known rather than live (RetroAchievements unreachable, not actively playing, key rejected), unlocked tiles drop to Stale Gold (#856c3a), the count numeral drops to Ash, and the rich-presence line becomes \"Last seen HH:MM\". Nothing that is not live looks live.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Family Rule",
+        "body": "One family carries the whole window. Atkinson Hyperlegible Mono is reserved for the log viewer, where the content is log data; it is never a \"technical\" costume for numbers or labels.",
+        "section": "typography"
+      },
+      {
+        "name": "The Fixed Now Rule",
+        "body": "The left pane is the same on every tab: game, mosaic, count and playtime, and one status with at most one action. Tabs change the right side only.",
+        "section": "layout"
+      },
+      {
+        "name": "The Sink and Rise Rule",
+        "body": "What you read sinks and what you press rises: text fields, the log viewer and the now pane sit darker than the ground; buttons and selects sit one step lighter than the panel.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Flat Graphite Rule",
+        "body": "No box-shadow, no gradient, no blur in the shell. A new layer is a tonal step and a hairline, never a shadow.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Dashed Absence Rule",
+        "body": "A 1 px dashed Hairline Strong (#3a3733) outline means \"nothing here yet\": the empty mosaic, the empty game-art well, and the preview box while Discord shows nothing. Never ornament, never around something that has content.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Role Violet Rule",
+        "section": "colors",
+        "body": "Violet marks the user's RetroAchievements role and nothing else: the role badge beside Your RA profile in Account, and the Developer section in Presence (heading is the role badge, panel takes role tint, edge and line). Never a button, link, status or ornament."
+      },
+      {
+        "name": "The Update Notice Rule",
+        "section": "components",
+        "body": "Check at start and every 6 hours. One system notification per new version, then only the tray item \"Update to 1.6.0…\" and a Bone dot on the App tab until it is installed. Clicking opens the App tab; nothing installs from a notification, and no window pops up on start."
+      }
+    ],
+    "dos": [
+      "Do keep Cheevo Gold (#e8b54a) for unlocked achievement tiles and the unlocked count only.",
+      "Do draw primary and \"on\" controls in Bone (#eeebe6) carrying Graphite Ground (#161514), and secondary controls in Graphite Raised (#262422) with a Hairline Strong (#3a3733) edge.",
+      "Do colour a status only when it is bound to real state, use the worker's own status string, and put at most one action under it.",
+      "Do switch to Stale Gold (#856c3a), an Ash count and \"Last seen HH:MM\" whenever the game shown is last-known rather than live.",
+      "Do keep the Discord preview in Discord's own colours and the exact text presence_builder.py sends.",
+      "Do bundle Atkinson Hyperlegible Next (400, 500, 600, 700) and Atkinson Hyperlegible Mono (400) with the app; the Google Fonts link is for the canvas preview only.",
+      "Do mark absence with a 1 px dashed Hairline Strong (#3a3733) outline.",
+      "Do give every button, link, text field and select a 2px solid Bone (#eeebe6) focus outline at 2px offset.",
+      "Do gate motion on prefers-reduced-motion; the indeterminate download bar falls back to a still, full-width bar at 40% opacity."
+    ],
+    "donts": [
+      "Don't tint any shell surface or text toward navy or blue (\"a nice dark theme, not this blue\").",
+      "Don't use gold for buttons, links, tabs, focus, selection or highlights.",
+      "Don't add shadows, gradients or blur to the shell.",
+      "Don't use Atkinson Hyperlegible Mono outside the log viewer.",
+      "Don't dress the window in a retro or gaming costume; the pixel trophy is the app icon, not a theme.",
+      "Don't show progress, numbers or live signals the app does not actually have.",
+      "Don't restyle the native tray or menu-bar menus.",
+      "Don't fill a button with a status colour; the coral text of Sign out is the only status hue on a button.",
+      "Don't let a theme change layout, type, copy or what gold means; a theme swaps colours only."
+    ]
+  }
+}
