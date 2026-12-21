@@ -1,0 +1,19 @@
+[package]
+name = "cheevo-core"
+description = "Settings, RetroAchievements client and presence texts for CheevoPresence."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+regex = "1.13.2"
+tracing = "0.1.45"
+
+[dev-dependencies]
+tracing-subscriber = { version = "0.3.24", default-features = false, features = ["fmt"] }

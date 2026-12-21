@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["app/src-tauri"]
+members = ["app/src-tauri", "crates/cheevo-core"]
 
 [workspace.package]
 version = "2.0.0-alpha.1"
