@@ -1,0 +1,21 @@
+[package]
+name = "cheevopresence"
+description = "Mirror your RetroAchievements activity to Discord Rich Presence."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2.8.1", features = [] }
+
+[dependencies]
+tauri = { version = "2.13.1", features = ["tray-icon"] }
+tauri-plugin-autostart = "2.7.0"
+tauri-plugin-opener = "2.7.3"
+tauri-plugin-single-instance = "2.5.5"
