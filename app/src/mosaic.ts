@@ -1,24 +1,30 @@
-import type { Unlock } from "./state";
+import type { PlayMode, Unlock } from "./backend";
 
 const EMPTY_CELLS = 56;
 const MIN_COLUMNS = 8;
 
-export function renderEmptyMosaic(mosaic: HTMLElement): void {
-  render(mosaic, "No game yet", Array.from({ length: EMPTY_CELLS }, () => "cell-empty"));
+export function renderEmptyMosaic(mosaic: HTMLElement, label: string): void {
+  render(mosaic, label, Array.from({ length: EMPTY_CELLS }, () => "cell-empty"));
 }
 
-export function renderMosaic(mosaic: HTMLElement, achievements: Unlock[], stale: boolean): void {
-  const unlocked = achievements.filter((unlock) => unlock !== "locked").length;
+export function renderMosaic(
+  mosaic: HTMLElement,
+  achievements: Unlock[],
+  mode: PlayMode | null,
+  stale: boolean,
+): number {
+  const unlocked = achievements.map((unlock) => counts(unlock, mode));
+  const count = unlocked.filter(Boolean).length;
   render(
     mosaic,
-    `${unlocked} of ${achievements.length} achievements unlocked`,
-    achievements.map((unlock) => {
-      if (unlock === "locked") {
-        return "cell-locked";
-      }
-      return stale ? "cell-stale" : "cell-unlocked";
-    }),
+    `${count} of ${achievements.length} achievements unlocked`,
+    unlocked.map((done) => (done ? (stale ? "cell-stale" : "cell-unlocked") : "cell-locked")),
   );
+  return count;
+}
+
+function counts(unlock: Unlock, mode: PlayMode | null): boolean {
+  return mode === "hardcore" ? unlock === "hardcore" : unlock !== "locked";
 }
 
 function render(mosaic: HTMLElement, label: string, cells: string[]): void {

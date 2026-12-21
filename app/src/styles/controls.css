@@ -1,0 +1,305 @@
+.button {
+  flex: none;
+  align-self: flex-start;
+  height: 32px;
+  padding: 0 14px;
+  background: var(--surf2);
+  border: 1px solid var(--line2);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--hover);
+}
+
+.button-primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--inkt);
+}
+
+.button-primary:hover {
+  background: var(--prihover);
+  border-color: var(--prihover);
+}
+
+.button-danger {
+  background: transparent;
+  color: var(--err);
+}
+
+.button-ghost {
+  flex: none;
+  height: 28px;
+  padding: 0 10px;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button-ghost:hover {
+  background: var(--hover);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.icon-external,
+.icon-badge {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-badge {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px 0 8px;
+  background: var(--rolebg);
+  border: 1px solid var(--roleedge);
+  border-radius: 999px;
+  color: var(--role);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.switch {
+  flex: none;
+  display: flex;
+  align-items: center;
+  width: 36px;
+  height: 20px;
+  padding: 0 3px;
+  background: transparent;
+  border: 1px solid var(--off);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.switch::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: var(--off);
+  border-radius: 50%;
+}
+
+.switch[aria-checked="true"] {
+  justify-content: flex-end;
+  background: var(--ink);
+  border: 0;
+}
+
+.switch[aria-checked="true"]::after {
+  background: var(--win);
+}
+
+.segmented {
+  display: flex;
+  padding: 2px;
+  border: 1px solid var(--line2);
+  border-radius: 6px;
+}
+
+.segmented button {
+  height: 24px;
+  padding: 0 10px;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  color: var(--text2);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.segmented button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--inkt);
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  border: 1px solid var(--line2);
+  border-radius: 6px;
+}
+
+.stepper button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 30px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.stepper button:hover {
+  background: var(--hover);
+}
+
+.stepper .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.stepper-value {
+  min-width: 44px;
+  font-size: 13.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.select {
+  position: relative;
+  flex: none;
+}
+
+.select select {
+  width: 100%;
+  height: 32px;
+  min-width: 132px;
+  padding: 0 28px 0 12px;
+  appearance: none;
+  background: var(--surf2);
+  border: 1px solid var(--line2);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 13.5px;
+}
+
+.select option {
+  background: var(--surf2);
+  color: var(--text);
+}
+
+.select-arrow {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.select-small select {
+  height: 30px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field label {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.well {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 4px 0 10px;
+  background: var(--now);
+  border: 1px solid var(--line2);
+  border-radius: 6px;
+}
+
+.well:focus-within:has(input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.well input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 2px;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  font-size: 13.5px;
+  user-select: text;
+}
+
+.well input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+#api-key::placeholder {
+  color: var(--text);
+}
+
+.help {
+  color: var(--text2);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+[data-key="broken"] .help {
+  color: var(--err);
+}
+
+[data-key="broken"] .well:has(#api-key) {
+  border-color: var(--err);
+}

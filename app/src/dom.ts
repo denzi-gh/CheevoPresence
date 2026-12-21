@@ -5,3 +5,11 @@ export function element<T extends HTMLElement>(id: string): T {
   }
   return found as T;
 }
+
+export function setText(id: string, text: string | null | undefined): void {
+  const target = element(id);
+  if (target.textContent !== (text ?? "")) {
+    target.textContent = text ?? "";
+  }
+  target.hidden = !text;
+}

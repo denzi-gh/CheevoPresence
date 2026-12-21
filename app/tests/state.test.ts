@@ -1,10 +1,12 @@
 import { mockIPC, mockWindows, clearMocks } from "@tauri-apps/api/mocks";
 import { emit } from "@tauri-apps/api/event";
 import { afterEach, expect, it } from "vitest";
-import { followSnapshots, type Snapshot } from "../src/state";
+import type { Snapshot } from "../src/backend";
+import { STATES } from "../src/boards/states";
+import { followSnapshots } from "../src/state";
 
-const STARTING: Snapshot = { status: { kind: "starting" }, presence: null, last_game: null };
-const STOPPED: Snapshot = { status: { kind: "stopped" }, presence: null, last_game: null };
+const STARTING = STATES.Starting!.snapshot;
+const STOPPED = STATES.Stopped!.snapshot;
 
 afterEach(clearMocks);
 
