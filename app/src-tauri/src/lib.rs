@@ -1,10 +1,13 @@
 mod args;
+mod logging;
 mod smoke;
 mod tray;
 mod window;
 
 use args::StartupArgs;
-use tauri::RunEvent;
+use cheevo_core::storage::{APP_NAME, AppPaths};
+use logging::Logging;
+use tauri::{Manager, RunEvent};
 
 pub fn run() {
     let args = StartupArgs::parse(std::env::args().skip(1));
@@ -27,6 +30,13 @@ pub fn run() {
             #[cfg(target_os = "macos")]
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
 
+            let name = app.config().product_name.as_deref().unwrap_or(APP_NAME);
+            let paths = if args.smoke {
+                smoke::paths()
+            } else {
+                AppPaths::for_app(name).ok_or("the settings folder is unknown")?
+            };
+            app.manage(Logging::start(&paths));
             tray::create(app.handle())?;
             if args.smoke {
                 smoke::start(app.handle().clone());

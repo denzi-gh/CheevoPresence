@@ -8,6 +8,7 @@ use std::{
     time::{Duration, Instant},
 };
 
+use cheevo_core::storage::AppPaths;
 use tauri::{AppHandle, Manager, Runtime, WebviewWindow};
 
 use crate::{args::TRAY_FLAG, tray, window};
@@ -25,6 +26,14 @@ const UI_READY: &str = r#"
 static PASSED: AtomicBool = AtomicBool::new(false);
 
 type Step = Result<(), String>;
+
+pub fn paths() -> AppPaths {
+    let folder = std::env::temp_dir().join(format!("cheevopresence-smoke-{}", std::process::id()));
+    AppPaths {
+        log_dir: folder.join("logs"),
+        config_dir: folder,
+    }
+}
 
 pub fn start<R: Runtime>(app: AppHandle<R>) {
     thread::spawn(|| {
