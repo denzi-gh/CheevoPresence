@@ -116,6 +116,10 @@ async fn follow_snapshots(app: AppHandle) {
     loop {
         let snapshot = snapshots.borrow_and_update().clone();
         let _ = app.emit(SNAPSHOT_EVENT, &snapshot);
+        let main_app = app.clone();
+        let _ = app.run_on_main_thread(move || {
+            let _ = tray::update(&main_app, &snapshot);
+        });
         if snapshots.changed().await.is_err() {
             return;
         }
