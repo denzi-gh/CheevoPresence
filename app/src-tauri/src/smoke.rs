@@ -23,10 +23,17 @@ const UI_READY: &str = r#"
     document.querySelectorAll(".mosaic .cell").length === 56 &&
     document.getElementById("status-title").textContent === "Not connected" &&
     document.documentElement.dataset.theme === "graphite" &&
+    !document.querySelector("[inert]") &&
+    !document.getElementById("panel-account").hidden &&
+    document.getElementById("version").textContent.startsWith("CheevoPresence ") &&
     [...document.fonts].some((font) => font.status === "loaded")
 "#;
 
 const UI_UPDATED: &str = r#"document.getElementById("status-title").textContent === "Not playing""#;
+
+const TABS: [&str; 4] = ["presence", "account", "app", "logs"];
+const LOG_SHOWN: &str = r##"document.querySelectorAll("#log .log-line").length > 0"##;
+const SETTING: &str = "show_total_playtime";
 
 static PASSED: AtomicBool = AtomicBool::new(false);
 
@@ -78,6 +85,7 @@ fn run<R: Runtime>(app: &AppHandle<R>) -> Step {
     window::show(app);
     wait_until("show the window", || visible(&main))?;
     wait_until("load the interface", || holds(&main, UI_READY))?;
+    use_interface(app, &main)?;
     let update = Snapshot {
         status: Status::NotPlaying,
         ..Snapshot::default()
@@ -99,6 +107,27 @@ fn run<R: Runtime>(app: &AppHandle<R>) -> Step {
     wait_until("show the window after a second start", || visible(&main))?;
 
     close(&main)
+}
+
+fn use_interface<R: Runtime>(app: &AppHandle<R>, main: &WebviewWindow<R>) -> Step {
+    for tab in TABS {
+        click(main, &format!("#tab-{tab}"))?;
+        let opened = format!(r#"!document.getElementById("panel-{tab}").hidden"#);
+        wait_until(&format!("open the {tab} tab"), || holds(main, &opened))?;
+    }
+    wait_until("show the log", || holds(main, LOG_SHOWN))?;
+
+    let config = app.state::<AppPaths>().config_file();
+    click(main, &format!("[data-setting={SETTING}]"))?;
+    let turned_off = format!("\"{SETTING}\": false");
+    wait_until("save a setting", || {
+        Ok(std::fs::read_to_string(&config).is_ok_and(|text| text.contains(&turned_off)))
+    })
+}
+
+fn click<R: Runtime>(main: &WebviewWindow<R>, selector: &str) -> Step {
+    main.eval(format!(r#"document.querySelector("{selector}").click()"#))
+        .map_err(|error| error.to_string())
 }
 
 fn close<R: Runtime>(main: &WebviewWindow<R>) -> Step {
