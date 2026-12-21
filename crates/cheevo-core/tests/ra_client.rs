@@ -14,6 +14,8 @@ use wiremock::matchers::{any, path};
 use wiremock::{Mock, MockServer, Request, ResponseTemplate};
 
 const TIMEOUT: Duration = Duration::from_millis(300);
+// Windows takes about two seconds to refuse a connection.
+const REFUSAL_TIMEOUT: Duration = Duration::from_secs(30);
 const NOW: OffsetDateTime = datetime!(2026-09-24 10:30 UTC);
 
 struct Api {
@@ -28,7 +30,7 @@ impl Api {
             .respond_with(response)
             .mount(&server)
             .await;
-        let client = client(&server.uri());
+        let client = client(&server.uri(), TIMEOUT);
         Self { server, client }
     }
 
@@ -50,8 +52,8 @@ impl Api {
     }
 }
 
-fn client(url: &str) -> RaClient {
-    RaClient::with_urls(&format!("{url}/API/"), &format!("{url}/v2/"), TIMEOUT).unwrap()
+fn client(url: &str, timeout: Duration) -> RaClient {
+    RaClient::with_urls(&format!("{url}/API/"), &format!("{url}/v2/"), timeout).unwrap()
 }
 
 fn user() -> Credentials {
@@ -711,7 +713,7 @@ async fn an_unreachable_server_is_a_network_error() {
         .local_addr()
         .unwrap()
         .port();
-    let client = client(&format!("http://127.0.0.1:{port}"));
+    let client = client(&format!("http://127.0.0.1:{port}"), REFUSAL_TIMEOUT);
     assert_eq!([Some(RaError::Network); 7], all_failures(&client).await);
 }
 
@@ -737,7 +739,7 @@ async fn redirects_never_take_the_key_to_another_server() {
         .await;
     assert_eq!(
         Err(RaError::Status(302)),
-        client(&api.uri()).user_activity(&user()).await
+        client(&api.uri(), TIMEOUT).user_activity(&user()).await
     );
     assert!(other.received_requests().await.unwrap().is_empty());
 }
@@ -753,7 +755,12 @@ async fn redirects_on_the_same_server_are_followed() {
         .respond_with(ResponseTemplate::new(200).set_body_json(activity()))
         .mount(&api)
         .await;
-    assert!(client(&api.uri()).user_activity(&user()).await.is_ok());
+    assert!(
+        client(&api.uri(), TIMEOUT)
+            .user_activity(&user())
+            .await
+            .is_ok()
+    );
 }
 
 #[test]
