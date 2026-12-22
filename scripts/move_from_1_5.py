@@ -32,6 +32,8 @@ def install_old(asset):
         exe = Path(tempfile.mkdtemp(prefix="cheevo-1.5-")) / "CheevoPresence.exe"
         shutil.copy2(asset, exe)
         return exe
+    is_running = ["pgrep", "-f", str(MAC_APP)]
+    wait_for("no other app is running", lambda: subprocess.run(is_running, check=False).returncode)
     MAC_APP.parent.mkdir(exist_ok=True)
     shutil.rmtree(MAC_APP, ignore_errors=True)
     subprocess.run(["ditto", "-x", "-k", asset, MAC_APP.parent], check=True)
@@ -76,15 +78,25 @@ def wait_for(what, done, seconds=120):
     print(f"ok: {what}", flush=True)
 
 
-def explain_mac():
-    log = Path(old_app.get_app_support_dir()) / "logs" / "cheevo.log"
-    if log.exists():
-        print(log.read_text(encoding="utf-8")[-4000:])
-    about_app = 'process == "CheevoPresence" OR eventMessage CONTAINS[c] "cheevopresence"'
-    system_log = ["log", "show", "--last", "3m", "--style", "compact", "--predicate", about_app]
-    for command in (["pgrep", "-fl", "CheevoPresence"], system_log):
-        output = subprocess.run(command, capture_output=True, text=True, check=False).stdout
-        print("\n".join(output.splitlines()[:150]))
+def explain_mac(since):
+    support = Path(old_app.get_app_support_dir())
+    crashes = Path.home() / "Library" / "Logs" / "DiagnosticReports"
+    helper_logs = Path(tempfile.gettempdir()).glob("CheevoPresence-download-*/install_update.log")
+    for log in (support / "logs" / "cheevo.log", *helper_logs, *crashes.glob("CheevoPresence*")):
+        print("---", log)
+        if log.exists():
+            print(log.read_text(encoding="utf-8")[:6000])
+    processes = " OR ".join(
+        f'process == "{name}"' for name in ("CheevoPresence", "open", "launchservicesd", "amfid")
+    )
+    for command in (
+        ["pgrep", "-fl", "CheevoPresence"],
+        ["open", str(MAC_APP)],
+        ["log", "show", "--start", since, "--style", "compact", "--predicate", processes],
+    ):
+        result = subprocess.run(command, capture_output=True, text=True, check=False)
+        print("---", *command)
+        print("\n".join((result.stdout + result.stderr).splitlines()[-150:]))
 
 
 def is_2_0_installed():
@@ -104,6 +116,7 @@ def main(old_asset, new_asset):
     start_with_the_system()
     print("1.5 starts with", autostart_command())
 
+    started = time.strftime("%Y-%m-%d %H:%M:%S")
     update(new_asset, old_pid)
     wait_for("1.5 installed 2.0", is_2_0_installed)
 
@@ -114,7 +127,7 @@ def main(old_asset, new_asset):
         wait_for("2.0 took over the autostart entry", lambda: autostart_command() == expected, 40)
     except AssertionError:
         if not WINDOWS:
-            explain_mac()
+            explain_mac(started)
         raise
     finally:
         print("2.0 starts with", autostart_command())
