@@ -27,13 +27,13 @@
       "csp": {
         "default-src": "'self'",
         "img-src": "'self' https://media.retroachievements.org https://static.retroachievements.org",
-        "connect-src": "ipc: http://ipc.localhost",
+        "connect-src": "'self' ipc: http://ipc.localhost",
         "object-src": "'none'",
         "base-uri": "'none'",
         "form-action": "'none'",
         "frame-ancestors": "'none'"
       },
-      "capabilities": ["main"]
+      "capabilities": ["main", "overlay"]
     }
   },
   "bundle": {

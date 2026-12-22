@@ -3,6 +3,7 @@ use std::net::TcpListener;
 use std::time::Duration;
 
 use cheevo_core::achievements::{Achievement, AchievementDetails, PlayMode, Progress, Unlock};
+use cheevo_core::popup::Points;
 use cheevo_core::ra::{
     Credentials, GameInfo, GameMetadata, PlayerGame, RaClient, RaError, UserActivity, latest_mode,
 };
@@ -657,6 +658,7 @@ async fn game_info_lists_achievements_in_display_order() {
             details: BTreeMap::from([(
                 11,
                 AchievementDetails {
+                    unlock: Unlock::Hardcore,
                     title: "Key Moment".to_owned(),
                     description: "Find the key".to_owned(),
                     points: 25,
@@ -818,4 +820,22 @@ async fn the_older_player_count_is_used_when_the_new_one_is_missing() {
     assert_eq!(454, info.details[&7].players);
     assert_eq!(45, info.details[&7].awarded);
     assert_eq!(5, info.details[&7].points);
+}
+
+#[tokio::test]
+async fn both_scores_come_from_the_profile() {
+    let api = Api::json(&json!({"TotalPoints": 12480, "TotalSoftcorePoints": "1935"})).await;
+    assert_eq!(
+        Ok(Points {
+            hardcore: 12480,
+            softcore: 1935
+        }),
+        api.client.points(&user()).await
+    );
+
+    let api = Api::json(&json!({"TotalPoints": 12480})).await;
+    assert_eq!(
+        Err(RaError::UnexpectedResponse),
+        api.client.points(&user()).await
+    );
 }

@@ -7,6 +7,7 @@ import { element } from "./dom";
 import { bindLinks } from "./links";
 import { bindLogs } from "./logs";
 import { bindStatusAction, nowView, type Action } from "./now";
+import { bindPopupsTab } from "./popups_tab";
 import { previewView } from "./preview";
 import { clearProblem, showProblem } from "./problem";
 import { showRole } from "./role";
@@ -58,6 +59,7 @@ export async function startApp(): Promise<void> {
   const store = new SettingsStore(settings);
   bindSwitches(document, store);
   bindAppTab(store);
+  bindPopupsTab(store, info);
   account = accountView(info.system, saved);
   showPreview = previewView(store, info.system);
   refreshLogs = bindLogs(store);

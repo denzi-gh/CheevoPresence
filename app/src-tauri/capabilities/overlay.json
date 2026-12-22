@@ -1,0 +1,11 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "overlay",
+  "description": "What the pop-ups over the game may call.",
+  "windows": ["overlay"],
+  "permissions": [
+    "core:event:allow-listen",
+    "allow-overlay-ready",
+    "allow-overlay-finished"
+  ]
+}

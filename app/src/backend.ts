@@ -6,6 +6,7 @@ export type PlayMode = "softcore" | "hardcore";
 export type ClearAfter = 3 | 5 | 10 | 30 | 60 | "never";
 export type LogLevel = "error" | "warning" | "info" | "debug";
 export type System = "windows" | "mac" | "linux";
+export type PopupSample = "common" | "rare" | "very_rare" | "complete";
 export type Link =
   | "ra_settings"
   | "ra_profile"
@@ -73,6 +74,8 @@ export interface Settings {
   interval: number;
   clear_after: ClearAfter;
   start_on_boot: boolean;
+  show_popups: boolean;
+  popup_volume: number;
   theme: Theme;
   log_level: LogLevel;
   schema_version: number;
@@ -139,5 +142,6 @@ export const backend = {
   appInfo: () => invoke<AppInfo>("app_info"),
   updates: () => invoke<Updates>("updates"),
   checkForUpdates: () => invoke<void>("check_for_updates"),
+  testPopup: (sample: PopupSample) => invoke<void>("test_popup", { sample }),
   installUpdate: () => invoke<void>("install_update"),
 };
