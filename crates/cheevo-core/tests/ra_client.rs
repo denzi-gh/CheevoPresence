@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 use std::net::TcpListener;
 use std::time::Duration;
 
-use cheevo_core::achievements::{Achievement, PlayMode, Progress, Unlock};
+use cheevo_core::achievements::{Achievement, AchievementDetails, PlayMode, Progress, Unlock};
 use cheevo_core::ra::{
     Credentials, GameInfo, GameMetadata, PlayerGame, RaClient, RaError, UserActivity, latest_mode,
 };
@@ -615,6 +615,7 @@ async fn game_info_lists_achievements_in_display_order() {
         "NumAwardedToUser": 2,
         "NumAwardedToUserHardcore": 1,
         "UserTotalPlaytime": 22330,
+        "NumDistinctPlayers": 200,
         "Achievements": {
             "10": {"DisplayOrder": 2, "DateEarned": "2026-09-24 10:30:00", "BadgeName": "250336"},
             "9": {"DisplayOrder": 2, "BadgeName": "../1"},
@@ -623,6 +624,10 @@ async fn game_info_lists_achievements_in_display_order() {
                 "DateEarned": "2026-09-24 10:30:00",
                 "DateEarnedHardcore": "2026-09-24 10:30:00",
                 "BadgeName": "00136",
+                "Title": "Key Moment",
+                "Description": "Find the key",
+                "Points": 25,
+                "NumAwarded": 14,
             },
             "8": {"DisplayOrder": 3, "DateEarned": ""},
         },
@@ -649,6 +654,17 @@ async fn game_info_lists_achievements_in_display_order() {
                 achievement(Unlock::Softcore, Some("250336")),
                 achievement(Unlock::Locked, None),
             ],
+            details: BTreeMap::from([(
+                11,
+                AchievementDetails {
+                    title: "Key Moment".to_owned(),
+                    description: "Find the key".to_owned(),
+                    points: 25,
+                    badge: Some("00136".to_owned()),
+                    awarded: 14,
+                    players: 200,
+                },
+            )]),
         }),
         api.client.game_info(&user(), 668).await
     );
@@ -787,4 +803,19 @@ fn errors_read_like_in_1_5_and_never_name_the_key() {
         assert_eq!(text, error.to_string());
     }
     assert!(!format!("{:?}", user()).contains("secret-key"));
+}
+
+#[tokio::test]
+async fn the_older_player_count_is_used_when_the_new_one_is_missing() {
+    let api = Api::json(&json!({
+        "NumDistinctPlayersCasual": "454",
+        "Achievements": {"7": {"Title": "First", "NumAwarded": "45", "Points": "5"}},
+    }))
+    .await;
+
+    let info = api.client.game_info(&user(), 668).await.unwrap();
+
+    assert_eq!(454, info.details[&7].players);
+    assert_eq!(45, info.details[&7].awarded);
+    assert_eq!(5, info.details[&7].points);
 }

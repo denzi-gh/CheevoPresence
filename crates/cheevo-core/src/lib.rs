@@ -1,6 +1,7 @@
 pub mod achievements;
 pub mod config;
 pub mod consoles;
+pub mod emulator;
 pub mod log;
 pub mod presence;
 pub mod ra;
