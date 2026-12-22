@@ -249,6 +249,13 @@
   background: var(--err);
 }
 
+.update-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
 .problem {
   flex: none;
   margin: 20px 24px 0;
@@ -304,6 +311,40 @@
   background: var(--surf);
   border: 1px solid var(--line);
   border-radius: 8px;
+}
+
+.group-padded {
+  padding: 12px 14px;
+}
+
+.group-padded .row-sub {
+  margin-top: 8px;
+}
+
+.progress {
+  height: 4px;
+  margin-top: 10px;
+  border-radius: 2px;
+  background: linear-gradient(var(--ink), var(--ink)) no-repeat 0 / var(--done, 0%) var(--locked);
+}
+
+.alert {
+  padding: 12px 14px;
+  background: var(--errbg);
+  border: 1px solid var(--errline);
+  border-radius: 8px;
+  line-height: 1.5;
+}
+
+.alert strong {
+  color: var(--err);
+}
+
+.alert-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 8px;
 }
 
 .group-role {

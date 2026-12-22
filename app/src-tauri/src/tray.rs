@@ -1,6 +1,8 @@
 #[cfg(target_os = "macos")]
 mod mac_dot;
 
+use std::sync::{Mutex, PoisonError};
+
 use tauri::{
     AppHandle, Manager, Runtime,
     menu::{Menu, MenuEvent, MenuItem, PredefinedMenuItem},
@@ -16,6 +18,7 @@ pub const TRAY_ID: &str = "main";
 const MAX_STATUS_CHARS: usize = 72;
 
 const VERSION: &str = "version";
+const UPDATE: &str = "update";
 const STATUS: &str = "status";
 const TOGGLE: &str = "toggle";
 const SETTINGS: &str = "settings";
@@ -80,13 +83,14 @@ impl Entry {
     }
 }
 
-fn entries(os: Os, version: &str, snapshot: &Snapshot) -> Vec<Entry> {
-    let mut entries = vec![
-        Entry::info(VERSION, format!("CheevoPresence {version}")),
+fn entries(os: Os, version: &str, update: Option<&str>, snapshot: &Snapshot) -> Vec<Entry> {
+    let mut entries = vec![Entry::info(VERSION, format!("CheevoPresence {version}"))];
+    entries.extend(update.map(|update| Entry::action(UPDATE, &format!("Update to {update}…"))));
+    entries.extend([
         Entry::info(STATUS, status_label(snapshot)),
         Entry::Separator,
         Entry::action(TOGGLE, toggle_label(snapshot.status)),
-    ];
+    ]);
     if os == Os::Mac {
         entries.extend([
             Entry::mac_action(SETTINGS, "Settings…", "Cmd+,"),
@@ -151,26 +155,58 @@ fn build_menu<R: Runtime>(app: &AppHandle<R>, entries: &[Entry]) -> tauri::Resul
 
 struct Tray<R: Runtime> {
     icon: TrayIcon<R>,
+    shown: Mutex<Shown<R>>,
+}
+
+struct Shown<R: Runtime> {
     menu: Menu<R>,
+    update: Option<String>,
 }
 
 pub fn create<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
-    let version = app.package_info().version.to_string();
     let snapshot = app.state::<AppRuntime>().snapshot();
-    let menu = build_menu(app, &entries(Os::CURRENT, &version, &snapshot))?;
+    let menu = current_menu(app, None, &snapshot)?;
 
     let builder = TrayIconBuilder::with_id(TRAY_ID)
         .menu(&menu)
         .on_menu_event(on_menu_event);
     let icon = platform_icon(builder).build(app)?;
-    app.manage(Tray { icon, menu });
+    let shown = Mutex::new(Shown { menu, update: None });
+    app.manage(Tray { icon, shown });
     update(app, &snapshot)
+}
+
+fn current_menu<R: Runtime>(
+    app: &AppHandle<R>,
+    update: Option<&str>,
+    snapshot: &Snapshot,
+) -> tauri::Result<Menu<R>> {
+    let version = app.package_info().version.to_string();
+    build_menu(app, &entries(Os::CURRENT, &version, update, snapshot))
+}
+
+pub fn show_update<R: Runtime>(app: &AppHandle<R>, update: Option<&str>) -> tauri::Result<()> {
+    let tray = app.state::<Tray<R>>();
+    let mut shown = tray.shown.lock().unwrap_or_else(PoisonError::into_inner);
+    if shown.update.as_deref() == update {
+        return Ok(());
+    }
+    let menu = current_menu(app, update, &app.state::<AppRuntime>().snapshot())?;
+    tray.icon.set_menu(Some(menu.clone()))?;
+    *shown = Shown {
+        menu,
+        update: update.map(str::to_owned),
+    };
+    Ok(())
 }
 
 pub fn update<R: Runtime>(app: &AppHandle<R>, snapshot: &Snapshot) -> tauri::Result<()> {
     let tray = app.state::<Tray<R>>();
-    set_label(&tray.menu, STATUS, &status_label(snapshot))?;
-    set_label(&tray.menu, TOGGLE, toggle_label(snapshot.status))?;
+    {
+        let shown = tray.shown.lock().unwrap_or_else(PoisonError::into_inner);
+        set_label(&shown.menu, STATUS, &status_label(snapshot))?;
+        set_label(&shown.menu, TOGGLE, toggle_label(snapshot.status))?;
+    }
     let tooltip = format!("CheevoPresence - {}", status_text(snapshot));
     tray.icon.set_tooltip(Some(tooltip))?;
     show_light(&tray.icon, snapshot.status.light())
@@ -227,6 +263,7 @@ fn show_light<R: Runtime>(icon: &TrayIcon<R>, light: Light) -> tauri::Result<()>
 fn on_menu_event<R: Runtime>(app: &AppHandle<R>, event: MenuEvent) {
     match event.id().as_ref() {
         TOGGLE => toggle_connection(app.clone()),
+        UPDATE => window::show_updates(app),
         SETTINGS => window::show(app),
         RA_SETTINGS => links::open(app, Link::RaSettings, ""),
         HELP => links::open(app, Link::Help, ""),
@@ -284,7 +321,11 @@ mod tests {
     }
 
     fn labels(os: Os, snapshot: &Snapshot) -> Vec<String> {
-        entries(os, "2.0.0", snapshot)
+        labels_with(os, None, snapshot)
+    }
+
+    fn labels_with(os: Os, update: Option<&str>, snapshot: &Snapshot) -> Vec<String> {
+        entries(os, "2.0.0", update, snapshot)
             .into_iter()
             .map(|entry| match entry {
                 Entry::Item {
@@ -317,6 +358,21 @@ mod tests {
         let playing = playing("Metroid Fusion");
         assert_eq!(labels(Os::Windows, &playing), expected);
         assert_eq!(labels(Os::Linux, &playing), expected);
+    }
+
+    #[test]
+    fn a_waiting_update_stands_below_the_version() {
+        let playing = playing("Metroid Fusion");
+        for os in [Os::Windows, Os::Mac, Os::Linux] {
+            assert_eq!(
+                labels_with(os, Some("2.1.0"), &playing)[..3],
+                [
+                    "(CheevoPresence 2.0.0)",
+                    "Update to 2.1.0…",
+                    "(Playing Metroid Fusion)",
+                ]
+            );
+        }
     }
 
     #[test]

@@ -9,7 +9,7 @@ use cheevo_core::settings::KeyState;
 use cheevo_discord::SinkError;
 use tokio::time::{Instant, sleep};
 
-use super::fakes::{App, activity, with_roles};
+use super::fakes::{App, NOW, activity, with_roles};
 use crate::runtime::{Account, ConnectError, SavedKey, SignOutError, Status, lock};
 
 async fn app(checks: usize) -> App {
@@ -326,4 +326,22 @@ async fn the_rich_presence_line_stays_while_discord_is_closed() {
         ],
         *lines
     );
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_version_is_announced_once_even_after_a_restart() {
+    let app = app(0).await;
+    assert!(app.runtime.announce_once("2.1.0"));
+    assert!(!app.runtime.announce_once("2.1.0"));
+    assert_eq!(Some("2.1.0"), app.state().notified_version.as_deref());
+    assert!(app.runtime.announce_once("2.2.0"));
+}
+
+#[tokio::test(start_paused = true)]
+async fn the_last_update_check_is_kept() {
+    let app = app(0).await;
+    assert_eq!(None, app.runtime.last_update_check());
+    app.runtime.keep_update_check(NOW);
+    assert_eq!(Some(NOW), app.runtime.last_update_check());
+    assert_eq!(Some(NOW), app.state().last_update_check);
 }

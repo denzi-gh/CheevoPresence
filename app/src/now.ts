@@ -2,6 +2,7 @@ import { bindArt } from "./art";
 import type { ClearAfter, LastGame, RaError, Snapshot, Status } from "./backend";
 import { element, setText } from "./dom";
 import { renderEmptyMosaic, renderMosaic } from "./mosaic";
+import { clock } from "./time";
 
 type Tone = "live" | "warn" | "error" | "off";
 
@@ -83,7 +84,7 @@ function showGame(snapshot: Snapshot, game: LastGame, live: boolean): void {
   const total = game.achievements.length;
   setText("game-title", snapshot.presence?.game_title ?? game.title);
   setText("game-console", game.console_name);
-  setText("rich-presence", live ? snapshot.rich_presence : lastSeen(game.seen_at));
+  setText("rich-presence", live ? snapshot.rich_presence : `Last seen ${clock(game.seen_at)}`);
   setText("now-note", total === 0 ? "This game has no achievements yet." : null);
   element("count").hidden = total === 0;
   if (total === 0) {
@@ -170,15 +171,6 @@ function statusView({ status, wait_seconds: wait }: Snapshot, clearAfter: ClearA
       };
     }
   }
-}
-
-function lastSeen(seenAt: string): string {
-  const seen = new Date(seenAt);
-  const time = seen.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-  if (seen.toDateString() === new Date().toDateString()) {
-    return `Last seen ${time}`;
-  }
-  return `Last seen ${seen.toLocaleDateString("en", { day: "numeric", month: "short" })}, ${time}`;
 }
 
 function playtime(seconds: number | null): string | null {

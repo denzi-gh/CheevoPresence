@@ -6,5 +6,10 @@
     "macOS": {
       "signingIdentity": "-"
     }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": []
+    }
   }
 }

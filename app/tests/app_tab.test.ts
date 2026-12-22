@@ -21,7 +21,6 @@ describe("the app tab", () => {
     expect(document.documentElement.dataset.theme).toBe("moss");
     expect(byId<HTMLSelectElement>("theme").value).toBe("moss");
     expect(byId<HTMLSelectElement>("clear-after").value).toBe("never");
-    expect(text("version")).toBe("CheevoPresence 2.0.0");
   });
 
   it.each(THEMES)("applies and saves the theme %s", async (theme) => {
