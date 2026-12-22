@@ -557,3 +557,7 @@ p.caption {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+.row-button {
+  align-self: center;
+}

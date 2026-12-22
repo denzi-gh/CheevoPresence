@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import type { Corner } from "../backend";
 import { CardView } from "./card";
 import { cuesOf } from "./cues";
 import { PopupQueue } from "./queue";
@@ -13,6 +14,7 @@ export async function startOverlay(): Promise<void> {
   const sound = new Sound();
   const badges: HTMLImageElement[] = [];
   let volume = 0;
+  let corner: Corner = "bottom_right";
   let playing = false;
   let shown = 0;
 
@@ -32,7 +34,8 @@ export async function startOverlay(): Promise<void> {
   const play = async (): Promise<void> => {
     playing = true;
     for (let card = queue.next(performance.now()); card; card = queue.next(performance.now())) {
-      const view = new CardView(stage, card);
+      stage.dataset.corner = corner;
+      const view = new CardView(stage, card, corner.startsWith("top"));
       view.draw(0);
       const time = await clock(view, cuesOf(card));
       await new Promise<void>((resolve) => {
@@ -66,6 +69,7 @@ export async function startOverlay(): Promise<void> {
       return;
     }
     volume = payload.volume / 100;
+    corner = payload.corner;
     stage.style.transform = `scale(${payload.scale / devicePixelRatio})`;
     shown += 1;
     queue.add(payload.popup);

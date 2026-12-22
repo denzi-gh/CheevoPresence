@@ -20,6 +20,24 @@ body {
   transform-origin: 0 0;
 }
 
+#stage[data-corner^="top"] {
+  top: 0;
+  bottom: auto;
+}
+
+#stage[data-corner$="left"] {
+  right: auto;
+  left: 0;
+}
+
+#stage[data-corner^="top"] .card {
+  top: 68px;
+}
+
+#stage[data-corner$="left"] .card {
+  left: 24px;
+}
+
 .card {
   position: absolute;
   top: -148px;

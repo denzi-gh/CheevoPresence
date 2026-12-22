@@ -7,6 +7,14 @@ export type ClearAfter = 3 | 5 | 10 | 30 | 60 | "never";
 export type LogLevel = "error" | "warning" | "info" | "debug";
 export type System = "windows" | "mac" | "linux";
 export type PopupSample = "common" | "rare" | "very_rare" | "complete";
+export type Corner = "top_left" | "top_right" | "bottom_left" | "bottom_right";
+export type Emulator = "retroarch" | "dolphin";
+
+export interface EmulatorView {
+  emulator: Emulator;
+  state: "unknown" | "ready" | "log_off" | "still_open";
+}
+
 export type Link =
   | "ra_settings"
   | "ra_profile"
@@ -76,6 +84,7 @@ export interface Settings {
   start_on_boot: boolean;
   show_popups: boolean;
   popup_volume: number;
+  popup_corner: Corner;
   theme: Theme;
   log_level: LogLevel;
   schema_version: number;
@@ -143,5 +152,7 @@ export const backend = {
   updates: () => invoke<Updates>("updates"),
   checkForUpdates: () => invoke<void>("check_for_updates"),
   testPopup: (sample: PopupSample) => invoke<void>("test_popup", { sample }),
+  emulators: () => invoke<EmulatorView[]>("emulators"),
+  setUpEmulator: (emulator: Emulator) => invoke<void>("set_up_emulator", { emulator }),
   installUpdate: () => invoke<void>("install_update"),
 };

@@ -1,6 +1,7 @@
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
+use cheevo_core::config::Corner;
 use cheevo_core::popup::Popup;
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
@@ -24,6 +25,7 @@ pub enum Message {
         popup: Box<Popup>,
         volume: u8,
         scale: f64,
+        corner: Corner,
     },
 }
 
@@ -40,7 +42,7 @@ struct State {
 pub struct Overlay(Mutex<State>);
 
 impl Overlay {
-    pub fn open(&self, app: &AppHandle, area: Area) -> tauri::Result<()> {
+    pub fn open(&self, app: &AppHandle, area: Area, corner: Corner) -> tauri::Result<()> {
         let window = match app.get_webview_window(LABEL) {
             Some(window) => window,
             None => {
@@ -48,15 +50,15 @@ impl Overlay {
                 create(app)?
             }
         };
-        let corner = corner(area);
+        let place = place(area, corner);
         let mut state = self.state();
         let settled = state
             .placed
-            .is_some_and(|(placed, at)| placed == corner && at.elapsed() < RAISE_EVERY);
+            .is_some_and(|(placed, at)| placed == place && at.elapsed() < RAISE_EVERY);
         if !settled {
-            state.placed = Some((corner, Instant::now()));
+            state.placed = Some((place, Instant::now()));
             drop(state);
-            platform::raise(&window, corner);
+            platform::raise(&window, place);
         }
         Ok(())
     }
@@ -104,13 +106,15 @@ pub fn scale(area: Area) -> f64 {
     (f64::from(area.height) / FULL_SIZE_AT).clamp(0.6, 3.0)
 }
 
-fn corner(area: Area) -> Area {
+fn place(area: Area, corner: Corner) -> Area {
     let scale = scale(area);
     let width = area.width.min((WIDTH * scale) as i32);
     let height = area.height.min((HEIGHT * scale) as i32);
+    let left = matches!(corner, Corner::TopLeft | Corner::BottomLeft);
+    let top = matches!(corner, Corner::TopLeft | Corner::TopRight);
     Area {
-        x: area.x + area.width - width,
-        y: area.y + area.height - height,
+        x: area.x + if left { 0 } else { area.width - width },
+        y: area.y + if top { 0 } else { area.height - height },
         width,
         height,
     }
@@ -135,7 +139,7 @@ fn create(app: &AppHandle) -> tauri::Result<WebviewWindow> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Area, corner, scale};
+    use super::{Area, Corner, place, scale};
 
     fn area(width: i32, height: i32) -> Area {
         Area {
@@ -147,23 +151,23 @@ mod tests {
     }
 
     #[test]
-    fn the_overlay_sits_in_the_lower_right_corner_of_the_game() {
-        let game = area(1920, 980);
-        assert_eq!(
-            corner(game),
-            Area {
-                x: 100 + 1920 - 800,
-                y: 50 + 980 - 620,
-                width: 800,
-                height: 620
-            }
-        );
+    fn the_overlay_sits_in_the_chosen_corner_of_the_game() {
+        for (corner, x, y) in [
+            (Corner::TopLeft, 100, 50),
+            (Corner::TopRight, 1220, 50),
+            (Corner::BottomLeft, 100, 410),
+            (Corner::BottomRight, 1220, 410),
+        ] {
+            let placed = place(area(1920, 980), corner);
+            assert_eq!((placed.x, placed.y), (x, y), "{corner:?}");
+            assert_eq!((placed.width, placed.height), (800, 620));
+        }
     }
 
     #[test]
     fn the_overlay_never_leaves_a_small_game_window() {
         let game = area(320, 240);
         assert_eq!(scale(game), 0.6);
-        assert_eq!(corner(game), game);
+        assert_eq!(place(game, Corner::BottomRight), game);
     }
 }

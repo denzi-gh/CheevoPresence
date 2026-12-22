@@ -15,11 +15,17 @@ pub struct GameWindow {
 }
 
 #[cfg(windows)]
-pub use super::windows::{desktop, find_game, raise};
+pub use super::windows::{desktop, find_game, open_programs, raise};
 
 #[cfg(not(windows))]
 mod unsupported {
+    use std::path::PathBuf;
+
     use super::{Area, GameWindow};
+
+    pub fn open_programs() -> Vec<PathBuf> {
+        Vec::new()
+    }
 
     pub fn find_game() -> Option<GameWindow> {
         None
@@ -33,4 +39,4 @@ mod unsupported {
 }
 
 #[cfg(not(windows))]
-pub use unsupported::{desktop, find_game, raise};
+pub use unsupported::{desktop, find_game, open_programs, raise};

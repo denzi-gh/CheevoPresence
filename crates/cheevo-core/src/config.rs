@@ -23,6 +23,7 @@ pub struct Config {
     pub start_on_boot: bool,
     pub show_popups: bool,
     pub popup_volume: u8,
+    pub popup_corner: Corner,
     pub theme: Theme,
     pub log_level: LogLevel,
     pub schema_version: u32,
@@ -45,6 +46,7 @@ impl Default for Config {
             start_on_boot: false,
             show_popups: false,
             popup_volume: DEFAULT_POPUP_VOLUME,
+            popup_corner: Corner::default(),
             theme: Theme::default(),
             log_level: LogLevel::default(),
             schema_version: SCHEMA_VERSION,
@@ -86,6 +88,7 @@ impl From<&Value> for Config {
             start_on_boot: flag("start_on_boot", defaults.start_on_boot),
             show_popups: flag("show_popups", defaults.show_popups),
             popup_volume: to_volume(&raw["popup_volume"]),
+            popup_corner: parse_or_default(&raw["popup_corner"]),
             theme: parse_or_default(&raw["theme"]),
             log_level: parse_or_default(&raw["log_level"]),
             schema_version: SCHEMA_VERSION,
@@ -162,6 +165,16 @@ impl Serialize for ClearAfter {
             None => serializer.serialize_str("never"),
         }
     }
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Corner {
+    TopLeft,
+    TopRight,
+    BottomLeft,
+    #[default]
+    BottomRight,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]

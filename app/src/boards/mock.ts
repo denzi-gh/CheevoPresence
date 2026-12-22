@@ -54,6 +54,8 @@ export function mockBackend(
           return true;
         case "app_info":
           return info;
+        case "emulators":
+          return state.emulators;
         case "updates":
           return state.updates;
         default:

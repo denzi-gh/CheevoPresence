@@ -1,5 +1,6 @@
 mod overlay;
 mod platform;
+mod setup;
 #[cfg(windows)]
 mod windows;
 
@@ -10,7 +11,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use cheevo_core::achievements::Rarity;
-use cheevo_core::emulator::{Emulator, Event, UserFolders, Watcher};
+use cheevo_core::emulator::{Emulator, Event, Programs, UserFolders, Watcher};
 use cheevo_core::log::Area as LogArea;
 use cheevo_core::log::tracing::Level;
 use cheevo_core::log_event;
@@ -20,6 +21,8 @@ use serde::Deserialize;
 use tauri::{AppHandle, Manager};
 
 use crate::AppRuntime;
+pub use setup::{EmulatorView, SetupError};
+
 use overlay::{Message, Overlay};
 use platform::{Area, GameWindow};
 
@@ -40,6 +43,7 @@ pub struct Popups {
     api: RaClient,
     overlay: Overlay,
     samples: Mutex<Vec<Sample>>,
+    programs: Mutex<Option<Programs>>,
 }
 
 impl Popups {
@@ -48,6 +52,7 @@ impl Popups {
             api,
             overlay: Overlay::default(),
             samples: Mutex::default(),
+            programs: Mutex::default(),
         }
     }
 
@@ -86,7 +91,12 @@ impl Popups {
     }
 
     fn show(&self, app: &AppHandle, area: Area, popup: Popup) {
-        if let Err(error) = self.overlay.open(app, area) {
+        let (corner, volume) = {
+            let configs = app.state::<AppRuntime>().configs();
+            let config = configs.borrow();
+            (config.popup_corner, config.popup_volume)
+        };
+        if let Err(error) = self.overlay.open(app, area, corner) {
             log_event!(
                 Level::WARN,
                 LogArea::Popup,
@@ -95,11 +105,11 @@ impl Popups {
             );
             return;
         }
-        let volume = app.state::<AppRuntime>().configs().borrow().popup_volume;
         let message = Message::Show {
             popup: Box::new(popup),
             volume,
             scale: overlay::scale(area),
+            corner,
         };
         self.overlay.send(app, message);
     }
@@ -109,10 +119,8 @@ pub fn start(app: AppHandle) {
     if !cfg!(windows) {
         return;
     }
-    let documents = app.path().document_dir().ok();
-    let roaming = app.path().data_dir().ok();
     let mut feed = Feed {
-        folders: UserFolders { documents, roaming },
+        folders: setup::folders(&app),
         app,
         program: None,
         watcher: None,
@@ -147,7 +155,11 @@ impl Feed {
     fn tick(&mut self) {
         let app = self.app.clone();
         let popups = app.state::<Popups>();
-        let enabled = app.state::<AppRuntime>().configs().borrow().show_popups;
+        let (enabled, corner) = {
+            let configs = app.state::<AppRuntime>().configs();
+            let config = configs.borrow();
+            (config.show_popups, config.popup_corner)
+        };
         let window = if enabled || popups.has_samples() {
             platform::find_game()
         } else {
@@ -161,7 +173,7 @@ impl Feed {
             }
             return;
         };
-        if let Err(error) = popups.overlay.open(&app, window.area) {
+        if let Err(error) = popups.overlay.open(&app, window.area, corner) {
             log_event!(
                 Level::DEBUG,
                 LogArea::Popup,
@@ -169,7 +181,7 @@ impl Feed {
                 detail = error.to_string(),
             );
         }
-        self.follow_log(&window);
+        self.follow_log(&popups, &window);
         self.follow_game(&popups);
         if self
             .game
@@ -193,10 +205,11 @@ impl Feed {
         self.game = None;
     }
 
-    fn follow_log(&mut self, window: &GameWindow) {
+    fn follow_log(&mut self, popups: &Popups, window: &GameWindow) {
         if self.program.as_ref() != Some(&window.program) {
             self.leave();
             self.program = Some(window.program.clone());
+            popups.remember(&self.app, std::slice::from_ref(&window.program));
         }
         if self
             .looked_for_log

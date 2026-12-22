@@ -1,6 +1,7 @@
 use std::sync::LazyLock;
 
 use regex::Regex;
+use serde::{Deserialize, Serialize};
 
 static DOLPHIN: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"^\d\d:\d\d:\d{3} \S+:\d+ [A-Z]\[(?:Achievements|RetroAchievements)\]: (.*)$")
@@ -23,7 +24,8 @@ static SCORED: LazyLock<Regex> = LazyLock::new(|| {
         .expect("valid pattern")
 });
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Emulator {
     RetroArch,
     Dolphin,

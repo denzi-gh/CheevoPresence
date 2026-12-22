@@ -22,6 +22,14 @@ impl Emulator {
         }
     }
 
+    pub(super) fn settings_file(self, program: &Path, folders: &UserFolders) -> Option<PathBuf> {
+        let home = program.parent()?;
+        match self {
+            Self::RetroArch => retroarch_settings(home, folders),
+            Self::Dolphin => dolphin_settings(home, folders),
+        }
+    }
+
     pub fn log_file(self, program: &Path, folders: &UserFolders) -> Option<PathBuf> {
         let home = program.parent()?;
         match self {
@@ -31,16 +39,21 @@ impl Emulator {
     }
 }
 
-fn retroarch_log(home: &Path, folders: &UserFolders) -> Option<PathBuf> {
-    let config = [
+fn retroarch_settings(home: &Path, folders: &UserFolders) -> Option<PathBuf> {
+    [
         Some(home.to_owned()),
         in_folder(&folders.roaming, "RetroArch"),
     ]
     .into_iter()
     .flatten()
     .map(|folder| folder.join("retroarch.cfg"))
-    .find_map(|file| fs::read(file).ok())
-    .unwrap_or_default();
+    .find(|file| file.exists())
+}
+
+fn retroarch_log(home: &Path, folders: &UserFolders) -> Option<PathBuf> {
+    let config = retroarch_settings(home, folders)
+        .and_then(|file| fs::read(file).ok())
+        .unwrap_or_default();
     let folder = log_folder(&String::from_utf8_lossy(&config), home);
     let files = fs::read_dir(folder).ok()?;
     newest(files.filter_map(|file| {
@@ -63,20 +76,26 @@ fn log_folder(config: &str, home: &Path) -> PathBuf {
     }
 }
 
+fn dolphin_users(home: &Path, folders: &UserFolders) -> Vec<PathBuf> {
+    if home.join("portable.txt").exists() {
+        return vec![home.join("User")];
+    }
+    [&folders.documents, &folders.roaming]
+        .into_iter()
+        .filter_map(|folder| in_folder(folder, "Dolphin Emulator"))
+        .collect()
+}
+
+fn dolphin_settings(home: &Path, folders: &UserFolders) -> Option<PathBuf> {
+    dolphin_users(home, folders)
+        .into_iter()
+        .find(|user| user.exists())
+        .map(|user| user.join("Config").join("Logger.ini"))
+}
+
 fn dolphin_log(home: &Path, folders: &UserFolders) -> Option<PathBuf> {
-    let portable = home
-        .join("portable.txt")
-        .exists()
-        .then(|| home.join("User"));
-    let users = match portable {
-        Some(user) => vec![user],
-        None => [&folders.documents, &folders.roaming]
-            .into_iter()
-            .filter_map(|folder| in_folder(folder, "Dolphin Emulator"))
-            .collect(),
-    };
     newest(
-        users
+        dolphin_users(home, folders)
             .into_iter()
             .map(|user| user.join("Logs").join("dolphin.log")),
     )

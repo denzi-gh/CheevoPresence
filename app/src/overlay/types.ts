@@ -1,3 +1,5 @@
+import type { Corner } from "../backend";
+
 export type Rarity = "common" | "rare" | "very-rare";
 
 export interface Unlocked {
@@ -17,7 +19,7 @@ export interface Unlocked {
 
 export type Message =
   | { kind: "prepare"; badges: (string | null)[] }
-  | { kind: "show"; popup: Unlocked; volume: number; scale: number };
+  | { kind: "show"; popup: Unlocked; volume: number; scale: number; corner: Corner };
 
 export interface Card extends Unlocked {
   added: number;

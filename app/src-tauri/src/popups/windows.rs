@@ -26,15 +26,18 @@ use super::platform::{Area, GameWindow};
 const MIN_WIDTH: i32 = 200;
 const MIN_HEIGHT: i32 = 150;
 
+pub fn open_programs() -> Vec<PathBuf> {
+    let mut programs: Vec<_> = visible_windows().into_iter().filter_map(program).collect();
+    programs.sort();
+    programs.dedup();
+    programs
+}
+
 pub fn find_game() -> Option<GameWindow> {
-    let mut windows: Vec<HWND> = Vec::new();
-    let active = unsafe {
-        EnumWindows(Some(collect), &raw mut windows as LPARAM);
-        GetForegroundWindow()
-    };
-    let active = program(active);
-    windows
+    let active = program(unsafe { GetForegroundWindow() });
+    visible_windows()
         .into_iter()
+        .filter(|&window| unsafe { IsIconic(window) } == 0)
         .filter_map(|window| {
             let area = client_area(window)?;
             if area.width < MIN_WIDTH || area.height < MIN_HEIGHT {
@@ -90,9 +93,17 @@ pub fn raise(window: &tauri::WebviewWindow, area: Area) {
     }
 }
 
+fn visible_windows() -> Vec<HWND> {
+    let mut windows: Vec<HWND> = Vec::new();
+    unsafe {
+        EnumWindows(Some(collect), &raw mut windows as LPARAM);
+    }
+    windows
+}
+
 unsafe extern "system" fn collect(window: HWND, list: LPARAM) -> BOOL {
     unsafe {
-        if IsWindowVisible(window) != 0 && IsIconic(window) == 0 {
+        if IsWindowVisible(window) != 0 {
             (*(list as *mut Vec<HWND>)).push(window);
         }
     }

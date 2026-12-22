@@ -67,6 +67,8 @@ pub fn run() {
             commands::check_for_updates,
             commands::install_update,
             commands::test_popup,
+            commands::emulators,
+            commands::set_up_emulator,
             commands::overlay_ready,
             commands::overlay_finished,
         ])

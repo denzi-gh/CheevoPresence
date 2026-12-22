@@ -1,4 +1,4 @@
-use cheevo_core::config::{ClearAfter, Config, LogLevel, SCHEMA_VERSION, Theme};
+use cheevo_core::config::{ClearAfter, Config, Corner, LogLevel, SCHEMA_VERSION, Theme};
 use serde_json::{Value, json};
 
 fn config(raw: Value) -> Config {
@@ -182,6 +182,20 @@ fn the_popup_volume_stays_between_0_and_100() {
         assert_eq!(
             expected,
             config(json!({ "popup_volume": raw })).popup_volume
+        );
+    }
+}
+
+#[test]
+fn an_unknown_corner_becomes_the_lower_right_one() {
+    for (raw, expected) in [
+        (json!("top_left"), Corner::TopLeft),
+        (json!("middle"), Corner::BottomRight),
+        (json!(null), Corner::BottomRight),
+    ] {
+        assert_eq!(
+            expected,
+            config(json!({ "popup_corner": raw })).popup_corner
         );
     }
 }

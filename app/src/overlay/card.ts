@@ -99,6 +99,7 @@ interface Tile {
 export class CardView {
   readonly times: Times;
   readonly #card: Card;
+  readonly #top: boolean;
   readonly #tier: 0 | 1 | 2;
   readonly #halo: HTMLElement;
   readonly #body: HTMLElement;
@@ -117,8 +118,9 @@ export class CardView {
   readonly #coin: HTMLElement | undefined;
   readonly #wheels: { reel: HTMLElement; place: number }[] = [];
 
-  constructor(parent: HTMLElement, card: Card) {
+  constructor(parent: HTMLElement, card: Card, top = false) {
     this.#card = card;
+    this.#top = top;
     this.#tier = tierOf(card);
     this.times = timesOf(card);
     const root = add(parent, "card");
@@ -153,7 +155,8 @@ export class CardView {
     const { burst, end } = this.times;
     const since = t - burst;
     const leaving = fast(span(t, end, end + 0.3));
-    this.#body.style.transform = move(0, 190 * (1 - slow(span(t, 0, 0.34))) + 190 * leaving);
+    const away = (this.#top ? -210 : 190) * (1 - slow(span(t, 0, 0.34)) + leaving);
+    this.#body.style.transform = move(0, away);
     const spark = this.#sparkAt(since);
     this.#drawBadge(since, spark);
     const front = since >= 0 ? span(since, 0.05, 0.5) * 440 - 60 : -100;
@@ -195,7 +198,7 @@ export class CardView {
       const row = Math.floor(index / columns);
       const node = add(root, "big");
       node.style.left = `${column * pitch}px`;
-      node.style.top = `${-58 - (rows - row) * pitch}px`;
+      node.style.top = `${this.#top ? 134 + row * pitch : -58 - (rows - row) * pitch}px`;
       node.style.width = node.style.height = `${pitch - 3}px`;
       addBadge(node, badge, "grey");
       const order = ((columns - 1 - column) / columns) * 3.5 + ((rows - 1 - row) / rows) * 6;

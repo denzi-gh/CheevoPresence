@@ -278,6 +278,21 @@
             </div>
             <div class="row">
               <div class="row-text">
+                <label class="row-title" for="popup-corner">Corner</label>
+                <div class="row-sub" id="popup-corner-sub">Where the pop-up sits in the game window</div>
+              </div>
+              <div class="select">
+                <select id="popup-corner" aria-describedby="popup-corner-sub">
+                  <option value="bottom_right">Bottom right</option>
+                  <option value="bottom_left">Bottom left</option>
+                  <option value="top_right">Top right</option>
+                  <option value="top_left">Top left</option>
+                </select>
+                <svg class="select-arrow" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+              </div>
+            </div>
+            <div class="row">
+              <div class="row-text">
                 <div class="row-title">Volume</div>
                 <div class="row-sub">At 0% the pop-ups play without sound</div>
               </div>
@@ -293,6 +308,26 @@
             </div>
           </div>
         </section>
+        <section aria-labelledby="emulators-heading">
+          <div class="section-row"><h2 id="emulators-heading">Emulators</h2></div>
+          <div class="group">
+            <div class="row">
+              <div class="row-text" aria-live="polite">
+                <div class="row-title">RetroArch</div>
+                <div class="row-sub" id="retroarch-state">Checking…</div>
+              </div>
+              <button type="button" id="retroarch-set-up" class="button row-button" aria-label="Set up RetroArch" hidden>Set up</button>
+            </div>
+            <div class="row">
+              <div class="row-text" aria-live="polite">
+                <div class="row-title">Dolphin</div>
+                <div class="row-sub" id="dolphin-state">Checking…</div>
+              </div>
+              <button type="button" id="dolphin-set-up" class="button row-button" aria-label="Set up Dolphin" hidden>Set up</button>
+            </div>
+          </div>
+          <p class="caption">Set up turns on the emulator's log file, where it writes down each unlock. Your old settings stay next to it as a backup.</p>
+        </section>
         <section aria-labelledby="try-popups-heading">
           <div class="section-row"><h2 id="try-popups-heading">Try it</h2></div>
           <div id="try-popups" class="group group-padded button-row">
@@ -302,23 +337,6 @@
             <button type="button" class="button" data-sample="complete">Set mastered</button>
           </div>
           <p class="caption">Plays over the game if one is open, otherwise in the corner of your screen.</p>
-        </section>
-        <section aria-labelledby="emulator-logs-heading">
-          <div class="section-row"><h2 id="emulator-logs-heading">Emulator log file</h2></div>
-          <div class="group">
-            <div class="row">
-              <div class="row-text">
-                <div class="row-title">RetroArch</div>
-                <div class="row-sub">In Settings, Logging: turn on Logging Verbosity and Log to File, and set Frontend Logging Level to Info</div>
-              </div>
-            </div>
-            <div class="row">
-              <div class="row-text">
-                <div class="row-title">Dolphin</div>
-                <div class="row-sub">In View, Show Log Configuration: choose Info, Write to File and the log type RetroAchievements</div>
-              </div>
-            </div>
-          </div>
         </section>
       </div>
 
