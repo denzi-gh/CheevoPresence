@@ -8,6 +8,7 @@ on:
       - "console_icons.ini"
       - "desktop/**"
       - "scripts/move_from_1_5.py"
+      - "scripts/scan_with_defender.ps1"
       - "docs/redesign/tokens/**"
       - "Cargo.*"
       - "rust-toolchain.toml"
@@ -20,6 +21,7 @@ on:
       - "console_icons.ini"
       - "desktop/**"
       - "scripts/move_from_1_5.py"
+      - "scripts/scan_with_defender.ps1"
       - "docs/redesign/tokens/**"
       - "Cargo.*"
       - "rust-toolchain.toml"
@@ -170,10 +172,7 @@ jobs:
 
       - name: scan the Windows installer with Defender
         if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          Update-MpSignature
-          & "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" -Scan -ScanType 3 -File "$PWD\CheevoPresence-Dev-setup.exe" -DisableRemediation
+        run: pwsh scripts/scan_with_defender.ps1 CheevoPresence-Dev-setup.exe
 
       - name: upload test build
         if: runner.os != 'Linux'

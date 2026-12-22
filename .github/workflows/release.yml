@@ -147,11 +147,7 @@ jobs:
 
       - name: scan the installer with Defender
         if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          Update-MpSignature
-          $installer = Get-Item target\release\bundle\nsis\*-setup.exe
-          & "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" -Scan -ScanType 3 -File $installer.FullName -DisableRemediation
+        run: pwsh scripts/scan_with_defender.ps1 target/release/bundle/nsis/*-setup.exe
 
       - name: add the files 1.5 updates from
         if: runner.os != 'Linux'
