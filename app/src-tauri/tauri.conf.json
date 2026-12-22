@@ -58,7 +58,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQ0QjZEQ0M2OUFGRTE2OTkKUldTWkZ2NmF4dHkyMUpUY0tlZ1BtaWxvN1QvVEt4WmNKd09Sb2ZWRnVuSmQ4WE5PTTZ6bnIxTXgK",
       "requireSignedVersion": true,
       "endpoints": [
         "https://github.com/denzi-gh/CheevoPresence/releases/latest/download/latest.json"
