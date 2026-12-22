@@ -2,6 +2,7 @@ import type {
   Account,
   Achievement,
   Activity,
+  EmulatorView,
   LogLine,
   Settings,
   Snapshot,
@@ -16,7 +17,8 @@ export interface BoardState {
   settings: Settings;
   activity: { playing: Activity; developing: Activity };
   updates: Updates;
-  tab: "presence" | "account" | "app" | "logs";
+  emulators: EmulatorView[];
+  tab: "presence" | "account" | "popups" | "app" | "logs";
 }
 
 export const SETTINGS: Settings = {
@@ -32,6 +34,9 @@ export const SETTINGS: Settings = {
   interval: 60,
   clear_after: 10,
   start_on_boot: true,
+  show_popups: true,
+  popup_volume: 70,
+  popup_corner: "bottom_right",
   theme: "graphite",
   log_level: "info",
   schema_version: 3,
@@ -110,6 +115,10 @@ function state(changes: Partial<BoardState> = {}): BoardState {
     settings: SETTINGS,
     activity: { playing: PLAYING, developing: DEVELOPING },
     updates: updates({ kind: "up_to_date" }),
+    emulators: [
+      { emulator: "retroarch", state: "ready" },
+      { emulator: "dolphin", state: "log_off" },
+    ],
     tab: "presence",
     ...changes,
   };
@@ -148,6 +157,15 @@ const LONG_GAME: Snapshot = {
 export const STATES: Record<string, BoardState> = {
   "G-Presence": state(),
   "G-Account": state({ tab: "account" }),
+  Popups: state({ tab: "popups" }),
+  PopupsNotSetUp: state({
+    tab: "popups",
+    settings: { ...SETTINGS, show_popups: false },
+    emulators: [
+      { emulator: "retroarch", state: "still_open" },
+      { emulator: "dolphin", state: "unknown" },
+    ],
+  }),
   "G-App": state({ tab: "app", updates: AVAILABLE }),
   "G-Updating": state({
     tab: "app",

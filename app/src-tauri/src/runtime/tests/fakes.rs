@@ -1,4 +1,4 @@
-use std::collections::VecDeque;
+use std::collections::{BTreeMap, VecDeque};
 use std::future::pending;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
@@ -81,6 +81,7 @@ pub fn game_info() -> GameInfo {
         progress: Some(progress(4)),
         playtime_seconds: Some(900),
         achievements: tiles(4),
+        details: BTreeMap::new(),
     }
 }
 

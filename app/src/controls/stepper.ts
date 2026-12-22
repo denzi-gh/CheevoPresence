@@ -2,11 +2,12 @@ export interface Steps {
   min: number;
   max: number;
   step: number;
+  unit: string;
 }
 
 export function bindStepper(
   stepper: HTMLElement,
-  { min, max, step }: Steps,
+  { min, max, step, unit }: Steps,
   choose: (value: number) => void,
 ): (value: number) => void {
   const [down, up] = stepper.querySelectorAll<HTMLElement>("[data-step]");
@@ -29,7 +30,7 @@ export function bindStepper(
 
   return (value) => {
     current = value;
-    shown.textContent = `${value} s`;
+    shown.textContent = `${value}${unit}`;
     down!.setAttribute("aria-disabled", String(value <= min));
     up!.setAttribute("aria-disabled", String(value >= max));
   };

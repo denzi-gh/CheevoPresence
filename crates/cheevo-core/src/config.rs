@@ -4,6 +4,7 @@ use serde_json::Value;
 pub const SCHEMA_VERSION: u32 = 3;
 pub const MIN_INTERVAL_SECONDS: u32 = 45;
 pub const MAX_INTERVAL_SECONDS: u32 = 120;
+pub const DEFAULT_POPUP_VOLUME: u8 = 70;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(from = "Value")]
@@ -20,6 +21,9 @@ pub struct Config {
     pub interval: u32,
     pub clear_after: ClearAfter,
     pub start_on_boot: bool,
+    pub show_popups: bool,
+    pub popup_volume: u8,
+    pub popup_corner: Corner,
     pub theme: Theme,
     pub log_level: LogLevel,
     pub schema_version: u32,
@@ -40,6 +44,9 @@ impl Default for Config {
             interval: MIN_INTERVAL_SECONDS,
             clear_after: ClearAfter::default(),
             start_on_boot: false,
+            show_popups: false,
+            popup_volume: DEFAULT_POPUP_VOLUME,
+            popup_corner: Corner::default(),
             theme: Theme::default(),
             log_level: LogLevel::default(),
             schema_version: SCHEMA_VERSION,
@@ -79,6 +86,9 @@ impl From<&Value> for Config {
             interval: to_interval(&raw["interval"]),
             clear_after: ClearAfter::parse(&raw["clear_after"]).unwrap_or_default(),
             start_on_boot: flag("start_on_boot", defaults.start_on_boot),
+            show_popups: flag("show_popups", defaults.show_popups),
+            popup_volume: to_volume(&raw["popup_volume"]),
+            popup_corner: parse_or_default(&raw["popup_corner"]),
             theme: parse_or_default(&raw["theme"]),
             log_level: parse_or_default(&raw["log_level"]),
             schema_version: SCHEMA_VERSION,
@@ -158,6 +168,16 @@ impl Serialize for ClearAfter {
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Corner {
+    TopLeft,
+    TopRight,
+    BottomLeft,
+    #[default]
+    BottomRight,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Theme {
     System,
@@ -217,6 +237,12 @@ fn to_interval(raw: &Value) -> u32 {
     let maximum = i64::from(MAX_INTERVAL_SECONDS);
     let interval = to_int(raw).unwrap_or(minimum).clamp(minimum, maximum);
     u32::try_from(interval).unwrap_or(MIN_INTERVAL_SECONDS)
+}
+
+fn to_volume(raw: &Value) -> u8 {
+    to_int(raw).map_or(DEFAULT_POPUP_VOLUME, |volume| {
+        u8::try_from(volume.clamp(0, 100)).unwrap_or(DEFAULT_POPUP_VOLUME)
+    })
 }
 
 fn parse_or_default<T: for<'de> Deserialize<'de> + Default>(raw: &Value) -> T {

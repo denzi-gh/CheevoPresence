@@ -5,7 +5,7 @@ use time::format_description::well_known::Rfc3339;
 use time::{OffsetDateTime, UtcOffset};
 
 use super::RaError;
-use crate::achievements::{Achievement, PlayMode, Progress, Unlock};
+use crate::achievements::{Achievement, AchievementDetails, PlayMode, Progress, Unlock};
 
 type Fields = Map<String, Value>;
 type Parsed<T> = Result<T, RaError>;
@@ -117,6 +117,7 @@ pub struct GameInfo {
     pub progress: Option<Progress>,
     pub playtime_seconds: Option<u32>,
     pub achievements: Vec<Achievement>,
+    pub details: BTreeMap<u32, AchievementDetails>,
 }
 
 impl GameInfo {
@@ -133,6 +134,7 @@ impl GameInfo {
             ),
             playtime_seconds: count(info.get("UserTotalPlaytime")).filter(|seconds| *seconds > 0),
             achievements: achievements(info),
+            details: details(info),
         }
     }
 }
@@ -157,12 +159,6 @@ fn progress(fields: &Fields, [total, earned, earned_hardcore]: [&str; 3]) -> Opt
 }
 
 fn achievements(info: &Fields) -> Vec<Achievement> {
-    let earned = |achievement: &Fields, key: &str| {
-        achievement
-            .get(key)
-            .and_then(Value::as_str)
-            .is_some_and(|date| !date.is_empty())
-    };
     let Some(items) = info.get("Achievements").and_then(Value::as_object) else {
         return Vec::new();
     };
@@ -170,19 +166,59 @@ fn achievements(info: &Fields) -> Vec<Achievement> {
         .iter()
         .filter_map(|(id, achievement)| {
             let achievement = achievement.as_object()?;
-            let unlock = if earned(achievement, "DateEarnedHardcore") {
-                Unlock::Hardcore
-            } else if earned(achievement, "DateEarned") {
-                Unlock::Softcore
-            } else {
-                Unlock::Locked
-            };
+            let unlock = unlock(achievement);
             let order = count(achievement.get("DisplayOrder")).unwrap_or(0);
             let badge = badge_name(achievement.get("BadgeName"));
             Some(((order, id.parse().ok()?), Achievement { unlock, badge }))
         })
         .collect();
     ordered.into_values().collect()
+}
+
+fn unlock(achievement: &Fields) -> Unlock {
+    let earned = |key: &str| {
+        achievement
+            .get(key)
+            .and_then(Value::as_str)
+            .is_some_and(|date| !date.is_empty())
+    };
+    if earned("DateEarnedHardcore") {
+        Unlock::Hardcore
+    } else if earned("DateEarned") {
+        Unlock::Softcore
+    } else {
+        Unlock::Locked
+    }
+}
+
+fn details(info: &Fields) -> BTreeMap<u32, AchievementDetails> {
+    let players = ["NumDistinctPlayers", "NumDistinctPlayersCasual"]
+        .iter()
+        .find_map(|key| count(info.get(*key)))
+        .unwrap_or(0);
+    let Some(items) = info.get("Achievements").and_then(Value::as_object) else {
+        return BTreeMap::new();
+    };
+    items
+        .iter()
+        .filter_map(|(id, achievement)| {
+            let achievement = achievement.as_object()?;
+            let details = AchievementDetails {
+                unlock: unlock(achievement),
+                title: achievement.get("Title")?.as_str()?.to_owned(),
+                description: achievement
+                    .get("Description")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+                    .to_owned(),
+                points: count(achievement.get("Points")).unwrap_or(0),
+                badge: badge_name(achievement.get("BadgeName")),
+                awarded: count(achievement.get("NumAwarded")).unwrap_or(0),
+                players,
+            };
+            Some((id.parse().ok()?, details))
+        })
+        .collect()
 }
 
 fn badge_name(value: Option<&Value>) -> Option<String> {

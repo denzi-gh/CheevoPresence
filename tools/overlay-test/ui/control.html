@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Overlay-Test</title>
+<link rel="stylesheet" href="control.css">
+</head>
+<body>
+<h1>Overlay-Test</h1>
+<p id="state" role="status">Suche nach RetroArch und Dolphin</p>
+<div id="kinds"></div>
+<label><input type="checkbox" id="auto"> Alle 12 Sekunden automatisch ein Pop-up zeigen</label>
+<ol>
+  <li>Spiel in RetroArch oder Dolphin starten.</li>
+  <li>Im Spiel Strg+Alt+1 bis 5 drücken.</li>
+  <li>Dasselbe im Vollbild wiederholen.</li>
+</ol>
+<pre id="log" aria-label="Protokoll"></pre>
+<script src="control.js"></script>
+</body>
+</html>

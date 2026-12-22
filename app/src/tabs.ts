@@ -21,8 +21,9 @@ export function bindTabs(tablist: HTMLElement, onSelect: SelectTab = () => {}): 
   });
 
   tablist.addEventListener("keydown", (event) => {
-    const current = tabs.indexOf(document.activeElement as HTMLElement);
-    const target = tabs[nextIndex(event.key, current, tabs.length)];
+    const shown = tabs.filter((tab) => !tab.hidden);
+    const current = shown.indexOf(document.activeElement as HTMLElement);
+    const target = shown[nextIndex(event.key, current, shown.length)];
     if (current < 0 || !target) {
       return;
     }

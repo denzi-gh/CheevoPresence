@@ -11,6 +11,9 @@
   "interval": 45,
   "clear_after": 3,
   "start_on_boot": false,
+  "show_popups": false,
+  "popup_volume": 70,
+  "popup_corner": "bottom_right",
   "theme": "graphite",
   "log_level": "info",
   "schema_version": 3

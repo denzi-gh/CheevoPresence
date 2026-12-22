@@ -7,6 +7,7 @@ import { element } from "./dom";
 import { bindLinks } from "./links";
 import { bindLogs } from "./logs";
 import { bindStatusAction, nowView, type Action } from "./now";
+import { bindPopupsTab } from "./popups_tab";
 import { previewView } from "./preview";
 import { clearProblem, showProblem } from "./problem";
 import { showRole } from "./role";
@@ -23,6 +24,7 @@ export async function startApp(): Promise<void> {
   let account: AccountView | undefined;
   let showPreview: ((snapshot: Snapshot) => void) | undefined;
   let refreshLogs: (() => Promise<void>) | undefined;
+  let refreshEmulators: (() => Promise<void>) | undefined;
 
   const showNow = nowView();
   const show = (): void => {
@@ -37,6 +39,8 @@ export async function startApp(): Promise<void> {
   const selectTab = bindTabs(element("tabs"), (tab) => {
     if (tab === "tab-logs") {
       void refreshLogs?.();
+    } else if (tab === "tab-popups") {
+      void refreshEmulators?.();
     }
   });
   bindLinks(document.body);
@@ -58,6 +62,7 @@ export async function startApp(): Promise<void> {
   const store = new SettingsStore(settings);
   bindSwitches(document, store);
   bindAppTab(store);
+  refreshEmulators = bindPopupsTab(store, info);
   account = accountView(info.system, saved);
   showPreview = previewView(store, info.system);
   refreshLogs = bindLogs(store);

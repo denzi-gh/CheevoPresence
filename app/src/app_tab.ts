@@ -4,7 +4,7 @@ import { element, setText } from "./dom";
 import type { SettingsStore } from "./settings";
 import { applyTheme, type Theme } from "./theme";
 
-const INTERVAL = { min: 45, max: 120, step: 15 };
+const INTERVAL = { min: 45, max: 120, step: 15, unit: " s" };
 
 const TEXTS: Record<System, { autostart: string; tray: string; system: string }> = {
   windows: { autostart: "Start with Windows", tray: "tray", system: "Windows" },

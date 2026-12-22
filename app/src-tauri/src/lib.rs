@@ -5,6 +5,7 @@ mod links;
 mod log_view;
 mod logging;
 mod notice;
+mod popups;
 mod runtime;
 mod smoke;
 mod tray;
@@ -20,6 +21,7 @@ use cheevo_core::secrets::{KEY_SERVICE, SystemLegacyKeys, system_key_store};
 use cheevo_core::storage::{APP_NAME, AppPaths};
 use cheevo_discord::IpcSink;
 use logging::Logging;
+use popups::Popups;
 use runtime::Runtime;
 use tauri::{AppHandle, Emitter, Manager, RunEvent};
 use time::OffsetDateTime;
@@ -64,6 +66,11 @@ pub fn run() {
             commands::updates,
             commands::check_for_updates,
             commands::install_update,
+            commands::test_popup,
+            commands::emulators,
+            commands::set_up_emulator,
+            commands::overlay_ready,
+            commands::overlay_finished,
         ])
         .on_window_event(window::hide_on_close)
         .setup(move |app| {
@@ -86,10 +93,12 @@ pub fn run() {
 
             app.manage(Logging::start(&paths));
             app.manage(paths.clone());
+            let api = RaClient::new()?;
+            app.manage(Popups::new(api.clone()));
             app.manage(AppRuntime::new(
                 paths,
                 keys,
-                RaClient::new()?,
+                api,
                 IpcSink::default,
                 OffsetDateTime::now_utc,
             ));
@@ -107,6 +116,8 @@ pub fn run() {
             tauri::async_runtime::spawn(follow_log_level(app.clone()));
             tauri::async_runtime::spawn(follow_updates(app.clone()));
             tauri::async_runtime::spawn(look_for_updates(app.clone()));
+
+            popups::start(app.clone());
 
             if let Some(kind) = args.smoke {
                 smoke::start(app.clone(), kind);

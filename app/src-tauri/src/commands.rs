@@ -1,4 +1,5 @@
 use cheevo_core::config::Config;
+use cheevo_core::emulator::Emulator;
 use cheevo_core::presence::Activity;
 use cheevo_core::storage::{AppPaths, System};
 use serde::Serialize;
@@ -8,6 +9,7 @@ use tauri_plugin_opener::OpenerExt;
 use crate::autostart;
 use crate::links::{self, Link};
 use crate::log_view::{self, LogLine};
+use crate::popups::{EmulatorView, Popups, Sample, SetupError};
 use crate::runtime::{Account, ConnectError, SignOutError, Snapshot};
 use crate::updates::UpdateView;
 use crate::{AppRuntime, AppUpdates};
@@ -131,4 +133,29 @@ pub async fn check_for_updates(app: AppHandle) {
 #[tauri::command]
 pub async fn install_update(app: AppHandle) {
     app.state::<AppUpdates>().install().await;
+}
+
+#[tauri::command]
+pub fn test_popup(popups: State<'_, Popups>, sample: Sample) {
+    popups.test(sample);
+}
+
+#[tauri::command]
+pub async fn emulators(app: AppHandle) -> Vec<EmulatorView> {
+    app.state::<Popups>().emulators(&app)
+}
+
+#[tauri::command]
+pub async fn set_up_emulator(app: AppHandle, emulator: Emulator) -> Result<(), SetupError> {
+    app.state::<Popups>().set_up(&app, emulator)
+}
+
+#[tauri::command]
+pub fn overlay_ready(app: AppHandle, popups: State<'_, Popups>) {
+    popups.ready(&app);
+}
+
+#[tauri::command]
+pub fn overlay_finished(popups: State<'_, Popups>, shown: u32) {
+    popups.finished(shown);
 }

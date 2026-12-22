@@ -11,6 +11,7 @@ use super::models::{
 use super::quote;
 use crate::achievements::Progress;
 use crate::config::to_int;
+use crate::popup::Points;
 use crate::secrets::ApiKey;
 
 const V1_URL: &str = "https://retroachievements.org/API";
@@ -110,6 +111,21 @@ impl RaClient {
     pub async fn permissions(&self, user: &Credentials) -> Result<Option<i64>, RaError> {
         let profile = fetch(self.v1(user, "API_GetUserProfile.php", "u")).await?;
         Ok(profile.get("Permissions").and_then(to_int))
+    }
+
+    pub async fn points(&self, user: &Credentials) -> Result<Points, RaError> {
+        let profile = fetch(self.v1(user, "API_GetUserProfile.php", "u")).await?;
+        let points = |key: &str| {
+            profile
+                .get(key)
+                .and_then(to_int)
+                .and_then(|points| u32::try_from(points).ok())
+                .ok_or(RaError::UnexpectedResponse)
+        };
+        Ok(Points {
+            hardcore: points("TotalPoints")?,
+            softcore: points("TotalSoftcorePoints")?,
+        })
     }
 
     pub async fn game(&self, user: &Credentials, game_id: u32) -> Result<GameMetadata, RaError> {
