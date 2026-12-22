@@ -15,8 +15,9 @@ use windows_sys::Win32::System::Threading::{
     OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, GetClientRect, GetForegroundWindow, GetWindowThreadProcessId, HWND_TOPMOST,
-    IsIconic, IsWindowVisible, SWP_NOACTIVATE, SWP_NOOWNERZORDER, SWP_SHOWWINDOW, SetWindowPos,
+    EnumWindows, GetClientRect, GetForegroundWindow, GetWindowTextW, GetWindowThreadProcessId,
+    HWND_TOPMOST, IsIconic, IsWindowVisible, SWP_NOACTIVATE, SWP_NOOWNERZORDER, SWP_SHOWWINDOW,
+    SetWindowPos,
 };
 use windows_sys::core::BOOL;
 
@@ -31,6 +32,7 @@ pub fn find_game() -> Option<GameWindow> {
         EnumWindows(Some(collect), &raw mut windows as LPARAM);
         GetForegroundWindow()
     };
+    let active = program(active);
     windows
         .into_iter()
         .filter_map(|window| {
@@ -41,7 +43,8 @@ pub fn find_game() -> Option<GameWindow> {
             let program = program(window)?;
             Emulator::from_program(program.file_name()?.to_str()?)?;
             let size = i64::from(area.width) * i64::from(area.height);
-            Some(((window == active, size), GameWindow { program, area }))
+            let rank = (active.as_ref() == Some(&program), is_running(window), size);
+            Some((rank, GameWindow { program, area }))
         })
         .max_by_key(|(rank, _)| *rank)
         .map(|(_, game)| game)
@@ -108,6 +111,14 @@ fn client_area(window: HWND) -> Option<Area> {
         width: size.right,
         height: size.bottom,
     })
+}
+
+// Dolphin lists "JIT64 | Vulkan | HLE" in the title of its game window only.
+fn is_running(window: HWND) -> bool {
+    let mut title = [0u16; 256];
+    let length = unsafe { GetWindowTextW(window, title.as_mut_ptr(), 256) };
+    let length = usize::try_from(length).unwrap_or(0);
+    String::from_utf16_lossy(&title[..length]).contains(" | ")
 }
 
 fn program(window: HWND) -> Option<PathBuf> {
