@@ -186,18 +186,37 @@ jobs:
       - name: update a real build
         run: ${{ matrix.runner }} node app/scripts/update-test.mjs
 
+      - name: upload the update test for a try by hand
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: update-test-windows
+          path: |
+            target/update-test/current/*.exe
+            target/update-test/next/*.exe
+            target/update-test/next/latest.json
+          retention-days: 7
+          if-no-files-found: error
+
       - name: download 1.5
         if: runner.os != 'Linux'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release download v1.5.0 --pattern "${{ matrix.old-asset }}" --dir target/1.5
 
+      - name: build the app under its real name
+        if: runner.os != 'Linux'
+        working-directory: app
+        env:
+          APPLE_SIGNING_IDENTITY: "-"
+        run: npm run tauri -- build ${{ matrix.build }}
+
       - name: move from 1.5
         if: runner.os != 'Linux'
         run: |
           if [[ "$RUNNER_OS" == macOS ]]; then
-            ditto -c -k --keepParent target/update-test/current/CheevoPresence.app target/CheevoPresence.zip
+            ditto -c -k --keepParent target/universal-apple-darwin/release/bundle/macos/CheevoPresence.app target/CheevoPresence.zip
           else
-            cp target/update-test/current/*-setup.exe target/CheevoPresence.exe
+            cp target/release/bundle/nsis/CheevoPresence_*-setup.exe target/CheevoPresence.exe
           fi
           python3 scripts/move_from_1_5.py "target/1.5/${{ matrix.old-asset }}" target/CheevoPresence.*
