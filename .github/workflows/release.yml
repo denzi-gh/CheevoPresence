@@ -16,6 +16,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       tag: ${{ steps.draft.outputs.tag }}
+      pubkey: ${{ steps.key.outputs.pubkey }}
       id: ${{ steps.draft.outputs.id }}
 
     steps:
@@ -23,6 +24,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: check the update key
+        id: key
         env:
           SIGNING_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         run: |
@@ -31,6 +33,7 @@ jobs:
             echo "::error::Updates need the secret TAURI_SIGNING_PRIVATE_KEY and its public key in app/src-tauri/tauri.conf.json."
             exit 1
           fi
+          echo "pubkey=$pubkey" >> "$GITHUB_OUTPUT"
 
       - name: create or reuse the draft
         id: draft
@@ -186,3 +189,15 @@ jobs:
             (["windows-x86_64", "darwin-aarch64", "darwin-x86_64", "linux-x86_64", "linux-x86_64-deb"]
               - (.platforms | keys) == [])
           ' latest.json
+
+      - name: the app accepts every signature
+        env:
+          PUBKEY: ${{ needs.draft.outputs.pubkey }}
+        run: |
+          key_id() { base64 -d <<< "$1" | sed -n 2p | base64 -d | od -An -tx1 -j2 -N8; }
+          jq -r '.platforms[].signature' latest.json | while read -r signature; do
+            if [[ "$(key_id "$signature")" != "$(key_id "$PUBKEY")" ]]; then
+              echo "::error::TAURI_SIGNING_PRIVATE_KEY does not belong to the public key in app/src-tauri/tauri.conf.json."
+              exit 1
+            fi
+          done
