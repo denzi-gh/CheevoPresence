@@ -67,6 +67,17 @@
           Account
           <span id="account-attention" class="attention" role="img" aria-label="needs attention" hidden></span>
         </button>
+        <button type="button" role="tab" class="tab" id="tab-popups" aria-controls="panel-popups" aria-selected="false" hidden>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 21h8" />
+            <path d="M12 17v4" />
+            <path d="M7 4h10v5a5 5 0 0 1-10 0z" />
+            <path d="M7 5H4v2a3 3 0 0 0 3 3" />
+            <path d="M17 5h3v2a3 3 0 0 1-3 3" />
+            <path d="M12 14v3" />
+          </svg>
+          Pop-ups
+        </button>
         <button type="button" role="tab" class="tab" id="tab-app" aria-controls="panel-app" aria-selected="false">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
             <line x1="4" y1="21" x2="4" y2="14" />
@@ -252,6 +263,63 @@
           </form>
         </section>
         <p id="key-note" class="caption signed-in"></p>
+      </div>
+
+      <div role="tabpanel" class="panel" id="panel-popups" aria-labelledby="tab-popups" hidden>
+        <section aria-labelledby="popups-heading">
+          <div class="section-row"><h2 id="popups-heading">Achievement pop-ups</h2></div>
+          <div class="group">
+            <div class="row">
+              <div class="row-text">
+                <div class="row-title" id="show-popups-title">Show pop-ups over the game</div>
+                <div class="row-sub" id="show-popups-sub">Lights up each achievement the moment you unlock it in RetroArch or Dolphin</div>
+              </div>
+              <button type="button" role="switch" class="switch" data-setting="show_popups" aria-checked="false" aria-labelledby="show-popups-title" aria-describedby="show-popups-sub"></button>
+            </div>
+            <div class="row">
+              <div class="row-text">
+                <div class="row-title">Volume</div>
+                <div class="row-sub">At 0% the pop-ups play without sound</div>
+              </div>
+              <div id="popup-volume" class="stepper" role="group" aria-label="Pop-up volume">
+                <button type="button" data-step="down" aria-label="Quieter">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12" /></svg>
+                </button>
+                <span class="stepper-value" aria-live="polite"></span>
+                <button type="button" data-step="up" aria-label="Louder">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section aria-labelledby="try-popups-heading">
+          <div class="section-row"><h2 id="try-popups-heading">Try it</h2></div>
+          <div id="try-popups" class="group group-padded button-row">
+            <button type="button" class="button" data-sample="common">Common</button>
+            <button type="button" class="button" data-sample="rare">Rare</button>
+            <button type="button" class="button" data-sample="very_rare">Very rare</button>
+            <button type="button" class="button" data-sample="complete">Set mastered</button>
+          </div>
+          <p class="caption">Plays over the game if one is open, otherwise in the corner of your screen.</p>
+        </section>
+        <section aria-labelledby="emulator-logs-heading">
+          <div class="section-row"><h2 id="emulator-logs-heading">Emulator log file</h2></div>
+          <div class="group">
+            <div class="row">
+              <div class="row-text">
+                <div class="row-title">RetroArch</div>
+                <div class="row-sub">In Settings, Logging: turn on Logging Verbosity and Log to File, and set Frontend Logging Level to Info</div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="row-text">
+                <div class="row-title">Dolphin</div>
+                <div class="row-sub">In View, Show Log Configuration: choose Info, Write to File and the log type RetroAchievements</div>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
 
       <div role="tabpanel" class="panel" id="panel-app" aria-labelledby="tab-app" hidden>

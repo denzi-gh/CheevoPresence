@@ -1,7 +1,8 @@
-use cheevo_core::achievements::{AchievementDetails, Rarity};
+use cheevo_core::achievements::{AchievementDetails, Rarity, Unlock};
 
 fn details(awarded: u32, players: u32) -> AchievementDetails {
     AchievementDetails {
+        unlock: Unlock::Locked,
         title: "Title".to_owned(),
         description: String::new(),
         points: 5,

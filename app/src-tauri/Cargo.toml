@@ -35,6 +35,9 @@ regex = "1.13.2"
 tempfile = "3.27.0"
 tokio = { version = "1.55.0", features = ["test-util"] }
 
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging"] }
+
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6.5"
 objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSButton", "NSColor", "NSControl", "NSResponder", "NSStatusBarButton", "NSStatusItem", "NSView", "objc2-core-foundation", "objc2-core-graphics", "objc2-quartz-core"] }

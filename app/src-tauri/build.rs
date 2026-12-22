@@ -16,6 +16,9 @@ const COMMANDS: &[&str] = &[
     "updates",
     "check_for_updates",
     "install_update",
+    "test_popup",
+    "overlay_ready",
+    "overlay_finished",
 ];
 
 fn main() {

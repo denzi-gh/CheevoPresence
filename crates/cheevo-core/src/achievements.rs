@@ -42,6 +42,7 @@ const VERY_RARE_PERCENT: f64 = 2.0;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AchievementDetails {
+    pub unlock: Unlock,
     pub title: String,
     pub description: String,
     pub points: u32,
