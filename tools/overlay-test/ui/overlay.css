@@ -1,0 +1,38 @@
+@font-face { font-family: Next; font-weight: 400; src: url(font/next-400.woff2); }
+@font-face { font-family: Next; font-weight: 700; src: url(font/next-700.woff2); }
+@font-face { font-family: Mono; font-weight: 700; src: url(font/mono-700.woff2); }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+#overlay { position: absolute; right: 0; bottom: 0; width: 0; height: 0; transform-origin: 0 0; }
+.pop { position: absolute; font-family: Next, sans-serif; line-height: 1.25; }
+.pop * { position: absolute; }
+.pop .line { overflow: hidden; }
+.pop .line > i, .pop b, .pop i { font-style: normal; white-space: nowrap; }
+.pop .line > i { position: relative; display: block; overflow: hidden; text-overflow: ellipsis; will-change: transform; }
+.pop img { image-rendering: pixelated; display: block; }
+
+.karte { width: 408px; height: 124px; left: -432px; top: -148px; color: #eeebe6; }
+.karte .face { left: 92px; top: 0; width: 316px; height: 88px; background: #1d1c1a; overflow: hidden; }
+.karte .body { inset: 0; will-change: transform; }
+.karte .tile { z-index: 1; left: 0; top: 0; width: 88px; height: 88px; }
+.karte .halo { left: -330px; top: -330px; width: 750px; height: 750px; opacity: 0; background: radial-gradient(circle, #ffd98a 0, #f0a84a88 24%, #d9803022 48%, transparent 68%); mix-blend-mode: screen; pointer-events: none; }
+.karte .bloom { left: -14px; top: -14px; width: 116px; height: 116px; opacity: 0; filter: blur(20px) saturate(1.9) brightness(1.5); mix-blend-mode: screen; will-change: transform, opacity; }
+.karte .bloom img { inset: 0; width: 116px; height: 116px; }
+.karte .wash { left: -40px; top: 0; width: 190px; height: 88px; background: linear-gradient(90deg, transparent, #ffe6b03d 45%, #ffe6b03d 60%, transparent); }
+.karte .grey { filter: grayscale(1) contrast(.75) brightness(.72); }
+.karte .tile img { left: 6px; top: 6px; width: 76px; height: 76px; }
+.karte .t { left: 16px; top: 13px; width: 224px; font-weight: 700; font-size: 18px; }
+.karte .d { left: 16px; top: 39px; width: 230px; color: #b1aba2; font-size: 13.5px; }
+.karte .r { left: 16px; top: 60px; width: 230px; font-size: 13px; color: #b1aba2; }
+.karte .p { transform-origin: 75% 50%; right: 16px; top: 22px; width: 60px; text-align: right; font: 700 30px/1.3 Mono, monospace; color: var(--rim); }
+.karte .cell { z-index: 1; width: 12px; height: 12px; }
+.karte .big { width: 38px; height: 38px; }
+.karte .big img { width: 38px; height: 38px; }
+.karte .score { left: 92px; top: -44px; width: 200px; height: 40px; background: #1d1c1a; }
+.karte .kind { left: 12px; top: 0; font-size: 12.5px; line-height: 40px; color: #b1aba2; }
+.karte .sum { right: 10px; top: 6px; height: 28px; display: flex; font: 700 20px/28px Mono, monospace; }
+.karte .sum span { position: relative; display: block; }
+.karte .digit { width: 12px; height: 28px; overflow: hidden; }
+.karte .sum .reel { white-space: pre; will-change: transform; }
+.karte .dot { width: 7px; text-indent: -2px; }
+.karte .coin { left: 332px; top: 22px; width: 60px; z-index: 3; text-align: right; font: 700 30px/1.3 Mono, monospace; color: var(--rim); transform-origin: 75% 50%; }
