@@ -1,0 +1,28 @@
+[package]
+name = "overlay-test"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[build-dependencies]
+tauri-build = "2.8.1"
+
+[dependencies]
+serde = { version = "1.0.230", features = ["derive"] }
+tauri = { version = "2.13.1", features = ["custom-protocol"] }
+time = { version = "0.3.55", features = ["formatting", "local-offset", "macros"] }
+windows = { version = "0.62.2", features = [
+  "Win32_Foundation",
+  "Win32_Graphics_Gdi",
+  "Win32_System_Threading",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+strip = true
