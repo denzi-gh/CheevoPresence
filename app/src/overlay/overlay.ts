@@ -9,7 +9,6 @@ import type { Cue, Message, Unlocked } from "./types";
 
 export async function startOverlay(): Promise<void> {
   const stage = document.getElementById("stage")!;
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const waiting: Unlocked[] = [];
   const sound = new Sound();
   const badges: HTMLImageElement[] = [];
@@ -47,7 +46,7 @@ export async function startOverlay(): Promise<void> {
             resolve();
             return;
           }
-          view.draw(reduced.matches ? times.end : Math.max(0, now));
+          view.draw(Math.max(0, now));
           requestAnimationFrame(frame);
         };
         requestAnimationFrame(frame);
