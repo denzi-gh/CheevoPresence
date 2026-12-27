@@ -3,14 +3,14 @@ import { listen } from "@tauri-apps/api/event";
 import type { Corner } from "../backend";
 import { CardView } from "./card";
 import { cuesOf } from "./cues";
-import { PopupQueue } from "./queue";
 import { Sound, type Clock } from "./sound";
-import type { Message } from "./types";
+import { timesOf } from "./timing";
+import type { Cue, Message, Unlocked } from "./types";
 
 export async function startOverlay(): Promise<void> {
   const stage = document.getElementById("stage")!;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const queue = new PopupQueue();
+  const waiting: Unlocked[] = [];
   const sound = new Sound();
   const badges: HTMLImageElement[] = [];
   let volume = 0;
@@ -18,13 +18,13 @@ export async function startOverlay(): Promise<void> {
   let playing = false;
   let shown = 0;
 
-  const clock = async (view: CardView, cues: ReturnType<typeof cuesOf>): Promise<Clock> => {
+  const clock = async (cues: Cue[]): Promise<Clock> => {
     if (volume > 0) {
       try {
         await sound.ready();
         return sound.play(cues, volume);
       } catch (error) {
-        console.warn("The pop-up plays without sound", view.times.duration, error);
+        console.warn("The pop-up plays without sound", error);
       }
     }
     const start = performance.now();
@@ -33,19 +33,20 @@ export async function startOverlay(): Promise<void> {
 
   const play = async (): Promise<void> => {
     playing = true;
-    for (let card = queue.next(performance.now()); card; card = queue.next(performance.now())) {
+    for (let popup = waiting.shift(); popup; popup = waiting.shift()) {
+      const times = timesOf(popup, waiting.length > 0);
+      const view = new CardView(stage, popup, times);
       stage.dataset.corner = corner;
-      const view = new CardView(stage, card, corner.startsWith("top"));
       view.draw(0);
-      const time = await clock(view, cuesOf(card));
+      const time = await clock(cuesOf(popup, times));
       await new Promise<void>((resolve) => {
         const frame = (): void => {
           const now = time();
-          if (now >= view.times.duration) {
+          if (now >= times.duration) {
             resolve();
             return;
           }
-          view.draw(reduced.matches ? view.times.end - 0.05 : Math.max(0, now));
+          view.draw(reduced.matches ? times.end : Math.max(0, now));
           requestAnimationFrame(frame);
         };
         requestAnimationFrame(frame);
@@ -72,7 +73,7 @@ export async function startOverlay(): Promise<void> {
     corner = payload.corner;
     stage.style.transform = `scale(${payload.scale / devicePixelRatio})`;
     shown += 1;
-    queue.add(payload.popup);
+    waiting.push(payload.popup);
     if (!playing) {
       void play();
     }

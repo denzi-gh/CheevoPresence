@@ -35,10 +35,8 @@ describe("the pop-ups tab", () => {
   });
 
   it.each([
-    ["Common", "common"],
-    ["Rare", "rare"],
-    ["Very rare", "very_rare"],
-    ["Set mastered", "complete"],
+    ["Hardcore", "hardcore"],
+    ["Softcore", "softcore"],
   ])("plays the %s pop-up", async (name, sample) => {
     const calls = await openWindow("Popups");
     await click(named("button", name));

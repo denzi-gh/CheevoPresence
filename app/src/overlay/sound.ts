@@ -1,13 +1,12 @@
 import bell from "./snd/bell.wav";
 import block from "./snd/block.wav";
 import chime from "./snd/chime.wav";
-import clack from "./snd/clack.wav";
 import click from "./snd/click.wav";
 import drum from "./snd/drum.wav";
 import knock from "./snd/knock.wav";
 import type { Cue, SampleName } from "./types";
 
-const FILES: Record<SampleName, string> = { bell, block, chime, clack, click, drum, knock };
+const FILES: Record<SampleName, string> = { bell, block, chime, click, drum, knock };
 const START_DELAY = 0.03;
 const READY_MS = 1500;
 
@@ -37,12 +36,12 @@ export class Sound {
     const context = this.#context;
     this.#output.gain.value = volume * volume * 1.5;
     const start = context.currentTime + START_DELAY;
-    for (const { at, sample, gain, semitones = 0, loose = 0 } of cues) {
+    for (const { at, sample, gain, semitones = 0 } of cues) {
       const source = context.createBufferSource();
       const level = context.createGain();
       source.buffer = this.#samples.get(sample) ?? null;
-      source.playbackRate.value = 2 ** ((semitones + (Math.random() - 0.5) * loose) / 12);
-      level.gain.value = gain * (loose > 0 ? 0.92 + Math.random() * 0.16 : 1);
+      source.playbackRate.value = 2 ** (semitones / 12);
+      level.gain.value = gain;
       source.connect(level).connect(this.#output);
       source.start(start + at);
     }

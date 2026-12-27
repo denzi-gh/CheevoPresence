@@ -192,10 +192,6 @@ fn unlock(achievement: &Fields) -> Unlock {
 }
 
 fn details(info: &Fields) -> BTreeMap<u32, AchievementDetails> {
-    let players = ["NumDistinctPlayers", "NumDistinctPlayersCasual"]
-        .iter()
-        .find_map(|key| count(info.get(*key)))
-        .unwrap_or(0);
     let Some(items) = info.get("Achievements").and_then(Value::as_object) else {
         return BTreeMap::new();
     };
@@ -213,8 +209,6 @@ fn details(info: &Fields) -> BTreeMap<u32, AchievementDetails> {
                     .to_owned(),
                 points: count(achievement.get("Points")).unwrap_or(0),
                 badge: badge_name(achievement.get("BadgeName")),
-                awarded: count(achievement.get("NumAwarded")).unwrap_or(0),
-                players,
             };
             Some((id.parse().ok()?, details))
         })

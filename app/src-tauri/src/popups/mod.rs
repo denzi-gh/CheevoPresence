@@ -10,7 +10,6 @@ use std::sync::{Mutex, PoisonError};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use cheevo_core::achievements::Rarity;
 use cheevo_core::emulator::{Emulator, Event, Programs, UserFolders, Watcher};
 use cheevo_core::log::Area as LogArea;
 use cheevo_core::log::tracing::Level;
@@ -33,10 +32,8 @@ const RETRY_BOARD_AFTER: Duration = Duration::from_secs(60);
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Sample {
-    Common,
-    Rare,
-    VeryRare,
-    Complete,
+    Hardcore,
+    Softcore,
 }
 
 pub struct Popups {
@@ -337,33 +334,17 @@ fn load_board(app: &AppHandle, api: RaClient, game_id: u32) -> Option<Receiver<O
 }
 
 fn sample_popup(sample: Sample, badges: &[Option<String>]) -> Popup {
-    let (title, rarity, percent, points) = match sample {
-        Sample::Common => ("Key Moment", Rarity::Common, 61.3, 5),
-        Sample::Rare => ("Cheers, Alchemist", Rarity::Rare, 8.4, 25),
-        Sample::VeryRare => ("Who Needs Light", Rarity::VeryRare, 0.7, 50),
-        Sample::Complete => ("The Last One", Rarity::Rare, 4.2, 25),
+    let badge = badges.iter().flatten().next();
+    let (hardcore, score) = match sample {
+        Sample::Hardcore => (true, 12_480),
+        Sample::Softcore => (false, 1_935),
     };
-    let mut set: Vec<_> = badges
-        .iter()
-        .map(|badge| badge.as_ref().map(|badge| format!("{badge}.png")))
-        .collect();
-    if set.is_empty() {
-        set = vec![None; 59];
-    }
-    let total = u32::try_from(set.len()).unwrap_or(u32::MAX);
-    let complete = sample == Sample::Complete;
     Popup {
-        title: title.to_owned(),
+        title: "Cheers, Alchemist".to_owned(),
         text: "This is a test".to_owned(),
-        hardcore: true,
-        rarity,
-        percent: Some(percent),
-        badge: set.first().cloned().flatten(),
-        points,
-        score: Some(12_480),
-        earned: if complete { total - 1 } else { total / 2 },
-        total,
-        fresh: true,
-        set: if complete { set } else { Vec::new() },
+        hardcore,
+        badge: badge.map(|badge| format!("{badge}.png")),
+        points: 25,
+        score: Some(score),
     }
 }

@@ -6,7 +6,7 @@ export type PlayMode = "softcore" | "hardcore";
 export type ClearAfter = 3 | 5 | 10 | 30 | 60 | "never";
 export type LogLevel = "error" | "warning" | "info" | "debug";
 export type System = "windows" | "mac" | "linux";
-export type PopupSample = "common" | "rare" | "very_rare" | "complete";
+export type PopupSample = "hardcore" | "softcore";
 export type Corner = "top_left" | "top_right" | "bottom_left" | "bottom_right";
 export type Emulator = "retroarch" | "dolphin";
 
