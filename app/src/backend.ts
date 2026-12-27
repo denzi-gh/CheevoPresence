@@ -8,6 +8,7 @@ export type LogLevel = "error" | "warning" | "info" | "debug";
 export type System = "windows" | "mac" | "linux";
 export type PopupSample = "hardcore" | "softcore";
 export type Corner = "top_left" | "top_right" | "bottom_left" | "bottom_right";
+export type PopupSound = "ps5" | "xbox" | "steam";
 export type Emulator = "retroarch" | "dolphin";
 
 export interface EmulatorView {
@@ -83,6 +84,7 @@ export interface Settings {
   clear_after: ClearAfter;
   start_on_boot: boolean;
   show_popups: boolean;
+  popup_sound: PopupSound;
   popup_volume: number;
   popup_corner: Corner;
   theme: Theme;

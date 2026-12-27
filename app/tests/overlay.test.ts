@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CardView, wheelAt } from "../src/overlay/card";
+import type { PopupSound } from "../src/backend";
 import { cuesOf } from "../src/overlay/cues";
 import { timesOf, type Times } from "../src/overlay/timing";
 import type { Unlocked } from "../src/overlay/types";
@@ -74,15 +75,22 @@ describe("the timing", () => {
 });
 
 describe("the sound", () => {
-  it("leaves the points out when none are counted", () => {
+  it("only pops up when no points are counted", () => {
     const silent = popup({ score: null });
-    const cues = cuesOf(silent, timesOf(silent, false));
-    expect(cues.some(({ sample }) => sample === "click")).toBe(false);
+    const cues = cuesOf(silent, timesOf(silent, false), "xbox");
+    expect(cues.map(({ sample }) => sample)).toEqual(["xbox_pop"]);
+  });
+
+  it.each(["ps5", "xbox", "steam"] as PopupSound[])("counts the points in the %s style", (sound) => {
+    const samples = cuesOf(popup(), timesOf(popup(), false), sound).map(({ sample }) => sample);
+    expect(samples[0]).toBe(`${sound}_pop`);
+    expect(samples.at(-1)).toBe(`${sound}_end`);
+    expect(new Set(samples.slice(1, -1))).toEqual(new Set([`${sound}_tick`]));
   });
 
   it("ends before the card does", () => {
     const big = popup({ points: 100 });
     const times = timesOf(big, true);
-    expect(Math.max(...cuesOf(big, times).map(({ at }) => at))).toBeLessThan(times.duration);
+    expect(Math.max(...cuesOf(big, times, "ps5").map(({ at }) => at))).toBeLessThan(times.duration);
   });
 });

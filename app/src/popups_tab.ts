@@ -5,6 +5,7 @@ import {
   type Emulator,
   type EmulatorView,
   type PopupSample,
+  type PopupSound,
 } from "./backend";
 import { bindStepper } from "./controls/stepper";
 import { element, setText } from "./dom";
@@ -25,11 +26,15 @@ export function bindPopupsTab(
   const corner = element<HTMLSelectElement>("popup-corner");
   corner.addEventListener("change", () => store.change({ popup_corner: corner.value as Corner }));
 
+  const sound = element<HTMLSelectElement>("popup-sound");
+  sound.addEventListener("change", () => store.change({ popup_sound: sound.value as PopupSound }));
+
   const showVolume = bindStepper(element("popup-volume"), VOLUME, (popup_volume) =>
     store.change({ popup_volume }),
   );
-  store.follow(({ popup_corner, popup_volume }) => {
+  store.follow(({ popup_corner, popup_sound, popup_volume }) => {
     corner.value = popup_corner;
+    sound.value = popup_sound;
     showVolume(popup_volume);
   });
 

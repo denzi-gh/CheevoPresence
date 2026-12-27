@@ -22,6 +22,7 @@ pub struct Config {
     pub clear_after: ClearAfter,
     pub start_on_boot: bool,
     pub show_popups: bool,
+    pub popup_sound: PopupSound,
     pub popup_volume: u8,
     pub popup_corner: Corner,
     pub theme: Theme,
@@ -45,6 +46,7 @@ impl Default for Config {
             clear_after: ClearAfter::default(),
             start_on_boot: false,
             show_popups: false,
+            popup_sound: PopupSound::default(),
             popup_volume: DEFAULT_POPUP_VOLUME,
             popup_corner: Corner::default(),
             theme: Theme::default(),
@@ -87,6 +89,7 @@ impl From<&Value> for Config {
             clear_after: ClearAfter::parse(&raw["clear_after"]).unwrap_or_default(),
             start_on_boot: flag("start_on_boot", defaults.start_on_boot),
             show_popups: flag("show_popups", defaults.show_popups),
+            popup_sound: parse_or_default(&raw["popup_sound"]),
             popup_volume: to_volume(&raw["popup_volume"]),
             popup_corner: parse_or_default(&raw["popup_corner"]),
             theme: parse_or_default(&raw["theme"]),
@@ -175,6 +178,15 @@ pub enum Corner {
     BottomLeft,
     #[default]
     BottomRight,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum PopupSound {
+    #[default]
+    Ps5,
+    Xbox,
+    Steam,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]

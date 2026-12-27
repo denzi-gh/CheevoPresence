@@ -1,7 +1,7 @@
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
-use cheevo_core::config::Corner;
+use cheevo_core::config::{Corner, PopupSound};
 use cheevo_core::popup::Popup;
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
@@ -23,6 +23,7 @@ pub enum Message {
     },
     Show {
         popup: Box<Popup>,
+        sound: PopupSound,
         volume: u8,
         scale: f64,
         corner: Corner,

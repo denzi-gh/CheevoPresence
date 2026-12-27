@@ -1,4 +1,6 @@
-use cheevo_core::config::{ClearAfter, Config, Corner, LogLevel, SCHEMA_VERSION, Theme};
+use cheevo_core::config::{
+    ClearAfter, Config, Corner, LogLevel, PopupSound, SCHEMA_VERSION, Theme,
+};
 use serde_json::{Value, json};
 
 fn config(raw: Value) -> Config {
@@ -183,6 +185,19 @@ fn the_popup_volume_stays_between_0_and_100() {
             expected,
             config(json!({ "popup_volume": raw })).popup_volume
         );
+    }
+}
+
+#[test]
+fn an_unknown_popup_sound_becomes_the_first_one() {
+    for (raw, expected) in [
+        (json!("ps5"), PopupSound::Ps5),
+        (json!("xbox"), PopupSound::Xbox),
+        (json!("steam"), PopupSound::Steam),
+        (json!("flute"), PopupSound::Ps5),
+        (json!(null), PopupSound::Ps5),
+    ] {
+        assert_eq!(expected, config(json!({ "popup_sound": raw })).popup_sound);
     }
 }
 

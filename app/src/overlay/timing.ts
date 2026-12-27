@@ -5,6 +5,7 @@ const LAND = 1.32;
 const MAX_ROLL = 1.2;
 const REST = 2.4;
 const SHORT_REST = 0.6;
+const TICK_GAP = 0.07;
 
 export interface Times {
   pop: number;
@@ -26,15 +27,15 @@ export const rolled = (part: number): number => 1 - (1 - part) ** 2.2;
 
 const rolledAt = (part: number): number => 1 - (1 - part) ** (1 / 2.2);
 
-export function clicksOf({ land, done }: Times, points: number): { at: number; part: number }[] {
-  const clicks = [];
+export function ticksOf({ land, done }: Times, points: number): number[] {
+  const ticks = [];
   let last = -1;
   for (let point = 1; point <= points; point += 1) {
     const at = land + (done - land) * rolledAt(point / points);
-    if (at - last >= 0.024) {
-      clicks.push({ at, part: point / points });
+    if (at - last >= TICK_GAP && at < done - TICK_GAP / 2) {
+      ticks.push(at);
       last = at;
     }
   }
-  return clicks;
+  return ticks;
 }

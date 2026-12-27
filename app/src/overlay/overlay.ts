@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import type { Corner } from "../backend";
+import type { Corner, PopupSound } from "../backend";
 import { CardView } from "./card";
 import { cuesOf } from "./cues";
 import { Sound, type Clock } from "./sound";
@@ -13,6 +13,7 @@ export async function startOverlay(): Promise<void> {
   const waiting: Unlocked[] = [];
   const sound = new Sound();
   const badges: HTMLImageElement[] = [];
+  let style: PopupSound = "ps5";
   let volume = 0;
   let corner: Corner = "bottom_right";
   let playing = false;
@@ -38,7 +39,7 @@ export async function startOverlay(): Promise<void> {
       const view = new CardView(stage, popup, times);
       stage.dataset.corner = corner;
       view.draw(0);
-      const time = await clock(cuesOf(popup, times));
+      const time = await clock(cuesOf(popup, times, style));
       await new Promise<void>((resolve) => {
         const frame = (): void => {
           const now = time();
@@ -69,6 +70,7 @@ export async function startOverlay(): Promise<void> {
       }
       return;
     }
+    style = payload.sound;
     volume = payload.volume / 100;
     corner = payload.corner;
     stage.style.transform = `scale(${payload.scale / devicePixelRatio})`;

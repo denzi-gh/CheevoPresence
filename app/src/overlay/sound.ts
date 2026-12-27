@@ -1,12 +1,25 @@
-import bell from "./snd/bell.wav";
-import block from "./snd/block.wav";
-import chime from "./snd/chime.wav";
-import click from "./snd/click.wav";
-import drum from "./snd/drum.wav";
-import knock from "./snd/knock.wav";
+import ps5_pop from "./snd/ps5_pop.wav";
+import ps5_tick from "./snd/ps5_tick.wav";
+import ps5_end from "./snd/ps5_end.wav";
+import xbox_pop from "./snd/xbox_pop.wav";
+import xbox_tick from "./snd/xbox_tick.wav";
+import xbox_end from "./snd/xbox_end.wav";
+import steam_pop from "./snd/steam_pop.wav";
+import steam_tick from "./snd/steam_tick.wav";
+import steam_end from "./snd/steam_end.wav";
 import type { Cue, SampleName } from "./types";
 
-const FILES: Record<SampleName, string> = { bell, block, chime, click, drum, knock };
+const FILES: Record<SampleName, string> = {
+  ps5_pop,
+  ps5_tick,
+  ps5_end,
+  xbox_pop,
+  xbox_tick,
+  xbox_end,
+  steam_pop,
+  steam_tick,
+  steam_end,
+};
 const START_DELAY = 0.03;
 const READY_MS = 1500;
 
@@ -36,11 +49,10 @@ export class Sound {
     const context = this.#context;
     this.#output.gain.value = volume * volume * 1.5;
     const start = context.currentTime + START_DELAY;
-    for (const { at, sample, gain, semitones = 0 } of cues) {
+    for (const { at, sample, gain } of cues) {
       const source = context.createBufferSource();
       const level = context.createGain();
       source.buffer = this.#samples.get(sample) ?? null;
-      source.playbackRate.value = 2 ** (semitones / 12);
       level.gain.value = gain;
       source.connect(level).connect(this.#output);
       source.start(start + at);
@@ -52,34 +64,14 @@ export class Sound {
   #chain(): GainNode {
     const context = this.#context;
     const output = context.createGain();
-    const room = context.createConvolver();
-    const wet = context.createGain();
     const limiter = context.createDynamicsCompressor();
     const trim = context.createGain();
-    room.buffer = echo(context);
-    wet.gain.value = 0.16;
     limiter.threshold.value = -16;
     limiter.ratio.value = 16;
     limiter.attack.value = 0.002;
     limiter.release.value = 0.12;
     trim.gain.value = 0.55;
-    output.connect(limiter);
-    output.connect(room).connect(wet).connect(limiter);
-    limiter.connect(trim).connect(context.destination);
+    output.connect(limiter).connect(trim).connect(context.destination);
     return output;
   }
-}
-
-function echo(context: AudioContext): AudioBuffer {
-  const length = Math.round(context.sampleRate * 0.7);
-  const buffer = context.createBuffer(2, length, context.sampleRate);
-  for (const side of [0, 1]) {
-    const data = buffer.getChannelData(side);
-    let last = 0;
-    for (let index = 0; index < length; index += 1) {
-      last += (Math.random() * 2 - 1 - last) * 0.35;
-      data[index] = last * Math.exp((-7 * index) / length);
-    }
-  }
-  return buffer;
 }

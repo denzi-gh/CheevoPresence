@@ -34,6 +34,20 @@ describe("the pop-ups tab", () => {
     expect(saved(calls)).toEqual([{ ...SETTINGS, popup_volume: 80 }]);
   });
 
+  it("changes the sound", async () => {
+    const calls = await openWindow("Popups");
+    const sound = byId<HTMLSelectElement>("popup-sound");
+    expect(Array.from(sound.options, ({ text }) => text)).toEqual([
+      "PS5 Style",
+      "XBOX Style",
+      "Steam Style",
+    ]);
+    sound.value = "steam";
+    sound.dispatchEvent(new Event("change"));
+    await settle();
+    expect(saved(calls)).toEqual([{ ...SETTINGS, popup_sound: "steam" }]);
+  });
+
   it.each([
     ["Hardcore", "hardcore"],
     ["Softcore", "softcore"],

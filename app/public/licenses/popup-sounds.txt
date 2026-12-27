@@ -1,9 +1,9 @@
-bell, drum
-CC0 1.0, geschnitten aus den Samples von Sonic Pi, https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples
-Quelle auf freesound.org: perc_bell2 415559 (hullum), drum_bass_hard 100051 (menegass)
+The pop-up sounds are built from single notes of the celesta, glockenspiel, vibraphone,
+marimba, kalimba and crystal in the Fluid (R3) General MIDI SoundFont, MIT License.
+steam_pop and steam_end also use "elec_pop" from the Sonic Pi samples, CC0 1.0,
+https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples, freesound.org 13134 (looppool).
 
-chime, knock, block, click
-Einzelne Töne aus Fluid (R3) General MIDI SoundFont, MIT License
+Fluid (R3) General MIDI SoundFont
 Copyright: 
 
     Copyright © 2000-2002, 2008 Frank Wen

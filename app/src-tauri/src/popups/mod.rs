@@ -88,10 +88,10 @@ impl Popups {
     }
 
     fn show(&self, app: &AppHandle, area: Area, popup: Popup) {
-        let (corner, volume) = {
+        let (corner, sound, volume) = {
             let configs = app.state::<AppRuntime>().configs();
             let config = configs.borrow();
-            (config.popup_corner, config.popup_volume)
+            (config.popup_corner, config.popup_sound, config.popup_volume)
         };
         if let Err(error) = self.overlay.open(app, area, corner) {
             log_event!(
@@ -104,6 +104,7 @@ impl Popups {
         }
         let message = Message::Show {
             popup: Box::new(popup),
+            sound,
             volume,
             scale: overlay::scale(area),
             corner,

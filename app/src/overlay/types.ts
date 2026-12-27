@@ -1,4 +1,4 @@
-import type { Corner } from "../backend";
+import type { Corner, PopupSound } from "../backend";
 
 export interface Unlocked {
   title: string;
@@ -11,13 +11,12 @@ export interface Unlocked {
 
 export type Message =
   | { kind: "prepare"; badges: (string | null)[] }
-  | { kind: "show"; popup: Unlocked; volume: number; scale: number; corner: Corner };
+  | { kind: "show"; popup: Unlocked; sound: PopupSound; volume: number; scale: number; corner: Corner };
 
-export type SampleName = "bell" | "block" | "chime" | "click" | "drum" | "knock";
+export type SampleName = `${PopupSound}_${"pop" | "tick" | "end"}`;
 
 export interface Cue {
   at: number;
   sample: SampleName;
   gain: number;
-  semitones?: number;
 }
