@@ -57,12 +57,34 @@ body {
 }
 
 .face {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 14px;
   height: 100%;
   padding: 0 16px 0 8px;
+  overflow: hidden;
   background: #1d1c1a;
+}
+
+.face::before {
+  position: absolute;
+  top: -31px;
+  right: -49px;
+  width: 300px;
+  height: 164.5px;
+  background: #fff;
+  opacity: calc(0.2 + var(--glow, 0) * 0.34);
+  mask:
+    url(../assets/ra.svg) 0 0 / 100% 100% no-repeat,
+    linear-gradient(90deg, #0006, #000 60%);
+  mask-composite: intersect;
+  transform: rotate(-11deg);
+  content: "";
+}
+
+.face > * {
+  position: relative;
 }
 
 .badge {
@@ -105,7 +127,7 @@ body {
 }
 
 .points.taken {
-  color: #4b4741;
+  visibility: hidden;
 }
 
 .coin {

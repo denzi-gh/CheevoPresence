@@ -189,13 +189,13 @@ fn the_popup_volume_stays_between_0_and_100() {
 }
 
 #[test]
-fn an_unknown_popup_sound_becomes_the_first_one() {
+fn an_unknown_popup_sound_becomes_the_steam_one() {
     for (raw, expected) in [
         (json!("ps5"), PopupSound::Ps5),
         (json!("xbox"), PopupSound::Xbox),
         (json!("steam"), PopupSound::Steam),
-        (json!("flute"), PopupSound::Ps5),
-        (json!(null), PopupSound::Ps5),
+        (json!("flute"), PopupSound::Steam),
+        (json!(null), PopupSound::Steam),
     ] {
         assert_eq!(expected, config(json!({ "popup_sound": raw })).popup_sound);
     }

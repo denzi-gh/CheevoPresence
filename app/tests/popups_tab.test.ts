@@ -42,10 +42,10 @@ describe("the pop-ups tab", () => {
       "XBOX Style",
       "Steam Style",
     ]);
-    sound.value = "steam";
+    sound.value = "xbox";
     sound.dispatchEvent(new Event("change"));
     await settle();
-    expect(saved(calls)).toEqual([{ ...SETTINGS, popup_sound: "steam" }]);
+    expect(saved(calls)).toEqual([{ ...SETTINGS, popup_sound: "xbox" }]);
   });
 
   it.each([

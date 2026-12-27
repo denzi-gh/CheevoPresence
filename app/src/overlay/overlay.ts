@@ -12,7 +12,7 @@ export async function startOverlay(): Promise<void> {
   const waiting: Unlocked[] = [];
   const sound = new Sound();
   const badges: HTMLImageElement[] = [];
-  let style: PopupSound = "ps5";
+  let style: PopupSound = "steam";
   let volume = 0;
   let corner: Corner = "bottom_right";
   let playing = false;

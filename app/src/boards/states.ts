@@ -35,7 +35,7 @@ export const SETTINGS: Settings = {
   clear_after: 10,
   start_on_boot: true,
   show_popups: true,
-  popup_sound: "ps5",
+  popup_sound: "steam",
   popup_volume: 70,
   popup_corner: "bottom_right",
   theme: "graphite",

@@ -81,8 +81,7 @@ impl Popups {
             std::mem::take(&mut *self.samples.lock().unwrap_or_else(PoisonError::into_inner));
         for sample in samples {
             if let Some(area) = game.or_else(platform::desktop) {
-                let badges = app.state::<AppRuntime>().snapshot().badges;
-                self.show(app, area, sample_popup(sample, &badges));
+                self.show(app, area, sample_popup(sample));
             }
         }
     }
@@ -334,17 +333,16 @@ fn load_board(app: &AppHandle, api: RaClient, game_id: u32) -> Option<Receiver<O
     Some(receiver)
 }
 
-fn sample_popup(sample: Sample, badges: &[Option<String>]) -> Popup {
-    let badge = badges.iter().flatten().next();
+fn sample_popup(sample: Sample) -> Popup {
     let (hardcore, score) = match sample {
         Sample::Hardcore => (true, 12_480),
         Sample::Softcore => (false, 1_935),
     };
     Popup {
-        title: "Cheers, Alchemist".to_owned(),
-        text: "This is a test".to_owned(),
+        title: "Test Achievement Unlock".to_owned(),
+        text: "25 point unlock test yippie".to_owned(),
         hardcore,
-        badge: badge.map(|badge| format!("{badge}.png")),
+        badge: None,
         points: 25,
         score: Some(score),
     }

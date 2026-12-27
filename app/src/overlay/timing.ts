@@ -25,6 +25,13 @@ export function timesOf({ points, score }: Unlocked, hurry: boolean): Times {
 
 export const rolled = (part: number): number => 1 - (1 - part) ** 2.2;
 
+const fading = (since: number, speed: number): number =>
+  since < 0 ? 0 : Math.exp(-speed * since);
+
+export function glowAt(t: number, { land, done }: Times): number {
+  return Math.min(1, 0.6 * fading(t - land, 6) + fading(t - done, 3));
+}
+
 const rolledAt = (part: number): number => 1 - (1 - part) ** (1 / 2.2);
 
 export function ticksOf({ land, done }: Times, points: number): number[] {

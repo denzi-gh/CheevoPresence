@@ -61,6 +61,16 @@ describe("the card", () => {
     expect(score(drawn(changes, "done"))).toBe("10");
   });
 
+  it("lights the logo up when the points land", () => {
+    const glow = (at: keyof Times, changes = {}): number =>
+      Number(drawn(changes, at).querySelector<HTMLElement>(".card")!.style.getPropertyValue("--glow"));
+    expect(glow("fly")).toBe(0);
+    expect(glow("land")).toBeGreaterThan(0.5);
+    expect(glow("done")).toBe(1);
+    expect(glow("end")).toBeLessThan(0.01);
+    expect(glow("done", { score: null })).toBe(0);
+  });
+
   it("moves a higher wheel only while the lower one turns over", () => {
     expect(wheelAt(1098, 1)).toBe(9);
     expect(wheelAt(1099.5, 1)).toBeCloseTo(9.5);

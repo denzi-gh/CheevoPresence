@@ -183,9 +183,9 @@ pub enum Corner {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum PopupSound {
-    #[default]
     Ps5,
     Xbox,
+    #[default]
     Steam,
 }
 

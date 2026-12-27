@@ -1,5 +1,5 @@
-import trophy from "../assets/trophy.png";
-import { rolled, type Times } from "./timing";
+import trophy from "../assets/trophy_gold.png";
+import { glowAt, rolled, type Times } from "./timing";
 import type { Unlocked } from "./types";
 
 const DIGIT_HEIGHT = 28;
@@ -105,6 +105,7 @@ export class CardView {
     this.#score.style.transform = `translateY(${spring(t - land, 30, 11) * 8}px)`;
     this.#score.classList.toggle("counting", t >= land);
     this.#points.classList.toggle("taken", t >= fly);
+    this.#root.style.setProperty("--glow", glowAt(t, this.#times).toFixed(3));
 
     const way = ease(span(t, fly, land));
     const arc = Math.sin(Math.PI * way);
