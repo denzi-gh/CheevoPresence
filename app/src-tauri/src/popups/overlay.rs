@@ -28,6 +28,10 @@ pub enum Message {
         scale: f64,
         corner: Corner,
     },
+    Track {
+        id: u32,
+        display: Option<String>,
+    },
 }
 
 #[derive(Default)]
@@ -76,7 +80,13 @@ impl Overlay {
         state.shown += u32::from(matches!(message, Message::Show { .. }));
         if state.ready {
             let _ = app.emit_to(LABEL, EVENT, message);
-        } else {
+        } else if !matches!(
+            message,
+            Message::Track {
+                display: Some(_),
+                ..
+            }
+        ) {
             state.waiting.push(message);
         }
     }

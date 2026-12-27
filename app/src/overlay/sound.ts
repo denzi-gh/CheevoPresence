@@ -7,7 +7,7 @@ import xbox_end from "./snd/xbox_end.wav";
 import steam_pop from "./snd/steam_pop.wav";
 import steam_tick from "./snd/steam_tick.wav";
 import steam_end from "./snd/steam_end.wav";
-import type { Cue, SampleName } from "./types";
+import type { Clock, Cue, SampleName } from "./types";
 
 const FILES: Record<SampleName, string> = {
   ps5_pop,
@@ -22,8 +22,6 @@ const FILES: Record<SampleName, string> = {
 };
 const START_DELAY = 0.03;
 const READY_MS = 1500;
-
-export type Clock = () => number;
 
 export class Sound {
   #context = new AudioContext({ latencyHint: "interactive" });
@@ -49,10 +47,11 @@ export class Sound {
     const context = this.#context;
     this.#output.gain.value = volume * volume * 1.5;
     const start = context.currentTime + START_DELAY;
-    for (const { at, sample, gain } of cues) {
+    for (const { at, sample, gain, rate = 1 } of cues) {
       const source = context.createBufferSource();
       const level = context.createGain();
       source.buffer = this.#samples.get(sample) ?? null;
+      source.playbackRate.value = rate;
       level.gain.value = gain;
       source.connect(level).connect(this.#output);
       source.start(start + at);

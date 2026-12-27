@@ -12,7 +12,65 @@ pub struct Points {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
-pub struct Popup {
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum Popup {
+    Unlocked(Unlocked),
+    Progress {
+        id: u32,
+        task: String,
+        badge: Option<String>,
+        before: u32,
+        now: u32,
+        target: u32,
+    },
+    Challenge {
+        id: u32,
+        badge: Option<String>,
+        state: ChallengeState,
+    },
+    ChallengeFailed {
+        title: String,
+        text: String,
+        badge: Option<String>,
+    },
+    LeaderboardStarted {
+        id: u32,
+        title: String,
+        text: String,
+    },
+    LeaderboardFailed {
+        id: u32,
+        title: String,
+    },
+    LeaderboardSubmitted {
+        id: u32,
+        title: String,
+        score: String,
+        rank: Option<Rank>,
+    },
+    Tracker {
+        id: u32,
+        display: Option<String>,
+    },
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ChallengeState {
+    Active,
+    Earned,
+    Failed,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct Rank {
+    pub before: Option<u32>,
+    pub now: u32,
+    pub entries: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct Unlocked {
     pub title: String,
     pub text: String,
     pub hardcore: bool,
@@ -42,10 +100,10 @@ impl Board {
             .collect()
     }
 
-    pub fn unlock(&mut self, id: u32, title: &str, hardcore: bool) -> Popup {
+    pub fn unlock(&mut self, id: u32, title: &str, hardcore: bool) -> Unlocked {
         let score = self.score(hardcore);
         let Some(achievement) = self.achievements.get_mut(&id) else {
-            return Popup {
+            return Unlocked {
                 title: title.to_owned(),
                 text: String::new(),
                 hardcore,
@@ -64,7 +122,7 @@ impl Board {
                 Unlock::Softcore
             };
         }
-        let popup = Popup {
+        let popup = Unlocked {
             title: achievement.title.clone(),
             text: achievement.description.clone(),
             hardcore,

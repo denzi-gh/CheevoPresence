@@ -293,6 +293,34 @@
   margin-bottom: 6px;
 }
 
+.fold {
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+
+.fold button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 30px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  color: var(--head);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fold button:hover {
+  color: var(--text);
+}
+
+.fold [aria-expanded="true"] .icon {
+  transform: rotate(180deg);
+}
+
 .section-row h2 {
   color: var(--head);
   font-size: 13px;
@@ -550,12 +578,6 @@ p.caption {
 
 .log-fields {
   color: var(--text2);
-}
-
-.button-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 
 .row-button {

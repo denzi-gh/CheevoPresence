@@ -49,9 +49,7 @@ impl Popups {
             .map(|emulator| {
                 let state = match self.program_of(app, emulator) {
                     None => EmulatorState::Unknown,
-                    Some(program) if emulator.logs_unlocks(&program, &folders) => {
-                        EmulatorState::Ready
-                    }
+                    Some(program) if emulator.is_set_up(&program, &folders) => EmulatorState::Ready,
                     Some(_) if is_open(&open, emulator) => EmulatorState::StillOpen,
                     Some(_) => EmulatorState::LogOff,
                 };
@@ -67,18 +65,16 @@ impl Popups {
         let program = self
             .program_of(app, emulator)
             .ok_or(SetupError::EmulatorNotSetUp)?;
-        emulator
-            .turn_on_log(&program, &folders(app))
-            .map_err(|error| {
-                log_event!(
-                    Level::WARN,
-                    LogArea::Popup,
-                    "emulator_not_set_up",
-                    emulator = format!("{emulator:?}"),
-                    detail = error.to_string(),
-                );
-                SetupError::EmulatorNotSetUp
-            })?;
+        emulator.set_up(&program, &folders(app)).map_err(|error| {
+            log_event!(
+                Level::WARN,
+                LogArea::Popup,
+                "emulator_not_set_up",
+                emulator = format!("{emulator:?}"),
+                detail = error.to_string(),
+            );
+            SetupError::EmulatorNotSetUp
+        })?;
         log_event!(
             Level::INFO,
             LogArea::Popup,

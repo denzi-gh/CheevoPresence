@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::time::Duration;
 
 use reqwest::header::ACCEPT;
@@ -6,11 +7,13 @@ use serde::Serialize;
 use serde_json::{Map, Value};
 
 use super::models::{
-    GameInfo, GameMetadata, PlayerGame, UserActivity, progress_from_user_progress,
+    GameInfo, GameMetadata, PlayerGame, UserActivity, entries, leaderboards,
+    progress_from_user_progress, standings,
 };
 use super::quote;
 use crate::achievements::Progress;
 use crate::config::to_int;
+use crate::leaderboards::{Leaderboard, Standing};
 use crate::popup::Points;
 use crate::secrets::ApiKey;
 
@@ -19,6 +22,7 @@ const V2_URL: &str = "https://api.retroachievements.org/v2";
 const USER_AGENT: &str = concat!("CheevoPresence/", env!("CARGO_PKG_VERSION"));
 const TIMEOUT: Duration = Duration::from_secs(10);
 const MAX_REDIRECTS: usize = 5;
+const MAX_LEADERBOARDS: u32 = 500;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, thiserror::Error)]
 #[serde(tag = "kind", content = "code", rename_all = "snake_case")]
@@ -152,6 +156,39 @@ impl RaClient {
             .v1(user, "API_GetGameInfoAndUserProgress.php", "u")
             .query(&[("g", game_id)]);
         Ok(GameInfo::parse(&fetch(request).await?))
+    }
+
+    pub async fn leaderboards(
+        &self,
+        user: &Credentials,
+        game_id: u32,
+    ) -> Result<BTreeMap<u32, Leaderboard>, RaError> {
+        let request = self
+            .v1(user, "API_GetGameLeaderboards.php", "z")
+            .query(&[("i", game_id), ("c", MAX_LEADERBOARDS)]);
+        leaderboards(&fetch(request).await?)
+    }
+
+    pub async fn standings(
+        &self,
+        user: &Credentials,
+        game_id: u32,
+    ) -> Result<BTreeMap<u32, Standing>, RaError> {
+        let request = self
+            .v1(user, "API_GetUserGameLeaderboards.php", "u")
+            .query(&[("i", game_id), ("c", MAX_LEADERBOARDS)]);
+        standings(&fetch(request).await?)
+    }
+
+    pub async fn leaderboard_entries(
+        &self,
+        user: &Credentials,
+        leaderboard_id: u32,
+    ) -> Result<u32, RaError> {
+        let request = self
+            .v1(user, "API_GetLeaderboardEntries.php", "z")
+            .query(&[("i", leaderboard_id), ("c", 1)]);
+        entries(&fetch(request).await?)
     }
 
     async fn player_games(

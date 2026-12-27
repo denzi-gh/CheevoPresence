@@ -12,6 +12,7 @@ pub struct Area {
 pub struct GameWindow {
     pub program: PathBuf,
     pub area: Area,
+    pub is_active: bool,
 }
 
 #[cfg(windows)]

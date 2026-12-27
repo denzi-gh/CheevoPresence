@@ -43,7 +43,10 @@ impl Session {
                 true
             }
             Event::Unlocked { id, .. } => self.unlocked.insert(*id),
-            Event::Scored { .. } => true,
+            Event::Scored { .. }
+            | Event::LeaderboardStarted { .. }
+            | Event::LeaderboardFailed { .. }
+            | Event::LeaderboardSubmitted { .. } => true,
         }
     }
 }

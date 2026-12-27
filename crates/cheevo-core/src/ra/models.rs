@@ -6,11 +6,14 @@ use time::{OffsetDateTime, UtcOffset};
 
 use super::RaError;
 use crate::achievements::{Achievement, AchievementDetails, PlayMode, Progress, Unlock};
+use crate::config::to_int;
+use crate::leaderboards::{Leaderboard, Standing};
 
 type Fields = Map<String, Value>;
 type Parsed<T> = Result<T, RaError>;
 
 const INVALID: RaError = RaError::UnexpectedResponse;
+const TIMES: [&str; 5] = ["TIME", "MILLISECS", "TIMESECS", "SECS_AS_MINS", "MINUTES"];
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct UserActivity {
@@ -148,6 +151,45 @@ pub(super) fn progress_from_user_progress(games: &Fields, game_id: u32) -> Optio
             "NumAchievedHardcore",
         ],
     )
+}
+
+pub(super) fn leaderboards(leaderboards: &Fields) -> Parsed<BTreeMap<u32, Leaderboard>> {
+    let read = |leaderboard: &Value| {
+        let text = |key: &str| leaderboard.get(key).and_then(Value::as_str);
+        let lower_is_better = leaderboard.get("RankAsc").and_then(Value::as_bool);
+        let is_time = text("Format").is_some_and(|format| TIMES.contains(&format));
+        let read = Leaderboard {
+            description: text("Description").unwrap_or_default().to_owned(),
+            is_race: is_time && lower_is_better == Some(true),
+            rank: None,
+        };
+        Some((count(leaderboard.get("ID"))?, read))
+    };
+    Ok(results(leaderboards)?.iter().filter_map(read).collect())
+}
+
+pub(super) fn standings(leaderboards: &Fields) -> Parsed<BTreeMap<u32, Standing>> {
+    let standing = |leaderboard: &Value| {
+        let entry = leaderboard.get("UserEntry")?;
+        let standing = Standing {
+            score: to_int(entry.get("Score")?)?,
+            rank: count(entry.get("Rank")).filter(|rank| *rank > 0)?,
+            lower_is_better: leaderboard.get("RankAsc")?.as_bool()?,
+        };
+        Some((count(leaderboard.get("ID"))?, standing))
+    };
+    Ok(results(leaderboards)?.iter().filter_map(standing).collect())
+}
+
+pub(super) fn entries(leaderboard: &Fields) -> Parsed<u32> {
+    count(leaderboard.get("Total")).ok_or(INVALID)
+}
+
+fn results(leaderboards: &Fields) -> Parsed<&Vec<Value>> {
+    leaderboards
+        .get("Results")
+        .and_then(Value::as_array)
+        .ok_or(INVALID)
 }
 
 fn progress(fields: &Fields, [total, earned, earned_hardcore]: [&str; 3]) -> Option<Progress> {

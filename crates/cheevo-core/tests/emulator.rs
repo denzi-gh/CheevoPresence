@@ -1,8 +1,9 @@
 use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
-use cheevo_core::emulator::{Emulator, Event, Tail, Watcher};
+use cheevo_core::emulator::{Emulator, Event, Frames, Tail, Watcher};
 use tempfile::TempDir;
 
 const DOLPHIN_START: &str = "37:19:114 Core\\AchievementManager.cpp:87 I[Achievements]: Game 3417 loaded, hardcore enabled\n";
@@ -69,6 +70,46 @@ fn game_and_score_messages_are_read() {
 }
 
 #[test]
+fn leaderboard_attempts_are_read() {
+    let title = "Any% (Glitchless): Act 1".to_owned();
+    assert_eq!(
+        retroarch(&format!("Leaderboard 104370 started: {title}")),
+        Some(Event::LeaderboardStarted {
+            id: 104370,
+            title: title.clone()
+        })
+    );
+    assert_eq!(
+        retroarch(&format!("Leaderboard 104370 canceled: {title}")),
+        Some(Event::LeaderboardFailed {
+            id: 104370,
+            title: title.clone()
+        })
+    );
+    for (score, value) in [("1:23.45", 8345), ("001234", 1234), ("-5", -5)] {
+        assert_eq!(
+            retroarch(&format!(
+                "Submitting {score} ({value}) for leaderboard 104370: {title}"
+            )),
+            Some(Event::LeaderboardSubmitted {
+                id: 104370,
+                title: title.clone(),
+                score: score.to_owned(),
+                value
+            })
+        );
+    }
+    let line = "41:07:532 Core\\AchievementManager.cpp:78 I[RetroAchievements]: Leaderboard 7 started: Lap";
+    assert_eq!(
+        Event::parse(Emulator::Dolphin, line),
+        Some(Event::LeaderboardStarted {
+            id: 7,
+            title: "Lap".to_owned()
+        })
+    );
+}
+
+#[test]
 fn messages_that_are_no_unlock_are_ignored() {
     for message in [
         "Unlocked unofficial achievement 5: Test",
@@ -77,6 +118,10 @@ fn messages_that_are_no_unlock_are_ignored() {
         "Error awarding achievement 5: timeout, retrying immediately",
         "Awarding achievement 99999999999: Too large",
         "Subset 12 loaded",
+        "Leaderboard 5 entry submission not allowed in softcore",
+        "Leaderboard 5 submission 100 completed after 2 attempts",
+        "Spectated 1:23.45 (8345) for leaderboard 5: Lap",
+        "Error submitting leaderboard entry 5: timeout, retrying immediately",
     ] {
         assert_eq!(retroarch(message), None, "{message}");
     }
@@ -153,4 +198,28 @@ fn a_restarted_log_is_read_again_even_when_it_is_longer() {
         tail.read_lines().unwrap(),
         ["a much longer third session", "line"]
     );
+}
+
+#[test]
+fn dolphin_counts_the_time_in_the_game_by_its_frames() {
+    for (took, frames, passed) in [
+        ("16.68335000\n", 60, Duration::from_secs(1)),
+        ("20.00000000\n", 50, Duration::from_secs(1)),
+        ("20.00000000\n", 25, Duration::from_millis(500)),
+    ] {
+        let folder = TempDir::new().unwrap();
+        let times = folder.path().join("vblank_times.txt");
+        append(&times, &took.repeat(500));
+        let mut counted = Frames::attach(Emulator::Dolphin, &log(&folder)).unwrap();
+        assert_eq!(counted.passed(), None);
+        append(&times, &"5.10000000\n".repeat(frames));
+        assert_eq!(counted.passed(), Some(passed));
+        assert_eq!(counted.passed(), Some(Duration::ZERO));
+    }
+}
+
+#[test]
+fn retroarch_writes_no_frames_down() {
+    let folder = TempDir::new().unwrap();
+    assert!(Frames::attach(Emulator::RetroArch, &log(&folder)).is_none());
 }

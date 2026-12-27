@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
 use cheevo_core::achievements::{AchievementDetails, Unlock};
-use cheevo_core::popup::{Board, Points};
+use cheevo_core::popup::{Board, Points, Popup};
 
 const POINTS: Points = Points {
     hardcore: 1000,
@@ -78,4 +78,21 @@ fn an_achievement_without_points_shows_no_score() {
     let achievements = BTreeMap::from([(1, achievement(Unlock::Locked, 0))]);
     let mut board = Board::new(achievements, Some(POINTS));
     assert_eq!(board.unlock(1, "", true).score, None);
+}
+
+#[test]
+fn a_popup_tells_the_overlay_its_kind() {
+    let unlocked = Popup::Unlocked(Board::default().unlock(9, "Subset Hero", true));
+    let sent = serde_json::to_value(unlocked).unwrap();
+    assert_eq!(sent["kind"], "unlocked");
+    assert_eq!(sent["title"], "Subset Hero");
+
+    let hidden = Popup::Tracker {
+        id: 3,
+        display: None,
+    };
+    assert_eq!(
+        serde_json::to_value(hidden).unwrap(),
+        serde_json::json!({ "kind": "tracker", "id": 3, "display": null })
+    );
 }

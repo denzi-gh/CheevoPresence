@@ -24,6 +24,15 @@ static SCORED: LazyLock<Regex> = LazyLock::new(|| {
         .expect("valid pattern")
 });
 
+static ATTEMPT: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"^Leaderboard (\d+) (started|canceled): (.*)$").expect("valid pattern")
+});
+
+static SUBMITTED: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"^Submitting (.*?) \((-?\d+)\) for leaderboard (\d+): (.*)$")
+        .expect("valid pattern")
+});
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Emulator {
@@ -48,6 +57,20 @@ pub enum Event {
     Scored {
         achievement: u32,
         total: u32,
+    },
+    LeaderboardStarted {
+        id: u32,
+        title: String,
+    },
+    LeaderboardFailed {
+        id: u32,
+        title: String,
+    },
+    LeaderboardSubmitted {
+        id: u32,
+        title: String,
+        score: String,
+        value: i64,
     },
 }
 
@@ -83,6 +106,23 @@ impl Event {
             return Some(Self::Scored {
                 achievement: found[1].parse().ok()?,
                 total: found[2].parse().ok()?,
+            });
+        }
+        if let Some(found) = ATTEMPT.captures(message) {
+            let id = found[1].parse().ok()?;
+            let title = found[3].to_owned();
+            return Some(if &found[2] == "started" {
+                Self::LeaderboardStarted { id, title }
+            } else {
+                Self::LeaderboardFailed { id, title }
+            });
+        }
+        if let Some(found) = SUBMITTED.captures(message) {
+            return Some(Self::LeaderboardSubmitted {
+                id: found[3].parse().ok()?,
+                title: found[4].to_owned(),
+                score: found[1].trim().to_owned(),
+                value: found[2].parse().ok()?,
             });
         }
         let found = LOADED.captures(message)?;

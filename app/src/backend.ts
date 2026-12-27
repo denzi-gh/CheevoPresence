@@ -6,7 +6,18 @@ export type PlayMode = "softcore" | "hardcore";
 export type ClearAfter = 3 | 5 | 10 | 30 | 60 | "never";
 export type LogLevel = "error" | "warning" | "info" | "debug";
 export type System = "windows" | "mac" | "linux";
-export type PopupSample = "hardcore" | "softcore";
+export type PopupSample =
+  | "hardcore"
+  | "softcore"
+  | "progress"
+  | "challenge"
+  | "challenge_earned"
+  | "challenge_lost"
+  | "challenge_failed"
+  | "leaderboard_started"
+  | "leaderboard_failed"
+  | "leaderboard_submitted"
+  | "tracker";
 export type Corner = "top_left" | "top_right" | "bottom_left" | "bottom_right";
 export type PopupSound = "ps5" | "xbox" | "steam";
 export type Emulator = "retroarch" | "dolphin";
@@ -153,7 +164,7 @@ export const backend = {
   appInfo: () => invoke<AppInfo>("app_info"),
   updates: () => invoke<Updates>("updates"),
   checkForUpdates: () => invoke<void>("check_for_updates"),
-  testPopup: (sample: PopupSample) => invoke<void>("test_popup", { sample }),
+  testPopup: (sample: PopupSample) => invoke<boolean>("test_popup", { sample }),
   emulators: () => invoke<EmulatorView[]>("emulators"),
   setUpEmulator: (emulator: Emulator) => invoke<void>("set_up_emulator", { emulator }),
   installUpdate: () => invoke<void>("install_update"),

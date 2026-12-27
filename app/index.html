@@ -272,7 +272,7 @@
             <div class="row">
               <div class="row-text">
                 <div class="row-title" id="show-popups-title">Show pop-ups over the game</div>
-                <div class="row-sub" id="show-popups-sub">Shows each achievement the moment you unlock it in RetroArch or Dolphin</div>
+                <div class="row-sub" id="show-popups-sub">Shows unlocks and leaderboard attempts live from RetroArch and Dolphin</div>
               </div>
               <button type="button" role="switch" class="switch" data-setting="show_popups" aria-checked="false" aria-labelledby="show-popups-title" aria-describedby="show-popups-sub"></button>
             </div>
@@ -308,7 +308,6 @@
             <div class="row">
               <div class="row-text">
                 <div class="row-title">Volume</div>
-                <div class="row-sub">At 0% the pop-ups play without sound</div>
               </div>
               <div id="popup-volume" class="stepper" role="group" aria-label="Pop-up volume">
                 <button type="button" data-step="down" aria-label="Quieter">
@@ -340,15 +339,77 @@
               <button type="button" id="dolphin-set-up" class="button row-button" aria-label="Set up Dolphin" hidden>Set up</button>
             </div>
           </div>
-          <p class="caption">Set up turns on the emulator's log file, where it writes down each unlock. Your old settings stay next to it as a backup.</p>
         </section>
-        <section aria-labelledby="try-popups-heading">
-          <div class="section-row"><h2 id="try-popups-heading">Try it</h2></div>
-          <div id="try-popups" class="group group-padded button-row">
-            <button type="button" class="button" data-sample="hardcore">Hardcore</button>
-            <button type="button" class="button" data-sample="softcore">Softcore</button>
+        <section aria-labelledby="popup-test-toggle">
+          <h2 class="fold">
+            <button type="button" id="popup-test-toggle" aria-expanded="false" aria-controls="popup-test">
+              Pop-Up Test
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+            </button>
+          </h2>
+          <div id="popup-test" hidden>
+            <div id="try-popups" class="group">
+              <div class="row">
+                <div class="row-text">
+                  <div class="row-title">Achievement unlock</div>
+                  <div class="row-sub">Pops up when you unlock an achievement</div>
+                </div>
+                <button type="button" class="button row-button" data-sample="hardcore">Hardcore</button>
+                <button type="button" class="button row-button" data-sample="softcore">Softcore</button>
+              </div>
+              <div class="row">
+                <div class="row-text">
+                  <div class="row-title">Progress counter</div>
+                  <div class="row-sub">Counts up with each step, like 4/10 enemies, and stays while you keep going</div>
+                </div>
+                <button type="button" class="button row-button" data-sample="progress" aria-label="Test progress counter">Count up</button>
+              </div>
+              <div class="row" id="try-challenge">
+                <div class="row-text">
+                  <div class="row-title">Challenge indicator</div>
+                  <div class="row-sub">Badge that stays while a challenge can still be earned</div>
+                </div>
+                <button type="button" class="button row-button" data-sample="challenge" aria-label="Test challenge indicator">Show</button>
+                <button type="button" class="button row-button" data-sample="challenge_lost" aria-label="Fail the challenge" hidden>Fail</button>
+                <button type="button" class="button row-button" data-sample="challenge_earned" aria-label="Earn the challenge" hidden>Earn</button>
+              </div>
+              <div class="row">
+                <div class="row-text">
+                  <div class="row-title">Challenge failed</div>
+                  <div class="row-sub">Pops up when a challenge can't be earned any more</div>
+                </div>
+                <button type="button" class="button row-button" data-sample="challenge_failed" aria-label="Test challenge failed">Show</button>
+              </div>
+              <div class="row">
+                <div class="row-text">
+                  <div class="row-title">Leaderboard started</div>
+                  <div class="row-sub">Pops up when an attempt begins</div>
+                </div>
+                <button type="button" class="button row-button" data-sample="leaderboard_started" aria-label="Test leaderboard started">Show</button>
+              </div>
+              <div class="row">
+                <div class="row-text">
+                  <div class="row-title">Leaderboard failed</div>
+                  <div class="row-sub">Pops up when an attempt is cancelled</div>
+                </div>
+                <button type="button" class="button row-button" data-sample="leaderboard_failed" aria-label="Test leaderboard failed">Show</button>
+              </div>
+              <div class="row">
+                <div class="row-text">
+                  <div class="row-title">Leaderboard submitted</div>
+                  <div class="row-sub">Pops up with your score and your rank</div>
+                </div>
+                <button type="button" class="button row-button" data-sample="leaderboard_submitted" aria-label="Test leaderboard submitted">Show</button>
+              </div>
+              <div class="row">
+                <div class="row-text">
+                  <div class="row-title">Leaderboard tracker <span class="tag">Experimental</span></div>
+                  <div class="row-sub">Live time of an attempt. Not accurate yet, it can differ from the game's own time.</div>
+                </div>
+                <button type="button" class="button row-button" data-sample="tracker" aria-label="Test leaderboard tracker" aria-pressed="false">Show</button>
+              </div>
+            </div>
           </div>
-          <p class="caption">Plays over the game if one is open, otherwise in the corner of your screen.</p>
         </section>
       </div>
 
@@ -366,10 +427,9 @@
             <div class="row">
               <div class="row-text">
                 <label class="row-title" for="theme">Theme</label>
-                <div class="row-sub" id="theme-sub">System uses Paper or Graphite, following Windows</div>
               </div>
               <div class="select">
-                <select id="theme" aria-describedby="theme-sub">
+                <select id="theme">
                   <option value="system">System</option>
                   <option value="graphite" selected>Graphite</option>
                   <option value="paper">Paper</option>

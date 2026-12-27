@@ -38,10 +38,25 @@ export function bindPopupsTab(
     showVolume(popup_volume);
   });
 
-  element("try-popups").addEventListener("click", (event) => {
+  const toggle = element("popup-test-toggle");
+  toggle.addEventListener("click", () => {
+    const test = element("popup-test");
+    test.hidden = !test.hidden;
+    toggle.setAttribute("aria-expanded", String(!test.hidden));
+  });
+
+  element("try-popups").addEventListener("click", async (event) => {
     const button = (event.target as Element).closest<HTMLElement>("[data-sample]");
-    if (button) {
-      void backend.testPopup(button.dataset.sample as PopupSample);
+    if (!button) {
+      return;
+    }
+    const stays = await backend.testPopup(button.dataset.sample as PopupSample);
+    if (button.hasAttribute("aria-pressed")) {
+      button.setAttribute("aria-pressed", String(stays));
+      button.textContent = stays ? "Hide" : "Show";
+    }
+    if (button.closest("#try-challenge")) {
+      swapButtons(element("try-challenge"));
     }
   });
 
@@ -67,13 +82,20 @@ export function bindPopupsTab(
   return refresh;
 }
 
+function swapButtons(row: HTMLElement): void {
+  for (const button of row.querySelectorAll<HTMLElement>("[data-sample]")) {
+    button.hidden = !button.hidden;
+  }
+  row.querySelector<HTMLElement>("[data-sample]:not([hidden])")!.focus();
+}
+
 function showEmulator({ emulator, state }: EmulatorView): void {
   const name = NAMES[emulator];
   const texts: Record<EmulatorView["state"], string> = {
     unknown: `Open ${name} once so CheevoPresence can find it`,
     ready: "Ready",
-    log_off: "Its log file is off, so unlocks can't be seen yet",
-    still_open: `Its log file is off. Close ${name} to set it up.`,
+    log_off: "Doesn't write down everything yet",
+    still_open: `Doesn't write down everything yet. Close ${name} to set it up.`,
   };
   setText(`${emulator}-state`, texts[state]);
   element(`${emulator}-set-up`).hidden = state !== "log_off";

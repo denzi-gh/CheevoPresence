@@ -136,8 +136,8 @@ pub async fn install_update(app: AppHandle) {
 }
 
 #[tauri::command]
-pub fn test_popup(popups: State<'_, Popups>, sample: Sample) {
-    popups.test(sample);
+pub fn test_popup(app: AppHandle, popups: State<'_, Popups>, sample: Sample) -> bool {
+    popups.test(&app, sample)
 }
 
 #[tauri::command]

@@ -22,7 +22,7 @@ impl Emulator {
         }
     }
 
-    pub(super) fn settings_file(self, program: &Path, folders: &UserFolders) -> Option<PathBuf> {
+    pub(super) fn settings_folder(self, program: &Path, folders: &UserFolders) -> Option<PathBuf> {
         let home = program.parent()?;
         match self {
             Self::RetroArch => retroarch_settings(home, folders),
@@ -46,13 +46,12 @@ fn retroarch_settings(home: &Path, folders: &UserFolders) -> Option<PathBuf> {
     ]
     .into_iter()
     .flatten()
-    .map(|folder| folder.join("retroarch.cfg"))
-    .find(|file| file.exists())
+    .find(|folder| folder.join("retroarch.cfg").exists())
 }
 
 fn retroarch_log(home: &Path, folders: &UserFolders) -> Option<PathBuf> {
     let config = retroarch_settings(home, folders)
-        .and_then(|file| fs::read(file).ok())
+        .and_then(|folder| fs::read(folder.join("retroarch.cfg")).ok())
         .unwrap_or_default();
     let folder = log_folder(&String::from_utf8_lossy(&config), home);
     let files = fs::read_dir(folder).ok()?;
@@ -90,7 +89,7 @@ fn dolphin_settings(home: &Path, folders: &UserFolders) -> Option<PathBuf> {
     dolphin_users(home, folders)
         .into_iter()
         .find(|user| user.exists())
-        .map(|user| user.join("Config").join("Logger.ini"))
+        .map(|user| user.join("Config"))
 }
 
 fn dolphin_log(home: &Path, folders: &UserFolders) -> Option<PathBuf> {

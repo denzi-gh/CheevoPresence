@@ -100,6 +100,17 @@
   white-space: nowrap;
 }
 
+.tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  color: var(--warn);
+  font-size: 11px;
+  font-weight: 700;
+}
+
 .switch {
   flex: none;
   display: flex;

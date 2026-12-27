@@ -46,8 +46,14 @@ pub fn find_game() -> Option<GameWindow> {
             let program = program(window)?;
             Emulator::from_program(program.file_name()?.to_str()?)?;
             let size = i64::from(area.width) * i64::from(area.height);
-            let rank = (active.as_ref() == Some(&program), is_running(window), size);
-            Some((rank, GameWindow { program, area }))
+            let is_active = active.as_ref() == Some(&program);
+            let rank = (is_active, is_running(window), size);
+            let game = GameWindow {
+                program,
+                area,
+                is_active,
+            };
+            Some((rank, game))
         })
         .max_by_key(|(rank, _)| *rank)
         .map(|(_, game)| game)
