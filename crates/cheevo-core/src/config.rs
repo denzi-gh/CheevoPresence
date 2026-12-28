@@ -1,6 +1,8 @@
 use serde::{Deserialize, Serialize, Serializer};
 use serde_json::Value;
 
+use crate::popup::Popup;
+
 pub const SCHEMA_VERSION: u32 = 3;
 pub const MIN_INTERVAL_SECONDS: u32 = 45;
 pub const MAX_INTERVAL_SECONDS: u32 = 120;
@@ -22,12 +24,35 @@ pub struct Config {
     pub clear_after: ClearAfter,
     pub start_on_boot: bool,
     pub show_popups: bool,
+    pub show_popup_unlocked: bool,
+    pub show_popup_progress: bool,
+    pub show_popup_challenge: bool,
+    pub show_popup_challenge_failed: bool,
+    pub show_popup_leaderboard_started: bool,
+    pub show_popup_leaderboard_failed: bool,
+    pub show_popup_leaderboard_submitted: bool,
+    pub show_popup_tracker: bool,
     pub popup_sound: PopupSound,
     pub popup_volume: u8,
     pub popup_corner: Corner,
     pub theme: Theme,
     pub log_level: LogLevel,
     pub schema_version: u32,
+}
+
+impl Config {
+    pub fn shows(&self, popup: &Popup) -> bool {
+        match popup {
+            Popup::Unlocked(_) => self.show_popup_unlocked,
+            Popup::Progress { .. } => self.show_popup_progress,
+            Popup::Challenge { .. } => self.show_popup_challenge,
+            Popup::ChallengeFailed { .. } => self.show_popup_challenge_failed,
+            Popup::LeaderboardStarted { .. } => self.show_popup_leaderboard_started,
+            Popup::LeaderboardFailed { .. } => self.show_popup_leaderboard_failed,
+            Popup::LeaderboardSubmitted { .. } => self.show_popup_leaderboard_submitted,
+            Popup::Tracker { .. } => self.show_popup_tracker,
+        }
+    }
 }
 
 impl Default for Config {
@@ -46,6 +71,14 @@ impl Default for Config {
             clear_after: ClearAfter::default(),
             start_on_boot: false,
             show_popups: false,
+            show_popup_unlocked: true,
+            show_popup_progress: false,
+            show_popup_challenge: false,
+            show_popup_challenge_failed: false,
+            show_popup_leaderboard_started: true,
+            show_popup_leaderboard_failed: true,
+            show_popup_leaderboard_submitted: true,
+            show_popup_tracker: false,
             popup_sound: PopupSound::default(),
             popup_volume: DEFAULT_POPUP_VOLUME,
             popup_corner: Corner::default(),
@@ -89,6 +122,26 @@ impl From<&Value> for Config {
             clear_after: ClearAfter::parse(&raw["clear_after"]).unwrap_or_default(),
             start_on_boot: flag("start_on_boot", defaults.start_on_boot),
             show_popups: flag("show_popups", defaults.show_popups),
+            show_popup_unlocked: flag("show_popup_unlocked", defaults.show_popup_unlocked),
+            show_popup_progress: flag("show_popup_progress", defaults.show_popup_progress),
+            show_popup_challenge: flag("show_popup_challenge", defaults.show_popup_challenge),
+            show_popup_challenge_failed: flag(
+                "show_popup_challenge_failed",
+                defaults.show_popup_challenge_failed,
+            ),
+            show_popup_leaderboard_started: flag(
+                "show_popup_leaderboard_started",
+                defaults.show_popup_leaderboard_started,
+            ),
+            show_popup_leaderboard_failed: flag(
+                "show_popup_leaderboard_failed",
+                defaults.show_popup_leaderboard_failed,
+            ),
+            show_popup_leaderboard_submitted: flag(
+                "show_popup_leaderboard_submitted",
+                defaults.show_popup_leaderboard_submitted,
+            ),
+            show_popup_tracker: flag("show_popup_tracker", defaults.show_popup_tracker),
             popup_sound: parse_or_default(&raw["popup_sound"]),
             popup_volume: to_volume(&raw["popup_volume"]),
             popup_corner: parse_or_default(&raw["popup_corner"]),

@@ -15,9 +15,9 @@ use windows_sys::Win32::System::Threading::{
     OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, GetClientRect, GetForegroundWindow, GetWindowTextW, GetWindowThreadProcessId,
-    HWND_TOPMOST, IsIconic, IsWindowVisible, SWP_NOACTIVATE, SWP_NOOWNERZORDER, SWP_SHOWWINDOW,
-    SetWindowPos,
+    EnumWindows, GetClassNameW, GetClientRect, GetForegroundWindow, GetWindowTextW,
+    GetWindowThreadProcessId, HWND_TOPMOST, IsIconic, IsWindowVisible, SWP_NOACTIVATE,
+    SWP_NOOWNERZORDER, SWP_SHOWWINDOW, SetWindowPos,
 };
 use windows_sys::core::BOOL;
 
@@ -130,12 +130,21 @@ fn client_area(window: HWND) -> Option<Area> {
     })
 }
 
-// Dolphin lists "JIT64 | Vulkan | HLE" in the title of its game window only.
+// Dolphin lists "JIT64 | Vulkan | HLE" in the title of its game window only. RALibretro draws only its game with SDL.
 fn is_running(window: HWND) -> bool {
     let mut title = [0u16; 256];
-    let length = unsafe { GetWindowTextW(window, title.as_mut_ptr(), 256) };
-    let length = usize::try_from(length).unwrap_or(0);
-    String::from_utf16_lossy(&title[..length]).contains(" | ")
+    let mut class = [0u16; 256];
+    let (title_length, class_length) = unsafe {
+        (
+            GetWindowTextW(window, title.as_mut_ptr(), 256),
+            GetClassNameW(window, class.as_mut_ptr(), 256),
+        )
+    };
+    text(&title, title_length).contains(" | ") || text(&class, class_length) == "SDL_app"
+}
+
+fn text(buffer: &[u16], length: i32) -> String {
+    String::from_utf16_lossy(&buffer[..usize::try_from(length).unwrap_or(0)])
 }
 
 fn program(window: HWND) -> Option<PathBuf> {

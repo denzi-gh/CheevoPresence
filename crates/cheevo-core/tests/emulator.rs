@@ -110,6 +110,59 @@ fn leaderboard_attempts_are_read() {
 }
 
 #[test]
+fn an_attempt_that_is_not_sent_is_over() {
+    for message in [
+        "Leaderboard 5 entry submission not allowed in softcore",
+        "Leaderboard 5 entry submission not allowed in casual mode",
+        "Leaderboard 5 entry submission blocked by client",
+        "Spectated 1:23.45 (8345) for leaderboard 5: Lap",
+    ] {
+        assert_eq!(
+            retroarch(message),
+            Some(Event::LeaderboardNotSent { id: 5 }),
+            "{message}"
+        );
+    }
+}
+
+#[test]
+fn ralibretro_lines_are_read() {
+    let ralibretro = |line: &str| Event::parse(Emulator::RALibretro, line);
+    assert_eq!(
+        ralibretro("111226.349|INFO| Game 9405 loaded, hardcore disabled\r"),
+        Some(Event::GameLoaded {
+            id: 9405,
+            hardcore: false,
+            spectating: false
+        })
+    );
+    assert_eq!(
+        ralibretro("111348.456|INFO| Leaderboard 165042 started: Huntsman Boss Stage Speedrun"),
+        Some(Event::LeaderboardStarted {
+            id: 165042,
+            title: "Huntsman Boss Stage Speedrun".to_owned()
+        })
+    );
+    assert_eq!(
+        ralibretro("111226.349|INFO| Rich presence: Awarding achievement 5: Fake"),
+        None
+    );
+    assert_eq!(ralibretro("Awarding achievement 5: Fake"), None);
+}
+
+#[test]
+fn a_new_start_of_ralibretro_forgets_the_game_of_the_last_one() {
+    let folder = TempDir::new().unwrap();
+    append(
+        &log(&folder),
+        "111226.349|INFO| Game 9405 loaded, hardcore enabled\r\n\r\n182400.000|INFO| Log started at 09/24/26 18:24:00\r\n",
+    );
+    let watcher = Watcher::attach(Emulator::RALibretro, log(&folder)).unwrap();
+    assert_eq!(watcher.session().game_id, None);
+    assert!(!watcher.session().hardcore);
+}
+
+#[test]
 fn messages_that_are_no_unlock_are_ignored() {
     for message in [
         "Unlocked unofficial achievement 5: Test",
@@ -118,9 +171,7 @@ fn messages_that_are_no_unlock_are_ignored() {
         "Error awarding achievement 5: timeout, retrying immediately",
         "Awarding achievement 99999999999: Too large",
         "Subset 12 loaded",
-        "Leaderboard 5 entry submission not allowed in softcore",
         "Leaderboard 5 submission 100 completed after 2 attempts",
-        "Spectated 1:23.45 (8345) for leaderboard 5: Lap",
         "Error submitting leaderboard entry 5: timeout, retrying immediately",
     ] {
         assert_eq!(retroarch(message), None, "{message}");
@@ -219,7 +270,9 @@ fn dolphin_counts_the_time_in_the_game_by_its_frames() {
 }
 
 #[test]
-fn retroarch_writes_no_frames_down() {
+fn only_dolphin_writes_its_frames_down() {
     let folder = TempDir::new().unwrap();
-    assert!(Frames::attach(Emulator::RetroArch, &log(&folder)).is_none());
+    for emulator in [Emulator::RetroArch, Emulator::RALibretro] {
+        assert!(Frames::attach(emulator, &log(&folder)).is_none());
+    }
 }

@@ -38,6 +38,7 @@ fn programs_are_recognised_by_name() {
         ("retroarch.exe", Some(Emulator::RetroArch)),
         ("RetroArch_debug.exe", Some(Emulator::RetroArch)),
         ("Dolphin.exe", Some(Emulator::Dolphin)),
+        ("RALibretro.exe", Some(Emulator::RALibretro)),
         ("explorer.exe", None),
     ] {
         assert_eq!(Emulator::from_program(name), expected, "{name}");
@@ -77,6 +78,13 @@ fn retroarch_follows_its_configured_folder() {
             .unwrap()
             .ends_with("logs/retroarch.log")
     );
+}
+
+#[test]
+fn ralibretro_logs_next_to_itself() {
+    let pc = Pc::new();
+    let log = pc.0.path().join("emulator/RACache/RALog.txt");
+    assert_eq!(pc.find(Emulator::RALibretro), Some(log));
 }
 
 #[test]

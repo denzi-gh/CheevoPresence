@@ -17,6 +17,8 @@ impl Emulator {
             Some(Self::RetroArch)
         } else if name.starts_with("dolphin") {
             Some(Self::Dolphin)
+        } else if name.starts_with("ralibretro") {
+            Some(Self::RALibretro)
         } else {
             None
         }
@@ -27,6 +29,7 @@ impl Emulator {
         match self {
             Self::RetroArch => retroarch_settings(home, folders),
             Self::Dolphin => dolphin_settings(home, folders),
+            Self::RALibretro => Some(home.to_owned()),
         }
     }
 
@@ -35,6 +38,7 @@ impl Emulator {
         match self {
             Self::RetroArch => retroarch_log(home, folders),
             Self::Dolphin => dolphin_log(home, folders),
+            Self::RALibretro => Some(home.join("RACache").join("RALog.txt")),
         }
     }
 }

@@ -20,7 +20,7 @@ export type PopupSample =
   | "tracker";
 export type Corner = "top_left" | "top_right" | "bottom_left" | "bottom_right";
 export type PopupSound = "ps5" | "xbox" | "steam";
-export type Emulator = "retroarch" | "dolphin";
+export type Emulator = "retroarch" | "dolphin" | "ralibretro";
 
 export interface EmulatorView {
   emulator: Emulator;
@@ -95,6 +95,14 @@ export interface Settings {
   clear_after: ClearAfter;
   start_on_boot: boolean;
   show_popups: boolean;
+  show_popup_unlocked: boolean;
+  show_popup_progress: boolean;
+  show_popup_challenge: boolean;
+  show_popup_challenge_failed: boolean;
+  show_popup_leaderboard_started: boolean;
+  show_popup_leaderboard_failed: boolean;
+  show_popup_leaderboard_submitted: boolean;
+  show_popup_tracker: boolean;
   popup_sound: PopupSound;
   popup_volume: number;
   popup_corner: Corner;

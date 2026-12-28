@@ -87,13 +87,14 @@ impl Emulator {
         match self {
             Self::RetroArch => &RETROARCH,
             Self::Dolphin => &DOLPHIN,
+            Self::RALibretro => &[],
         }
     }
 
     fn line(self, key: &str, value: &str) -> String {
         match self {
             Self::RetroArch => format!("{key} = \"{value}\""),
-            Self::Dolphin => format!("{key} = {value}"),
+            Self::Dolphin | Self::RALibretro => format!("{key} = {value}"),
         }
     }
 }

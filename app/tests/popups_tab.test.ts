@@ -9,9 +9,9 @@ async function openTab(): Promise<void> {
   await click(byId("tab-popups"));
 }
 
-async function openTests(): Promise<void> {
+async function openSettings(): Promise<void> {
   await openTab();
-  await click(named("button", "Pop-Up Test"));
+  await click(named("button", "Pop-Up Settings"));
 }
 
 describe("the pop-ups tab", () => {
@@ -65,15 +65,15 @@ describe("the pop-ups tab", () => {
     ["Test leaderboard tracker", "tracker"],
   ])("plays the %s pop-up", async (name, sample) => {
     const calls = await openWindow("Popups");
-    await openTests();
+    await openSettings();
     await click(named("button", name));
     expect(calls.at(-1)).toEqual({ command: "test_popup", args: { sample } });
   });
 
-  it("keeps the tests folded until you open them", async () => {
+  it("keeps the settings of each pop-up folded until you open them", async () => {
     await openWindow("Popups");
-    const toggle = named("button", "Pop-Up Test");
-    const test = byId("popup-test");
+    const toggle = named("button", "Pop-Up Settings");
+    const test = byId("popup-settings");
     const state = () => [test.hidden, toggle.getAttribute("aria-expanded")];
     expect(state()).toEqual([true, "false"]);
     expect(document.querySelectorAll("[data-sample]")).toHaveLength(
@@ -85,32 +85,68 @@ describe("the pop-ups tab", () => {
     expect(state()).toEqual([true, "false"]);
   });
 
-  it("leaves a shown tracker alone when the tests fold", async () => {
+  it.each([
+    ["Achievement unlock", "show_popup_unlocked", "true"],
+    ["Leaderboard started", "show_popup_leaderboard_started", "true"],
+    ["Leaderboard failed", "show_popup_leaderboard_failed", "true"],
+    ["Leaderboard submitted", "show_popup_leaderboard_submitted", "true"],
+    ["Leaderboard tracker Experimental", "show_popup_tracker", "false"],
+  ] as const)("switches only %s", async (name, setting, checked) => {
     const calls = await openWindow("Popups");
-    await openTests();
+    await openSettings();
+    const toggle = named("switch", name);
+    expect(toggle.closest("[hidden]")).toBeNull();
+    expect(toggle.getAttribute("aria-checked")).toBe(checked);
+    await click(toggle);
+    expect(saved(calls)).toEqual([{ ...SETTINGS, [setting]: !SETTINGS[setting] }]);
+  });
+
+  it.each(["Progress counter", "Challenge indicator", "Challenge failed"])(
+    "hides %s and keeps it off",
+    async (name) => {
+      await openWindow("Popups");
+      await openSettings();
+      const toggle = named("switch", name);
+      expect(toggle.closest<HTMLElement>(".row")!.hidden).toBe(true);
+      expect(toggle.getAttribute("aria-checked")).toBe("false");
+    },
+  );
+
+  it("plays a test although its pop-up is off", async () => {
+    const calls = await openWindow("Popups", {
+      settings: { ...SETTINGS, show_popup_leaderboard_failed: false },
+    });
+    await openSettings();
+    await click(named("button", "Test leaderboard failed"));
+    expect(calls.at(-1)!.args).toEqual({ sample: "leaderboard_failed" });
+  });
+
+  it("leaves a shown tracker alone when the settings fold", async () => {
+    const calls = await openWindow("Popups");
+    await openSettings();
     const tracker = named("button", "Test leaderboard tracker");
     await click(tracker);
     const sent = calls.filter(({ command }) => command === "test_popup").length;
-    await click(named("button", "Pop-Up Test"));
+    await click(named("button", "Pop-Up Settings"));
     expect(calls.filter(({ command }) => command === "test_popup")).toHaveLength(sent);
     expect(tracker.getAttribute("aria-pressed")).toBe("true");
   });
 
   it("says that the leaderboard tracker is experimental", async () => {
     await openWindow("Popups");
-    expect(byId("popup-test").querySelector(".tag")!.textContent).toBe("Experimental");
+    expect(byId("popup-settings").querySelector(".tag")!.textContent).toBe("Experimental");
   });
 
   it("offers to hide what stays on screen", async () => {
     await openWindow("Popups");
-    await openTests();
+    await openSettings();
     const tracker = named("button", "Test leaderboard tracker");
     await click(tracker);
     expect(tracker.textContent).toBe("Hide");
     expect(tracker.getAttribute("aria-pressed")).toBe("true");
     const failed = named("button", "Test leaderboard failed");
     await click(failed);
-    expect(failed.textContent).toBe("Show");
+    expect(failed.textContent).toBe("Test");
   });
 
   it.each([
@@ -118,7 +154,7 @@ describe("the pop-ups tab", () => {
     ["Earn the challenge", "challenge_earned"],
   ])("ends a shown challenge: %s", async (name, sample) => {
     const calls = await openWindow("Popups");
-    await openTests();
+    await openSettings();
     const show = named("button", "Test challenge indicator");
     await click(show);
     expect(show.hidden).toBe(true);
@@ -147,6 +183,13 @@ describe("the pop-ups tab", () => {
     await openTab();
     expect(text("dolphin-state")).toBe(words);
     expect(byId("dolphin-set-up").hidden).toBe(hidden);
+  });
+
+  it("says that RALibretro is ready", async () => {
+    await openWindow("Popups");
+    await openTab();
+    expect(text("ralibretro-state")).toBe("Ready");
+    expect(byId("ralibretro-set-up").hidden).toBe(true);
   });
 
   it("sets an emulator up and looks again", async () => {

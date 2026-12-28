@@ -11,6 +11,9 @@ static DOLPHIN: LazyLock<Regex> = LazyLock::new(|| {
 static RETROARCH: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^(?:\[[A-Z]+\] )?\[RCHEEVOS\]:? (.*)$").expect("valid pattern"));
 
+static RALIBRETRO: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^\d{6}\.\d{3}\|[A-Z ]{4}\| (.*)$").expect("valid pattern"));
+
 static LOADED: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"^Game (\d+) loaded, hardcore (enabled|disabled)(, spectating)?$")
         .expect("valid pattern")
@@ -33,11 +36,19 @@ static SUBMITTED: LazyLock<Regex> = LazyLock::new(|| {
         .expect("valid pattern")
 });
 
+static NOT_SENT: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r"^(?:Leaderboard (\d+) entry submission (?:not allowed in .*|blocked by client)|Spectated .*? \(-?\d+\) for leaderboard (\d+): .*)$",
+    )
+    .expect("valid pattern")
+});
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Emulator {
     RetroArch,
     Dolphin,
+    RALibretro,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -72,6 +83,9 @@ pub enum Event {
         score: String,
         value: i64,
     },
+    LeaderboardNotSent {
+        id: u32,
+    },
 }
 
 impl Event {
@@ -79,6 +93,7 @@ impl Event {
         let prefix = match emulator {
             Emulator::RetroArch => &RETROARCH,
             Emulator::Dolphin => &DOLPHIN,
+            Emulator::RALibretro => &RALIBRETRO,
         };
         Self::from_message(prefix.captures(line.trim_end())?.get(1)?.as_str())
     }
@@ -93,7 +108,7 @@ impl Event {
             "Game closed." => return Some(Self::GameClosed),
             _ => {}
         }
-        if message.starts_with("Unloading game ") {
+        if message.starts_with("Unloading game ") || message.starts_with("Log started at ") {
             return Some(Self::GameClosed);
         }
         if let Some(found) = UNLOCKED.captures(message) {
@@ -124,6 +139,10 @@ impl Event {
                 score: found[1].trim().to_owned(),
                 value: found[2].parse().ok()?,
             });
+        }
+        if let Some(found) = NOT_SENT.captures(message) {
+            let id = found.get(1).or(found.get(2))?.as_str().parse().ok()?;
+            return Some(Self::LeaderboardNotSent { id });
         }
         let found = LOADED.captures(message)?;
         Some(Self::GameLoaded {

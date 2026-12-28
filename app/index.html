@@ -272,7 +272,7 @@
             <div class="row">
               <div class="row-text">
                 <div class="row-title" id="show-popups-title">Show pop-ups over the game</div>
-                <div class="row-sub" id="show-popups-sub">Shows unlocks and leaderboard attempts live from RetroArch and Dolphin</div>
+                <div class="row-sub" id="show-popups-sub">Shows unlocks and leaderboard attempts live from RetroArch, Dolphin and RALibretro</div>
               </div>
               <button type="button" role="switch" class="switch" data-setting="show_popups" aria-checked="false" aria-labelledby="show-popups-title" aria-describedby="show-popups-sub"></button>
             </div>
@@ -338,75 +338,90 @@
               </div>
               <button type="button" id="dolphin-set-up" class="button row-button" aria-label="Set up Dolphin" hidden>Set up</button>
             </div>
+            <div class="row">
+              <div class="row-text" aria-live="polite">
+                <div class="row-title">RALibretro</div>
+                <div class="row-sub" id="ralibretro-state">Checking…</div>
+              </div>
+              <button type="button" id="ralibretro-set-up" class="button row-button" aria-label="Set up RALibretro" hidden>Set up</button>
+            </div>
           </div>
         </section>
-        <section aria-labelledby="popup-test-toggle">
+        <section aria-labelledby="popup-settings-toggle">
           <h2 class="fold">
-            <button type="button" id="popup-test-toggle" aria-expanded="false" aria-controls="popup-test">
-              Pop-Up Test
+            <button type="button" id="popup-settings-toggle" aria-expanded="false" aria-controls="popup-settings">
+              Pop-Up Settings
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
             </button>
           </h2>
-          <div id="popup-test" hidden>
-            <div id="try-popups" class="group">
+          <div id="popup-settings" hidden>
+            <div id="popup-rows" class="group">
               <div class="row">
                 <div class="row-text">
-                  <div class="row-title">Achievement unlock</div>
-                  <div class="row-sub">Pops up when you unlock an achievement</div>
+                  <div class="row-title" id="show-popup-unlocked-title">Achievement unlock</div>
+                  <div class="row-sub" id="show-popup-unlocked-sub">Pops up when you unlock an achievement</div>
                 </div>
                 <button type="button" class="button row-button" data-sample="hardcore">Hardcore</button>
                 <button type="button" class="button row-button" data-sample="softcore">Softcore</button>
+                <button type="button" role="switch" class="switch" data-setting="show_popup_unlocked" aria-checked="false" aria-labelledby="show-popup-unlocked-title" aria-describedby="show-popup-unlocked-sub"></button>
               </div>
-              <div class="row">
+              <div class="row" hidden>
                 <div class="row-text">
-                  <div class="row-title">Progress counter</div>
-                  <div class="row-sub">Counts up with each step, like 4/10 enemies, and stays while you keep going</div>
+                  <div class="row-title" id="show-popup-progress-title">Progress counter</div>
+                  <div class="row-sub" id="show-popup-progress-sub">Counts up with each step, like 4/10 enemies, and stays while you keep going</div>
                 </div>
                 <button type="button" class="button row-button" data-sample="progress" aria-label="Test progress counter">Count up</button>
+                <button type="button" role="switch" class="switch" data-setting="show_popup_progress" aria-checked="false" aria-labelledby="show-popup-progress-title" aria-describedby="show-popup-progress-sub"></button>
               </div>
-              <div class="row" id="try-challenge">
+              <div class="row" id="challenge-row" hidden>
                 <div class="row-text">
-                  <div class="row-title">Challenge indicator</div>
-                  <div class="row-sub">Badge that stays while a challenge can still be earned</div>
+                  <div class="row-title" id="show-popup-challenge-title">Challenge indicator</div>
+                  <div class="row-sub" id="show-popup-challenge-sub">Badge that stays while a challenge can still be earned</div>
                 </div>
-                <button type="button" class="button row-button" data-sample="challenge" aria-label="Test challenge indicator">Show</button>
+                <button type="button" class="button row-button" data-sample="challenge" aria-label="Test challenge indicator">Test</button>
                 <button type="button" class="button row-button" data-sample="challenge_lost" aria-label="Fail the challenge" hidden>Fail</button>
                 <button type="button" class="button row-button" data-sample="challenge_earned" aria-label="Earn the challenge" hidden>Earn</button>
+                <button type="button" role="switch" class="switch" data-setting="show_popup_challenge" aria-checked="false" aria-labelledby="show-popup-challenge-title" aria-describedby="show-popup-challenge-sub"></button>
+              </div>
+              <div class="row" hidden>
+                <div class="row-text">
+                  <div class="row-title" id="show-popup-challenge-failed-title">Challenge failed</div>
+                  <div class="row-sub" id="show-popup-challenge-failed-sub">Pops up when a challenge can't be earned any more</div>
+                </div>
+                <button type="button" class="button row-button" data-sample="challenge_failed" aria-label="Test challenge failed">Test</button>
+                <button type="button" role="switch" class="switch" data-setting="show_popup_challenge_failed" aria-checked="false" aria-labelledby="show-popup-challenge-failed-title" aria-describedby="show-popup-challenge-failed-sub"></button>
               </div>
               <div class="row">
                 <div class="row-text">
-                  <div class="row-title">Challenge failed</div>
-                  <div class="row-sub">Pops up when a challenge can't be earned any more</div>
+                  <div class="row-title" id="show-popup-leaderboard-started-title">Leaderboard started</div>
+                  <div class="row-sub" id="show-popup-leaderboard-started-sub">Pops up when an attempt begins</div>
                 </div>
-                <button type="button" class="button row-button" data-sample="challenge_failed" aria-label="Test challenge failed">Show</button>
+                <button type="button" class="button row-button" data-sample="leaderboard_started" aria-label="Test leaderboard started">Test</button>
+                <button type="button" role="switch" class="switch" data-setting="show_popup_leaderboard_started" aria-checked="false" aria-labelledby="show-popup-leaderboard-started-title" aria-describedby="show-popup-leaderboard-started-sub"></button>
               </div>
               <div class="row">
                 <div class="row-text">
-                  <div class="row-title">Leaderboard started</div>
-                  <div class="row-sub">Pops up when an attempt begins</div>
+                  <div class="row-title" id="show-popup-leaderboard-failed-title">Leaderboard failed</div>
+                  <div class="row-sub" id="show-popup-leaderboard-failed-sub">Pops up when an attempt is cancelled</div>
                 </div>
-                <button type="button" class="button row-button" data-sample="leaderboard_started" aria-label="Test leaderboard started">Show</button>
+                <button type="button" class="button row-button" data-sample="leaderboard_failed" aria-label="Test leaderboard failed">Test</button>
+                <button type="button" role="switch" class="switch" data-setting="show_popup_leaderboard_failed" aria-checked="false" aria-labelledby="show-popup-leaderboard-failed-title" aria-describedby="show-popup-leaderboard-failed-sub"></button>
               </div>
               <div class="row">
                 <div class="row-text">
-                  <div class="row-title">Leaderboard failed</div>
-                  <div class="row-sub">Pops up when an attempt is cancelled</div>
+                  <div class="row-title" id="show-popup-leaderboard-submitted-title">Leaderboard submitted</div>
+                  <div class="row-sub" id="show-popup-leaderboard-submitted-sub">Pops up with your score and your rank</div>
                 </div>
-                <button type="button" class="button row-button" data-sample="leaderboard_failed" aria-label="Test leaderboard failed">Show</button>
+                <button type="button" class="button row-button" data-sample="leaderboard_submitted" aria-label="Test leaderboard submitted">Test</button>
+                <button type="button" role="switch" class="switch" data-setting="show_popup_leaderboard_submitted" aria-checked="false" aria-labelledby="show-popup-leaderboard-submitted-title" aria-describedby="show-popup-leaderboard-submitted-sub"></button>
               </div>
               <div class="row">
                 <div class="row-text">
-                  <div class="row-title">Leaderboard submitted</div>
-                  <div class="row-sub">Pops up with your score and your rank</div>
+                  <div class="row-title" id="show-popup-tracker-title">Leaderboard tracker <span class="tag">Experimental</span></div>
+                  <div class="row-sub" id="show-popup-tracker-sub">Live time of an attempt. Not accurate yet, it can differ from the game's own time.</div>
                 </div>
-                <button type="button" class="button row-button" data-sample="leaderboard_submitted" aria-label="Test leaderboard submitted">Show</button>
-              </div>
-              <div class="row">
-                <div class="row-text">
-                  <div class="row-title">Leaderboard tracker <span class="tag">Experimental</span></div>
-                  <div class="row-sub">Live time of an attempt. Not accurate yet, it can differ from the game's own time.</div>
-                </div>
-                <button type="button" class="button row-button" data-sample="tracker" aria-label="Test leaderboard tracker" aria-pressed="false">Show</button>
+                <button type="button" class="button row-button" data-sample="tracker" aria-label="Test leaderboard tracker" aria-pressed="false">Test</button>
+                <button type="button" role="switch" class="switch" data-setting="show_popup_tracker" aria-checked="false" aria-labelledby="show-popup-tracker-title" aria-describedby="show-popup-tracker-sub"></button>
               </div>
             </div>
           </div>

@@ -7,7 +7,7 @@ fn config(raw: Value) -> Config {
     Config::from(raw)
 }
 
-const FLAGS: [(&str, bool); 10] = [
+const FLAGS: [(&str, bool); 18] = [
     ("show_profile_button", true),
     ("show_gamepage_button", true),
     ("show_achievement_progress", true),
@@ -18,6 +18,14 @@ const FLAGS: [(&str, bool); 10] = [
     ("show_developer_sets_button", true),
     ("start_on_boot", false),
     ("show_popups", false),
+    ("show_popup_unlocked", true),
+    ("show_popup_progress", false),
+    ("show_popup_challenge", false),
+    ("show_popup_challenge_failed", false),
+    ("show_popup_leaderboard_started", true),
+    ("show_popup_leaderboard_failed", true),
+    ("show_popup_leaderboard_submitted", true),
+    ("show_popup_tracker", false),
 ];
 
 fn flag(raw: Value, key: &str) -> bool {

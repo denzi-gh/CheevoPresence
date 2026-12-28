@@ -45,7 +45,7 @@ impl Popups {
         let open = platform::open_programs();
         self.remember(app, &open);
         let folders = folders(app);
-        [Emulator::RetroArch, Emulator::Dolphin]
+        [Emulator::RetroArch, Emulator::Dolphin, Emulator::RALibretro]
             .map(|emulator| {
                 let state = match self.program_of(app, emulator) {
                     None => EmulatorState::Unknown,

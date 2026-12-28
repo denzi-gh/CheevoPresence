@@ -580,6 +580,6 @@ p.caption {
   color: var(--text2);
 }
 
-.row-button {
+.row .row-button {
   align-self: center;
 }

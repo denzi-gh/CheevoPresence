@@ -73,6 +73,14 @@ impl Popups {
         }
     }
 
+    fn show_wanted(&self, app: &AppHandle, area: Area, popup: Popup) {
+        let configs = app.state::<AppRuntime>().configs();
+        let is_wanted = configs.borrow().shows(&popup);
+        if is_wanted {
+            self.show(app, area, popup);
+        }
+    }
+
     fn track(&self, app: &AppHandle, id: u32, display: Option<String>) {
         self.overlay.send(app, Message::Track { id, display });
     }
@@ -170,10 +178,14 @@ impl Feed {
         let popups = app.state::<Popups>();
         let passed = self.ticked.elapsed();
         self.ticked = Instant::now();
-        let (enabled, corner) = {
+        let (enabled, corner, tracks) = {
             let configs = app.state::<AppRuntime>().configs();
             let config = configs.borrow();
-            (config.show_popups, config.popup_corner)
+            (
+                config.show_popups,
+                config.popup_corner,
+                config.show_popup_tracker,
+            )
         };
         let window = if enabled || popups.samples.are_waiting() {
             platform::find_game()
@@ -195,6 +207,9 @@ impl Feed {
                 "overlay_failed",
                 detail = error.to_string(),
             );
+        }
+        if !tracks {
+            self.clear_trackers(&popups);
         }
         self.show_submitted(&popups, window.area);
         let waits = self.waits_in_background && !window.is_active;
@@ -219,7 +234,7 @@ impl Feed {
             return;
         };
         for event in watcher.poll().unwrap_or_default() {
-            self.handle(event, &popups, window.area);
+            self.handle(event, &popups, window.area, tracks);
         }
     }
 
@@ -328,7 +343,7 @@ impl Feed {
         }
     }
 
-    fn handle(&mut self, event: Event, popups: &Popups, area: Area) {
+    fn handle(&mut self, event: Event, popups: &Popups, area: Area, tracks: bool) {
         let hardcore = self
             .watcher
             .as_ref()
@@ -348,7 +363,7 @@ impl Feed {
                     .as_mut()
                     .map_or(&mut unknown, |game| &mut game.board);
                 let popup = board.unlock(id, &title, hardcore);
-                popups.show(&self.app, area, Popup::Unlocked(popup));
+                popups.show_wanted(&self.app, area, Popup::Unlocked(popup));
             }
             Event::Scored { total, .. } => {
                 if let Some(game) = &mut self.game {
@@ -359,20 +374,21 @@ impl Feed {
                 log_leaderboard("leaderboard_started", id);
                 self.end_tracker(popups, id);
                 let leaderboard = self.leaderboard(id).cloned().unwrap_or_default();
-                if leaderboard.is_race
+                if tracks
+                    && leaderboard.is_race
                     && let Some(id) = self.trackers.start(id)
                 {
                     let display = Some(trackers::display(Duration::ZERO));
-                    popups.show(&self.app, area, Popup::Tracker { id, display });
+                    popups.show_wanted(&self.app, area, Popup::Tracker { id, display });
                 }
                 let text = leaderboard.description;
                 let popup = Popup::LeaderboardStarted { id, title, text };
-                popups.show(&self.app, area, popup);
+                popups.show_wanted(&self.app, area, popup);
             }
             Event::LeaderboardFailed { id, title } => {
                 log_leaderboard("leaderboard_failed", id);
                 self.end_tracker(popups, id);
-                popups.show(&self.app, area, Popup::LeaderboardFailed { id, title });
+                popups.show_wanted(&self.app, area, Popup::LeaderboardFailed { id, title });
             }
             Event::LeaderboardSubmitted {
                 id,
@@ -394,6 +410,10 @@ impl Feed {
                     tracker,
                 };
                 self.submit(popups.api.clone(), submission, value);
+            }
+            Event::LeaderboardNotSent { id } => {
+                log_leaderboard("leaderboard_not_sent", id);
+                self.end_tracker(popups, id);
             }
             Event::GameLoaded { .. }
             | Event::GameClosed
@@ -447,7 +467,7 @@ impl Feed {
                 score,
                 rank,
             };
-            popups.show(&self.app, area, popup);
+            popups.show_wanted(&self.app, area, popup);
         }
     }
 }

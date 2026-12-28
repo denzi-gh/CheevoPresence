@@ -46,7 +46,8 @@ impl Session {
             Event::Scored { .. }
             | Event::LeaderboardStarted { .. }
             | Event::LeaderboardFailed { .. }
-            | Event::LeaderboardSubmitted { .. } => true,
+            | Event::LeaderboardSubmitted { .. }
+            | Event::LeaderboardNotSent { .. } => true,
         }
     }
 }

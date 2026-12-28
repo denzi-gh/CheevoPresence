@@ -15,7 +15,11 @@ import type { SettingsStore } from "./settings";
 const VOLUME = { min: 0, max: 100, step: 10, unit: "%" };
 const REFRESH_MS = 2000;
 
-const NAMES: Record<Emulator, string> = { retroarch: "RetroArch", dolphin: "Dolphin" };
+const NAMES: Record<Emulator, string> = {
+  retroarch: "RetroArch",
+  dolphin: "Dolphin",
+  ralibretro: "RALibretro",
+};
 
 export function bindPopupsTab(
   store: SettingsStore,
@@ -38,14 +42,14 @@ export function bindPopupsTab(
     showVolume(popup_volume);
   });
 
-  const toggle = element("popup-test-toggle");
+  const toggle = element("popup-settings-toggle");
   toggle.addEventListener("click", () => {
-    const test = element("popup-test");
-    test.hidden = !test.hidden;
-    toggle.setAttribute("aria-expanded", String(!test.hidden));
+    const settings = element("popup-settings");
+    settings.hidden = !settings.hidden;
+    toggle.setAttribute("aria-expanded", String(!settings.hidden));
   });
 
-  element("try-popups").addEventListener("click", async (event) => {
+  element("popup-rows").addEventListener("click", async (event) => {
     const button = (event.target as Element).closest<HTMLElement>("[data-sample]");
     if (!button) {
       return;
@@ -53,10 +57,10 @@ export function bindPopupsTab(
     const stays = await backend.testPopup(button.dataset.sample as PopupSample);
     if (button.hasAttribute("aria-pressed")) {
       button.setAttribute("aria-pressed", String(stays));
-      button.textContent = stays ? "Hide" : "Show";
+      button.textContent = stays ? "Hide" : "Test";
     }
-    if (button.closest("#try-challenge")) {
-      swapButtons(element("try-challenge"));
+    if (button.closest("#challenge-row")) {
+      swapButtons(element("challenge-row"));
     }
   });
 

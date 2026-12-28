@@ -114,6 +114,14 @@ fn dolphin_gets_its_log_settings_when_it_has_none() {
 }
 
 #[test]
+fn ralibretro_is_ready_without_a_change() {
+    let pc = Pc::new();
+    assert!(pc.logs(Emulator::RALibretro));
+    assert!(pc.turn_on(Emulator::RALibretro));
+    assert_eq!(fs::read_dir(pc.0.path()).unwrap().count(), 0);
+}
+
+#[test]
 fn an_emulator_without_settings_is_left_alone() {
     let pc = Pc::new();
     for emulator in [Emulator::RetroArch, Emulator::Dolphin] {
@@ -128,8 +136,8 @@ fn retroarch_waits_in_the_background_unless_told_not_to() {
     let pc = Pc::new();
     let waits = |emulator: Emulator| emulator.pauses_in_background(&pc.program(), &pc.folders());
     assert_eq!(
-        [true, false],
-        [Emulator::RetroArch, Emulator::Dolphin].map(waits)
+        [true, false, false],
+        [Emulator::RetroArch, Emulator::Dolphin, Emulator::RALibretro].map(waits)
     );
     pc.write("emulator/retroarch.cfg", "pause_nonactive = \"false\"\n");
     assert!(!waits(Emulator::RetroArch));

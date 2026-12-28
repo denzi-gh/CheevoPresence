@@ -1,7 +1,9 @@
 use std::collections::BTreeMap;
 
 use cheevo_core::achievements::{AchievementDetails, Unlock};
-use cheevo_core::popup::{Board, Points, Popup};
+use cheevo_core::config::Config;
+use cheevo_core::popup::{Board, ChallengeState, Points, Popup};
+use serde_json::{Map, Value, json};
 
 const POINTS: Points = Points {
     hardcore: 1000,
@@ -24,6 +26,89 @@ fn board(unlocks: &[Unlock]) -> Board {
         .map(|(id, unlock)| (id, achievement(*unlock, 25)))
         .collect();
     Board::new(achievements, Some(POINTS))
+}
+
+#[test]
+fn each_setting_turns_off_its_own_popup() {
+    let popups = [
+        (
+            "show_popup_unlocked",
+            Popup::Unlocked(Board::default().unlock(1, "", true)),
+        ),
+        (
+            "show_popup_progress",
+            Popup::Progress {
+                id: 1,
+                task: String::new(),
+                badge: None,
+                before: 0,
+                now: 1,
+                target: 2,
+            },
+        ),
+        (
+            "show_popup_challenge",
+            Popup::Challenge {
+                id: 1,
+                badge: None,
+                state: ChallengeState::Active,
+            },
+        ),
+        (
+            "show_popup_challenge_failed",
+            Popup::ChallengeFailed {
+                title: String::new(),
+                text: String::new(),
+                badge: None,
+            },
+        ),
+        (
+            "show_popup_leaderboard_started",
+            Popup::LeaderboardStarted {
+                id: 1,
+                title: String::new(),
+                text: String::new(),
+            },
+        ),
+        (
+            "show_popup_leaderboard_failed",
+            Popup::LeaderboardFailed {
+                id: 1,
+                title: String::new(),
+            },
+        ),
+        (
+            "show_popup_leaderboard_submitted",
+            Popup::LeaderboardSubmitted {
+                id: 1,
+                title: String::new(),
+                score: String::new(),
+                rank: None,
+            },
+        ),
+        (
+            "show_popup_tracker",
+            Popup::Tracker {
+                id: 1,
+                display: None,
+            },
+        ),
+    ];
+    for (off, _) in &popups {
+        let mut raw: Map<String, Value> = popups
+            .iter()
+            .map(|(setting, _)| ((*setting).to_owned(), json!(true)))
+            .collect();
+        raw[*off] = json!(false);
+        let config = Config::from(Value::Object(raw));
+        for (setting, popup) in &popups {
+            assert_eq!(
+                setting != off,
+                config.shows(popup),
+                "{setting} without {off}"
+            );
+        }
+    }
 }
 
 #[test]
