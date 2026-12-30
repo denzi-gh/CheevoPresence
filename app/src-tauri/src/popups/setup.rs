@@ -1,7 +1,8 @@
-use std::path::PathBuf;
+use std::io;
+use std::path::{Path, PathBuf};
 use std::sync::PoisonError;
 
-use cheevo_core::emulator::{Emulator, UserFolders, load_programs, save_programs};
+use cheevo_core::emulator::{Emulator, SetupFile, UserFolders, load_programs, save_programs};
 use cheevo_core::log::Area as LogArea;
 use cheevo_core::log::tracing::Level;
 use cheevo_core::log_event;
@@ -20,10 +21,14 @@ pub enum EmulatorState {
     StillOpen,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct EmulatorView {
     emulator: Emulator,
     state: EmulatorState,
+    is_open: bool,
+    program: Option<String>,
+    log: Option<String>,
+    files: Vec<SetupFile>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -47,29 +52,54 @@ impl Popups {
         let folders = folders(app);
         [Emulator::RetroArch, Emulator::Dolphin, Emulator::RALibretro]
             .map(|emulator| {
-                let state = match self.program_of(app, emulator) {
+                let program = self.program_of(app, emulator);
+                let state = match &program {
                     None => EmulatorState::Unknown,
-                    Some(program) if emulator.is_set_up(&program, &folders) => EmulatorState::Ready,
+                    Some(program) if emulator.is_set_up(program, &folders) => EmulatorState::Ready,
                     Some(_) if is_open(&open, emulator) => EmulatorState::StillOpen,
                     Some(_) => EmulatorState::LogOff,
                 };
-                EmulatorView { emulator, state }
+                let log = program
+                    .as_deref()
+                    .and_then(|program| emulator.log_file(program, &folders));
+                EmulatorView {
+                    emulator,
+                    state,
+                    is_open: is_open(&open, emulator),
+                    files: emulator.setup_files(program.as_deref(), &folders),
+                    program: program.map(|program| program.display().to_string()),
+                    log: log.map(|log| log.display().to_string()),
+                }
             })
             .to_vec()
     }
 
     pub fn set_up(&self, app: &AppHandle, emulator: Emulator) -> Result<(), SetupError> {
+        self.change(app, emulator, "emulator_set_up", Emulator::set_up)
+    }
+
+    pub fn revert(&self, app: &AppHandle, emulator: Emulator) -> Result<(), SetupError> {
+        self.change(app, emulator, "emulator_reverted", Emulator::revert)
+    }
+
+    fn change(
+        &self,
+        app: &AppHandle,
+        emulator: Emulator,
+        event: &'static str,
+        run: fn(Emulator, &Path, &UserFolders) -> io::Result<()>,
+    ) -> Result<(), SetupError> {
         if is_open(&platform::open_programs(), emulator) {
             return Err(SetupError::EmulatorOpen);
         }
         let program = self
             .program_of(app, emulator)
             .ok_or(SetupError::EmulatorNotSetUp)?;
-        emulator.set_up(&program, &folders(app)).map_err(|error| {
+        run(emulator, &program, &folders(app)).map_err(|error| {
             log_event!(
                 Level::WARN,
                 LogArea::Popup,
-                "emulator_not_set_up",
+                "emulator_not_changed",
                 emulator = format!("{emulator:?}"),
                 detail = error.to_string(),
             );
@@ -78,7 +108,7 @@ impl Popups {
         log_event!(
             Level::INFO,
             LogArea::Popup,
-            "emulator_set_up",
+            event,
             emulator = format!("{emulator:?}"),
         );
         Ok(())
@@ -115,7 +145,7 @@ impl Popups {
     }
 }
 
-fn emulator_of(program: &std::path::Path) -> Option<Emulator> {
+fn emulator_of(program: &Path) -> Option<Emulator> {
     Emulator::from_program(program.file_name()?.to_str()?)
 }
 

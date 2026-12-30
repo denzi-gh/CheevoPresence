@@ -9,17 +9,11 @@ import {
 } from "./backend";
 import { bindStepper } from "./controls/stepper";
 import { element, setText } from "./dom";
-import { clearProblem, showProblem } from "./problem";
+import { NAMES, setupDialog, stateText } from "./emulator_setup";
 import type { SettingsStore } from "./settings";
 
 const VOLUME = { min: 0, max: 100, step: 10, unit: "%" };
 const REFRESH_MS = 2000;
-
-const NAMES: Record<Emulator, string> = {
-  retroarch: "RetroArch",
-  dolphin: "Dolphin",
-  ralibretro: "RALibretro",
-};
 
 export function bindPopupsTab(
   store: SettingsStore,
@@ -64,19 +58,25 @@ export function bindPopupsTab(
     }
   });
 
+  let views: EmulatorView[] = [];
   const refresh = async (): Promise<void> => {
-    (await backend.emulators()).forEach(showEmulator);
+    views = await backend.emulators();
+    views.forEach(showEmulator);
+    setup.update(views);
   };
+  const setup = setupDialog(refresh);
   for (const emulator of Object.keys(NAMES) as Emulator[]) {
-    element(`${emulator}-set-up`).addEventListener("click", async () => {
-      try {
-        await backend.setUpEmulator(emulator);
-        clearProblem();
-      } catch (error) {
-        showProblem(error);
-      }
-      await refresh();
-    });
+    for (const [button, act] of [
+      ["set-up", setup.setUp],
+      ["settings", setup.open],
+    ] as const) {
+      element(`${emulator}-${button}`).addEventListener("click", () => {
+        const view = views.find((one) => one.emulator === emulator);
+        if (view) {
+          act(view);
+        }
+      });
+    }
   }
   setInterval(() => {
     if (!element("panel-popups").hidden && !document.hidden) {
@@ -93,14 +93,7 @@ function swapButtons(row: HTMLElement): void {
   row.querySelector<HTMLElement>("[data-sample]:not([hidden])")!.focus();
 }
 
-function showEmulator({ emulator, state }: EmulatorView): void {
-  const name = NAMES[emulator];
-  const texts: Record<EmulatorView["state"], string> = {
-    unknown: `Open ${name} once so CheevoPresence can find it`,
-    ready: "Ready",
-    log_off: "Doesn't write down everything yet",
-    still_open: `Doesn't write down everything yet. Close ${name} to set it up.`,
-  };
-  setText(`${emulator}-state`, texts[state]);
-  element(`${emulator}-set-up`).hidden = state !== "log_off";
+function showEmulator(view: EmulatorView): void {
+  setText(`${view.emulator}-state`, stateText(view));
+  element(`${view.emulator}-set-up`).hidden = view.state !== "log_off";
 }

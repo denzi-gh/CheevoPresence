@@ -19,6 +19,7 @@ const COMMANDS: &[&str] = &[
     "test_popup",
     "emulators",
     "set_up_emulator",
+    "revert_emulator",
     "overlay_ready",
     "overlay_finished",
 ];

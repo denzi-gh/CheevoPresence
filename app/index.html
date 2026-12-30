@@ -17,6 +17,10 @@
         <polyline points="16 18 22 12 16 6" />
         <polyline points="8 6 2 12 8 18" />
       </symbol>
+      <symbol id="icon-settings" viewBox="0 0 24 24">
+        <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
     </svg>
 
     <aside class="now" aria-label="Now playing">
@@ -329,21 +333,30 @@
                 <div class="row-title">RetroArch</div>
                 <div class="row-sub" id="retroarch-state">Checking…</div>
               </div>
-              <button type="button" id="retroarch-set-up" class="button row-button" aria-label="Set up RetroArch" hidden>Set up</button>
+              <button type="button" id="retroarch-set-up" class="button row-button" aria-label="Set up RetroArch" aria-haspopup="dialog" hidden>Set up</button>
+              <button type="button" id="retroarch-settings" class="icon-button" aria-label="RetroArch setup" aria-haspopup="dialog">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-settings" /></svg>
+              </button>
             </div>
             <div class="row">
               <div class="row-text" aria-live="polite">
                 <div class="row-title">Dolphin</div>
                 <div class="row-sub" id="dolphin-state">Checking…</div>
               </div>
-              <button type="button" id="dolphin-set-up" class="button row-button" aria-label="Set up Dolphin" hidden>Set up</button>
+              <button type="button" id="dolphin-set-up" class="button row-button" aria-label="Set up Dolphin" aria-haspopup="dialog" hidden>Set up</button>
+              <button type="button" id="dolphin-settings" class="icon-button" aria-label="Dolphin setup" aria-haspopup="dialog">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-settings" /></svg>
+              </button>
             </div>
             <div class="row">
               <div class="row-text" aria-live="polite">
                 <div class="row-title">RALibretro</div>
                 <div class="row-sub" id="ralibretro-state">Checking…</div>
               </div>
-              <button type="button" id="ralibretro-set-up" class="button row-button" aria-label="Set up RALibretro" hidden>Set up</button>
+              <button type="button" id="ralibretro-set-up" class="button row-button" aria-label="Set up RALibretro" aria-haspopup="dialog" hidden>Set up</button>
+              <button type="button" id="ralibretro-settings" class="icon-button" aria-label="RALibretro setup" aria-haspopup="dialog">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-settings" /></svg>
+              </button>
             </div>
           </div>
         </section>
@@ -551,5 +564,52 @@
         <div class="caption">cheevo.log, rotated at 2 MB, the last 5 files are kept. Keys and passwords are always redacted.</div>
       </div>
     </main>
+
+    <dialog id="emulator-setup" class="dialog" aria-labelledby="emulator-setup-title">
+      <header class="dialog-head">
+        <h2 id="emulator-setup-title"></h2>
+        <button type="button" id="emulator-setup-close" class="icon-button" aria-label="Close">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18" /><line x1="18" y1="6" x2="6" y2="18" /></svg>
+        </button>
+      </header>
+      <div id="emulator-setup-body" class="dialog-body">
+        <div class="group">
+          <div class="row">
+            <div class="row-text" aria-live="polite">
+              <div class="row-title" id="emulator-setup-state"></div>
+              <div class="row-sub setup-code" id="emulator-setup-program" hidden></div>
+            </div>
+            <button type="button" id="emulator-setup-revert" class="button row-button" aria-haspopup="dialog" hidden>Revert</button>
+            <button type="button" id="emulator-setup-run" class="button button-primary row-button" aria-haspopup="dialog" hidden>Set up</button>
+          </div>
+          <div class="row" id="emulator-setup-log-row" hidden>
+            <div class="row-text">
+              <div class="row-title">Log</div>
+              <div class="row-sub setup-code" id="emulator-setup-log"></div>
+            </div>
+          </div>
+        </div>
+        <p id="emulator-setup-problem" class="alert" role="alert" hidden></p>
+        <section aria-labelledby="emulator-setup-changes-heading">
+          <div class="section-row"><h2 id="emulator-setup-changes-heading">Changes</h2></div>
+          <div id="emulator-setup-files" class="column"></div>
+        </section>
+        <section aria-labelledby="emulator-setup-notes-heading">
+          <div class="section-row"><h2 id="emulator-setup-notes-heading">Notes</h2></div>
+          <ul id="emulator-setup-notes" class="notes"></ul>
+        </section>
+      </div>
+    </dialog>
+
+    <dialog id="setup-confirm" class="dialog dialog-small" aria-labelledby="setup-confirm-title">
+      <div class="dialog-body">
+        <h2 id="setup-confirm-title" class="dialog-question"></h2>
+        <div id="setup-confirm-changes" class="group"></div>
+        <div class="dialog-actions">
+          <button type="button" id="setup-confirm-cancel" class="button">Cancel</button>
+          <button type="button" id="setup-confirm-run" class="button button-primary">Change settings</button>
+        </div>
+      </div>
+    </dialog>
   </body>
 </html>

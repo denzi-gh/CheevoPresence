@@ -151,6 +151,11 @@ pub async fn set_up_emulator(app: AppHandle, emulator: Emulator) -> Result<(), S
 }
 
 #[tauri::command]
+pub async fn revert_emulator(app: AppHandle, emulator: Emulator) -> Result<(), SetupError> {
+    app.state::<Popups>().revert(&app, emulator)
+}
+
+#[tauri::command]
 pub fn overlay_ready(app: AppHandle, popups: State<'_, Popups>) {
     popups.ready(&app);
 }

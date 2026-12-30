@@ -25,6 +25,7 @@
     "allow-install-update",
     "allow-test-popup",
     "allow-emulators",
-    "allow-set-up-emulator"
+    "allow-set-up-emulator",
+    "allow-revert-emulator"
   ]
 }

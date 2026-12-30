@@ -69,6 +69,7 @@ pub fn run() {
             commands::test_popup,
             commands::emulators,
             commands::set_up_emulator,
+            commands::revert_emulator,
             commands::overlay_ready,
             commands::overlay_finished,
         ])

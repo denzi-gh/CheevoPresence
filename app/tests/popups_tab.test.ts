@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { EmulatorView, System } from "../src/backend";
-import { STATES } from "../src/boards/states";
-import { byId, click, named, openWindow, saved, settle, text, useWindow } from "./window";
+import { emulator, STATES } from "../src/boards/states";
+import { byId, click, commands, named, openWindow, saved, settle, text, useWindow } from "./window";
 
 const { settings: SETTINGS } = STATES.Popups!;
 
@@ -174,37 +174,194 @@ describe("the pop-ups tab", () => {
   });
 
   it.each([
-    ["unknown", "Open Dolphin once so CheevoPresence can find it", true],
-    ["still_open", "Doesn't write down everything yet. Close Dolphin to set it up.", true],
-    ["log_off", "Doesn't write down everything yet", false],
+    ["unknown", "Open Dolphin once so it can be found", true],
+    ["still_open", "Not set up. Close Dolphin first.", true],
+    ["log_off", "Not set up", false],
     ["ready", "Ready", true],
   ] as [EmulatorView["state"], string, boolean][])("shows %s", async (state, words, hidden) => {
-    await openWindow("Popups", { emulators: [{ emulator: "dolphin", state }] });
+    await openWindow("Popups", { emulators: [emulator("dolphin", state)] });
     await openTab();
     expect(text("dolphin-state")).toBe(words);
     expect(byId("dolphin-set-up").hidden).toBe(hidden);
   });
 
-  it("says that RALibretro is ready", async () => {
-    await openWindow("Popups");
+  async function openSetup(name: string): Promise<HTMLDialogElement> {
     await openTab();
-    expect(text("ralibretro-state")).toBe("Ready");
-    expect(byId("ralibretro-set-up").hidden).toBe(true);
+    await click(named("button", `${name} setup`));
+    const dialog = byId<HTMLDialogElement>("emulator-setup");
+    expect(dialog.open).toBe(true);
+    expect(text("emulator-setup-title")).toBe(`${name} setup`);
+    return dialog;
+  }
+
+  function rows(list = "emulator-setup-files"): string[] {
+    return Array.from(
+      document.querySelectorAll(`#${list} .row`),
+      (row) => `${row.querySelector(".row-sub")!.textContent}: ${row.lastElementChild!.textContent}`,
+    );
+  }
+
+  it("lists every setting that the setup changes, and where", async () => {
+    await openWindow("Popups");
+    await openSetup("Dolphin");
+    expect(rows()).toEqual([
+      "[Options] WriteToFile: False → True",
+      "[Options] Verbosity: 1 → 4",
+      "[Logs] RetroAchievements: Not set → True",
+      "[Settings] LogRenderTimeToFile: Not set → True",
+    ]);
+    const paths = document.querySelectorAll(".setup-path");
+    expect(Array.from(paths, (path) => path.textContent)).toEqual([
+      "C:\\Dolphin-x64\\User\\Config\\Logger.ini",
+      "C:\\Dolphin-x64\\User\\Config\\GFX.ini",
+    ]);
   });
 
-  it("sets an emulator up and looks again", async () => {
-    const calls = await openWindow("Popups");
+  it.each(["retroarch", "dolphin"] as const)("explains each setting of %s", async (name) => {
+    const view = emulator(name, "log_off");
+    await openWindow("Popups", { emulators: [view] });
+    await openTab();
+    await click(byId(`${name}-settings`));
+    const titles = document.querySelectorAll("#emulator-setup-files .row-title");
+    const keys = view.files.flatMap(({ changes }) => changes.map(({ key }) => key));
+    expect(titles).toHaveLength(keys.length);
+    titles.forEach((title, at) => expect(title.textContent).not.toBe(keys[at]));
+  });
+
+  it("marks what is set already", async () => {
+    await openWindow("Popups");
+    await openSetup("RetroArch");
+    expect(rows()).toHaveLength(3);
+    expect(rows().every((row) => row.endsWith(": Already set"))).toBe(true);
+    expect(byId("emulator-setup-run").hidden).toBe(true);
+  });
+
+  it("changes nothing in RALibretro", async () => {
+    await openWindow("Popups");
+    await openSetup("RALibretro");
+    expect(rows()).toEqual([]);
+    expect(text("emulator-setup-files")).toContain("Nothing to change");
+    expect(text("emulator-setup-log")).toBe("C:\\RALibretro\\RACache\\RALog.txt");
+    expect(text("emulator-setup-notes")).toContain("Overlay Settings");
+    expect(byId("emulator-setup-run").hidden).toBe(true);
+  });
+
+  it.each([
+    ["unknown", "Open Dolphin once", true],
+    ["still_open", "Close Dolphin first", true],
+    ["log_off", "Not set up", false],
+  ] as const)("offers the setup only when it can run: %s", async (state, words, hidden) => {
+    await openWindow("Popups", { emulators: [emulator("dolphin", state)] });
+    await openSetup("Dolphin");
+    expect(text("emulator-setup-state")).toContain(words);
+    expect(rows()).toHaveLength(4);
+    expect(byId("emulator-setup-run").hidden).toBe(hidden);
+  });
+
+  it("asks before it sets an emulator up, and names each change", async () => {
+    const emulators = [emulator("dolphin", "log_off")];
+    const calls = await openWindow("Popups", { emulators });
+    await openSetup("Dolphin");
+    await click(byId("emulator-setup-run"));
+    expect(byId<HTMLDialogElement>("setup-confirm").open).toBe(true);
+    expect(text("setup-confirm-title")).toBe("This changes settings in Dolphin");
+    expect(rows("setup-confirm-changes")).toEqual(rows());
+    expect(commands(calls)).not.toContain("set_up_emulator");
+    emulators[0] = emulator("dolphin");
+    await click(byId("setup-confirm-run"));
+    expect(byId<HTMLDialogElement>("setup-confirm").open).toBe(false);
+    expect(commands(calls).slice(-2)).toEqual(["set_up_emulator", "emulators"]);
+    expect(calls.at(-2)!.args).toEqual({ emulator: "dolphin" });
+    expect(text("emulator-setup-state")).toBe("Ready");
+    expect(text("dolphin-state")).toBe("Ready");
+    expect(document.activeElement).toBe(byId("emulator-setup-close"));
+  });
+
+  it("sets an emulator up right from the list, after it asked", async () => {
+    const emulators = [emulator("dolphin", "log_off")];
+    const calls = await openWindow("Popups", { emulators });
     await openTab();
     await click(named("button", "Set up Dolphin"));
-    expect(calls.slice(-2).map(({ command }) => command)).toEqual(["set_up_emulator", "emulators"]);
-    expect(calls.at(-2)!.args).toEqual({ emulator: "dolphin" });
-    expect(byId("problem").hidden).toBe(true);
+    expect(byId<HTMLDialogElement>("emulator-setup").open).toBe(false);
+    expect(text("setup-confirm-title")).toBe("This changes settings in Dolphin");
+    expect(rows("setup-confirm-changes")).toHaveLength(4);
+    emulators[0] = emulator("dolphin");
+    await click(byId("setup-confirm-run"));
+    expect(commands(calls).slice(-2)).toEqual(["set_up_emulator", "emulators"]);
+    expect(text("dolphin-state")).toBe("Ready");
+    expect(document.activeElement).toBe(byId("dolphin-settings"));
+  });
+
+  it("says in the tab why the setup from the list failed", async () => {
+    await openWindow("Popups", { fail: { set_up_emulator: "emulator_open" } });
+    await openTab();
+    await click(named("button", "Set up Dolphin"));
+    await click(byId("setup-confirm-run"));
+    expect(text("problem")).toBe("Close the emulator first.");
+  });
+
+  it("leaves out of the question what is set already", async () => {
+    await openWindow("Popups", { emulators: [emulator("retroarch", "log_off")] });
+    await openSetup("RetroArch");
+    await click(byId("emulator-setup-run"));
+    expect(rows("setup-confirm-changes")).toEqual([
+      "log_verbosity: false → true",
+      "log_to_file: false → true",
+    ]);
+  });
+
+  it("changes nothing when you cancel", async () => {
+    const calls = await openWindow("Popups");
+    const dialog = await openSetup("Dolphin");
+    await click(byId("emulator-setup-run"));
+    await click(byId("setup-confirm-cancel"));
+    expect(byId<HTMLDialogElement>("setup-confirm").open).toBe(false);
+    expect(dialog.open).toBe(true);
+    expect(commands(calls)).not.toContain("set_up_emulator");
+  });
+
+  it("puts the old values back after you agree", async () => {
+    const emulators = [emulator("dolphin")];
+    const calls = await openWindow("Popups", { emulators });
+    await openSetup("Dolphin");
+    await click(byId("emulator-setup-revert"));
+    expect(text("setup-confirm-title")).toBe("This puts back settings in Dolphin");
+    expect(rows("setup-confirm-changes")).toEqual([
+      "[Options] WriteToFile: True → False",
+      "[Options] Verbosity: 4 → 1",
+      "[Logs] RetroAchievements: True → Not set",
+      "[Settings] LogRenderTimeToFile: True → Not set",
+    ]);
+    emulators[0] = emulator("dolphin", "log_off");
+    await click(byId("setup-confirm-run"));
+    expect(commands(calls).slice(-2)).toEqual(["revert_emulator", "emulators"]);
+    expect(text("emulator-setup-state")).toBe("Not set up");
+    expect(byId("emulator-setup-revert").hidden).toBe(true);
+  });
+
+  it("reverts only while the emulator is closed", async () => {
+    const open = { ...emulator("dolphin"), is_open: true };
+    await openWindow("Popups", { emulators: [open] });
+    await openSetup("Dolphin");
+    expect(byId("emulator-setup-revert").hidden).toBe(true);
+    expect(text("emulator-setup-state")).toBe("Ready. Close Dolphin to revert.");
+  });
+
+  it("offers no revert when nothing was changed", async () => {
+    await openWindow("Popups");
+    await openSetup("RALibretro");
+    expect(byId("emulator-setup-revert").hidden).toBe(true);
   });
 
   it("says why an emulator can't be set up", async () => {
     await openWindow("Popups", { fail: { set_up_emulator: "emulator_open" } });
-    await openTab();
-    await click(named("button", "Set up Dolphin"));
-    expect(text("problem")).toContain("Close the emulator first");
+    const dialog = await openSetup("Dolphin");
+    await click(byId("emulator-setup-run"));
+    await click(byId("setup-confirm-run"));
+    expect(text("emulator-setup-problem")).toContain("Close the emulator first");
+    await click(byId("emulator-setup-close"));
+    expect(dialog.open).toBe(false);
+    await openSetup("RetroArch");
+    expect(byId("emulator-setup-problem").hidden).toBe(true);
   });
 });

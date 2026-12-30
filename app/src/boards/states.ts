@@ -2,6 +2,7 @@ import type {
   Account,
   Achievement,
   Activity,
+  Emulator,
   EmulatorView,
   LogLine,
   Settings,
@@ -19,6 +20,74 @@ export interface BoardState {
   updates: Updates;
   emulators: EmulatorView[];
   tab: "presence" | "account" | "popups" | "app" | "logs";
+}
+
+type Wish = [section: string | null, key: string, old: string | null, wanted: string];
+
+const PROGRAMS: Record<Emulator, { program: string; log: string; folder: string }> = {
+  retroarch: {
+    program: "C:\\RetroArch-Win64\\retroarch.exe",
+    log: "C:\\RetroArch-Win64\\logs\\retroarch.log",
+    folder: "C:\\RetroArch-Win64",
+  },
+  dolphin: {
+    program: "C:\\Dolphin-x64\\Dolphin.exe",
+    log: "C:\\Dolphin-x64\\User\\Logs\\dolphin.log",
+    folder: "C:\\Dolphin-x64\\User\\Config",
+  },
+  ralibretro: {
+    program: "C:\\RALibretro\\RALibretro.exe",
+    log: "C:\\RALibretro\\RACache\\RALog.txt",
+    folder: "C:\\RALibretro",
+  },
+};
+
+const WISHES: Record<Emulator, Record<string, Wish[]>> = {
+  retroarch: {
+    "retroarch.cfg": [
+      [null, "log_verbosity", "false", "true"],
+      [null, "log_to_file", "false", "true"],
+      [null, "frontend_log_level", "1", "1"],
+    ],
+  },
+  dolphin: {
+    "Logger.ini": [
+      ["Options", "WriteToFile", "False", "True"],
+      ["Options", "Verbosity", "1", "4"],
+      ["Logs", "RetroAchievements", null, "True"],
+    ],
+    "GFX.ini": [["Settings", "LogRenderTimeToFile", null, "True"]],
+  },
+  ralibretro: {},
+};
+
+export function emulator(
+  emulator: Emulator,
+  state: EmulatorView["state"] = "ready",
+): EmulatorView {
+  const { program, log, folder } = PROGRAMS[emulator];
+  const isKnown = state !== "unknown";
+  const files = Object.entries(WISHES[emulator]).map(([name, wishes]) => ({
+    name,
+    path: isKnown ? `${folder}\\${name}` : null,
+    changes: wishes.map(([section, key, old, wanted]) => ({
+      section,
+      key,
+      old: state === "ready" ? wanted : isKnown ? old : null,
+      new: wanted,
+      is_done: state === "ready" || (isKnown && old === wanted),
+      before: state === "ready" ? old : null,
+      can_revert: state === "ready" && old !== wanted,
+    })),
+  }));
+  return {
+    emulator,
+    state,
+    is_open: state === "still_open",
+    program: isKnown ? program : null,
+    log: isKnown ? log : null,
+    files,
+  };
 }
 
 export const SETTINGS: Settings = {
@@ -124,11 +193,7 @@ function state(changes: Partial<BoardState> = {}): BoardState {
     settings: SETTINGS,
     activity: { playing: PLAYING, developing: DEVELOPING },
     updates: updates({ kind: "up_to_date" }),
-    emulators: [
-      { emulator: "retroarch", state: "ready" },
-      { emulator: "dolphin", state: "log_off" },
-      { emulator: "ralibretro", state: "ready" },
-    ],
+    emulators: [emulator("retroarch"), emulator("dolphin", "log_off"), emulator("ralibretro")],
     tab: "presence",
     ...changes,
   };
@@ -172,9 +237,9 @@ export const STATES: Record<string, BoardState> = {
     tab: "popups",
     settings: { ...SETTINGS, show_popups: false },
     emulators: [
-      { emulator: "retroarch", state: "still_open" },
-      { emulator: "dolphin", state: "unknown" },
-      { emulator: "ralibretro", state: "unknown" },
+      emulator("retroarch", "still_open"),
+      emulator("dolphin", "unknown"),
+      emulator("ralibretro", "unknown"),
     ],
   }),
   "G-App": state({ tab: "app", updates: AVAILABLE }),

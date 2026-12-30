@@ -583,3 +583,96 @@ p.caption {
 .row .row-button {
   align-self: center;
 }
+
+.dialog {
+  flex-direction: column;
+  width: 600px;
+  max-width: none;
+  max-height: calc(100% - 48px);
+  padding: 0;
+  overflow: hidden;
+  background: var(--win);
+  border: 1px solid var(--line2);
+  border-radius: 8px;
+  color: var(--text);
+}
+
+.dialog[open] {
+  display: flex;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+.dialog-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px 10px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.dialog-head h2 {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  padding: 16px 20px 20px;
+  overflow-y: auto;
+}
+
+.dialog-body > * {
+  flex: none;
+}
+
+.dialog-small {
+  width: 460px;
+}
+
+.dialog-question {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.setup-path,
+.setup-code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  user-select: text;
+  cursor: text;
+}
+
+.setup-path {
+  margin-bottom: 6px;
+  color: var(--text2);
+}
+
+.setup-done {
+  color: var(--text2);
+  font-size: 12.5px;
+}
+
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text2);
+  font-size: 12.5px;
+  line-height: 1.45;
+}

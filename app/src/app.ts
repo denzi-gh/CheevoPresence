@@ -4,6 +4,7 @@ import { bindAppTab, showAppInfo } from "./app_tab";
 import { backend, type ClearAfter, type Snapshot } from "./backend";
 import { bindSwitches } from "./controls/switch";
 import { element } from "./dom";
+import { closeSetupDialog } from "./emulator_setup";
 import { bindLinks } from "./links";
 import { bindLogs } from "./logs";
 import { bindStatusAction, nowView, type Action } from "./now";
@@ -37,6 +38,7 @@ export async function startApp(): Promise<void> {
   };
 
   const selectTab = bindTabs(element("tabs"), (tab) => {
+    closeSetupDialog();
     if (tab === "tab-logs") {
       void refreshLogs?.();
     } else if (tab === "tab-popups") {

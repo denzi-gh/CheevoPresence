@@ -25,6 +25,26 @@ export type Emulator = "retroarch" | "dolphin" | "ralibretro";
 export interface EmulatorView {
   emulator: Emulator;
   state: "unknown" | "ready" | "log_off" | "still_open";
+  is_open: boolean;
+  program: string | null;
+  log: string | null;
+  files: SetupFile[];
+}
+
+export interface SetupFile {
+  name: string;
+  path: string | null;
+  changes: SetupChange[];
+}
+
+export interface SetupChange {
+  section: string | null;
+  key: string;
+  old: string | null;
+  new: string;
+  is_done: boolean;
+  before: string | null;
+  can_revert: boolean;
 }
 
 export type Link =
@@ -175,5 +195,6 @@ export const backend = {
   testPopup: (sample: PopupSample) => invoke<boolean>("test_popup", { sample }),
   emulators: () => invoke<EmulatorView[]>("emulators"),
   setUpEmulator: (emulator: Emulator) => invoke<void>("set_up_emulator", { emulator }),
+  revertEmulator: (emulator: Emulator) => invoke<void>("revert_emulator", { emulator }),
   installUpdate: () => invoke<void>("install_update"),
 };
