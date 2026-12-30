@@ -64,14 +64,13 @@ describe("the app tab", () => {
   });
 
   it.each([
-    ["windows", "Start with Windows", "Opens in the tray", "following Windows"],
-    ["mac", "Open at login", "Opens in the menu bar", "following macOS"],
-    ["linux", "Start at login", "Opens in the tray", "following your system"],
-  ] as [System, string, string, string][])("speaks the language of %s", async (system, title, sub, theme) => {
+    ["windows", "Start with Windows", "Opens in the tray"],
+    ["mac", "Open at login", "Opens in the menu bar"],
+    ["linux", "Start at login", "Opens in the tray"],
+  ] as [System, string, string][])("speaks the language of %s", async (system, title, sub) => {
     await openWindow("G-App", { info: { version: "2.0.0", system } });
     expect(named("switch", title).dataset.setting).toBe("start_on_boot");
     expect(text("start-on-boot-sub")).toContain(sub);
-    expect(text("theme-sub")).toContain(theme);
   });
 
   it.each([

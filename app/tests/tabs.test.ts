@@ -34,7 +34,7 @@ describe("tabs", () => {
   it("opens on Presence and lists the tabs in the board's order", () => {
     expectSelected("presence");
     const labels = Array.from(document.querySelectorAll('[role="tab"]'), (t) => t.textContent!.trim());
-    expect(labels).toEqual(["Presence", "Account", "App", "Logs"]);
+    expect(labels).toEqual(["Presence", "Account", "Pop-ups", "App", "Logs"]);
   });
 
   it("switches on click, also on the icon inside a tab", () => {

@@ -8,6 +8,14 @@ import { STATES, type BoardState } from "../src/boards/states";
 
 const html = readFileSync("index.html", "utf8");
 
+// jsdom has no showModal and close.
+HTMLDialogElement.prototype.showModal = function () {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close = function () {
+  this.open = false;
+};
+
 export function useWindow(): void {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "setTimeout", "Date"] });

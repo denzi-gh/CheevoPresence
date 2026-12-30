@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::time::Duration;
 
 use reqwest::header::ACCEPT;
@@ -6,11 +7,14 @@ use serde::Serialize;
 use serde_json::{Map, Value};
 
 use super::models::{
-    GameInfo, GameMetadata, PlayerGame, UserActivity, progress_from_user_progress,
+    GameInfo, GameMetadata, PlayerGame, UserActivity, entries, leaderboards,
+    progress_from_user_progress, standings,
 };
 use super::quote;
 use crate::achievements::Progress;
 use crate::config::to_int;
+use crate::leaderboards::{Leaderboard, Standing};
+use crate::popup::Points;
 use crate::secrets::ApiKey;
 
 const V1_URL: &str = "https://retroachievements.org/API";
@@ -18,6 +22,7 @@ const V2_URL: &str = "https://api.retroachievements.org/v2";
 const USER_AGENT: &str = concat!("CheevoPresence/", env!("CARGO_PKG_VERSION"));
 const TIMEOUT: Duration = Duration::from_secs(10);
 const MAX_REDIRECTS: usize = 5;
+const MAX_LEADERBOARDS: u32 = 500;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, thiserror::Error)]
 #[serde(tag = "kind", content = "code", rename_all = "snake_case")]
@@ -112,6 +117,21 @@ impl RaClient {
         Ok(profile.get("Permissions").and_then(to_int))
     }
 
+    pub async fn points(&self, user: &Credentials) -> Result<Points, RaError> {
+        let profile = fetch(self.v1(user, "API_GetUserProfile.php", "u")).await?;
+        let points = |key: &str| {
+            profile
+                .get(key)
+                .and_then(to_int)
+                .and_then(|points| u32::try_from(points).ok())
+                .ok_or(RaError::UnexpectedResponse)
+        };
+        Ok(Points {
+            hardcore: points("TotalPoints")?,
+            softcore: points("TotalSoftcorePoints")?,
+        })
+    }
+
     pub async fn game(&self, user: &Credentials, game_id: u32) -> Result<GameMetadata, RaError> {
         let request = self
             .v1(user, "API_GetGame.php", "z")
@@ -136,6 +156,39 @@ impl RaClient {
             .v1(user, "API_GetGameInfoAndUserProgress.php", "u")
             .query(&[("g", game_id)]);
         Ok(GameInfo::parse(&fetch(request).await?))
+    }
+
+    pub async fn leaderboards(
+        &self,
+        user: &Credentials,
+        game_id: u32,
+    ) -> Result<BTreeMap<u32, Leaderboard>, RaError> {
+        let request = self
+            .v1(user, "API_GetGameLeaderboards.php", "z")
+            .query(&[("i", game_id), ("c", MAX_LEADERBOARDS)]);
+        leaderboards(&fetch(request).await?)
+    }
+
+    pub async fn standings(
+        &self,
+        user: &Credentials,
+        game_id: u32,
+    ) -> Result<BTreeMap<u32, Standing>, RaError> {
+        let request = self
+            .v1(user, "API_GetUserGameLeaderboards.php", "u")
+            .query(&[("i", game_id), ("c", MAX_LEADERBOARDS)]);
+        standings(&fetch(request).await?)
+    }
+
+    pub async fn leaderboard_entries(
+        &self,
+        user: &Credentials,
+        leaderboard_id: u32,
+    ) -> Result<u32, RaError> {
+        let request = self
+            .v1(user, "API_GetLeaderboardEntries.php", "z")
+            .query(&[("i", leaderboard_id), ("c", 1)]);
+        entries(&fetch(request).await?)
     }
 
     async fn player_games(

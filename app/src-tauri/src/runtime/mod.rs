@@ -194,6 +194,12 @@ impl<A: RaApi, S: PresenceSink + 'static> Runtime<A, S> {
         }
     }
 
+    pub fn credentials(&self) -> Option<Credentials> {
+        let username = self.shared.config.borrow().username.clone();
+        let key = self.saved_key()?;
+        (!username.is_empty()).then_some(Credentials { username, key })
+    }
+
     pub fn saved_key(&self) -> Option<ApiKey> {
         lock(&self.key).key().cloned()
     }

@@ -6,6 +6,47 @@ export type PlayMode = "softcore" | "hardcore";
 export type ClearAfter = 3 | 5 | 10 | 30 | 60 | "never";
 export type LogLevel = "error" | "warning" | "info" | "debug";
 export type System = "windows" | "mac" | "linux";
+export type PopupSample =
+  | "hardcore"
+  | "softcore"
+  | "progress"
+  | "challenge"
+  | "challenge_earned"
+  | "challenge_lost"
+  | "challenge_failed"
+  | "leaderboard_started"
+  | "leaderboard_failed"
+  | "leaderboard_submitted"
+  | "tracker";
+export type Corner = "top_left" | "top_right" | "bottom_left" | "bottom_right";
+export type PopupSound = "ps5" | "xbox" | "steam";
+export type Emulator = "retroarch" | "dolphin" | "ralibretro";
+
+export interface EmulatorView {
+  emulator: Emulator;
+  state: "unknown" | "ready" | "log_off" | "still_open";
+  is_open: boolean;
+  program: string | null;
+  log: string | null;
+  files: SetupFile[];
+}
+
+export interface SetupFile {
+  name: string;
+  path: string | null;
+  changes: SetupChange[];
+}
+
+export interface SetupChange {
+  section: string | null;
+  key: string;
+  old: string | null;
+  new: string;
+  is_done: boolean;
+  before: string | null;
+  can_revert: boolean;
+}
+
 export type Link =
   | "ra_settings"
   | "ra_profile"
@@ -73,6 +114,18 @@ export interface Settings {
   interval: number;
   clear_after: ClearAfter;
   start_on_boot: boolean;
+  show_popups: boolean;
+  show_popup_unlocked: boolean;
+  show_popup_progress: boolean;
+  show_popup_challenge: boolean;
+  show_popup_challenge_failed: boolean;
+  show_popup_leaderboard_started: boolean;
+  show_popup_leaderboard_failed: boolean;
+  show_popup_leaderboard_submitted: boolean;
+  show_popup_tracker: boolean;
+  popup_sound: PopupSound;
+  popup_volume: number;
+  popup_corner: Corner;
   theme: Theme;
   log_level: LogLevel;
   schema_version: number;
@@ -139,5 +192,9 @@ export const backend = {
   appInfo: () => invoke<AppInfo>("app_info"),
   updates: () => invoke<Updates>("updates"),
   checkForUpdates: () => invoke<void>("check_for_updates"),
+  testPopup: (sample: PopupSample) => invoke<boolean>("test_popup", { sample }),
+  emulators: () => invoke<EmulatorView[]>("emulators"),
+  setUpEmulator: (emulator: Emulator) => invoke<void>("set_up_emulator", { emulator }),
+  revertEmulator: (emulator: Emulator) => invoke<void>("revert_emulator", { emulator }),
   installUpdate: () => invoke<void>("install_update"),
 };

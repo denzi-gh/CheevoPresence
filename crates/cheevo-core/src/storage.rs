@@ -101,6 +101,10 @@ impl AppPaths {
         self.config_dir.join("state.json")
     }
 
+    pub fn emulators_file(&self) -> PathBuf {
+        self.config_dir.join("emulators.json")
+    }
+
     pub fn key_file(&self) -> PathBuf {
         self.config_dir.join("api-key")
     }

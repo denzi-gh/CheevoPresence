@@ -1,0 +1,421 @@
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+#stage {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+
+#stage[data-corner^="top"] {
+  top: 0;
+  bottom: auto;
+}
+
+#stage[data-corner$="left"] {
+  right: auto;
+  left: 0;
+}
+
+.cards {
+  transition: transform 0.2s ease-out;
+}
+
+#stage.has-hud {
+  --lift: 72px;
+}
+
+#stage.has-hud:has(.progress:not(.leaving)) {
+  --lift: 96px;
+}
+
+#stage.has-hud .cards {
+  transform: translateY(calc(-1 * var(--lift)));
+}
+
+#stage.has-hud[data-corner^="top"] .cards {
+  transform: translateY(var(--lift));
+}
+
+.card {
+  --points: #e8b54a;
+  --width: 408px;
+  --height: 88px;
+  --above: 44px;
+
+  position: absolute;
+  top: calc(-24px - var(--height));
+  left: calc(-24px - var(--width));
+  width: var(--width);
+  height: var(--height);
+  color: #eeebe6;
+  font-family: "Atkinson Hyperlegible Next", sans-serif;
+  line-height: 1.25;
+}
+
+.card.softcore {
+  --points: #d9d3c6;
+}
+
+#stage[data-corner^="top"] .card {
+  top: calc(24px + var(--above));
+}
+
+#stage[data-corner$="left"] .card {
+  left: 24px;
+}
+
+.face {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 100%;
+  padding: 0 16px 0 8px;
+  overflow: hidden;
+  background: #1d1c1a;
+}
+
+.face::before {
+  position: absolute;
+  top: -31px;
+  right: -49px;
+  width: 300px;
+  height: 164.5px;
+  background: #fff;
+  opacity: calc(0.2 + var(--glow, 0) * 0.34);
+  mask:
+    url(../assets/ra.svg) 0 0 / 100% 100% no-repeat,
+    linear-gradient(90deg, #0006, #000 60%);
+  mask-composite: intersect;
+  transform: rotate(-11deg);
+  content: "";
+}
+
+.face > * {
+  position: relative;
+}
+
+.badge {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  image-rendering: pixelated;
+}
+
+.words {
+  flex: 1;
+}
+
+.title {
+  overflow: hidden;
+  font-weight: 700;
+  font-size: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.text {
+  display: -webkit-box;
+  margin-top: 2px;
+  overflow: hidden;
+  color: #c3bdb3;
+  font-size: 13.5px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.points,
+.coin {
+  color: var(--points);
+  font: 700 30px/1.3 "Atkinson Hyperlegible Mono", monospace;
+}
+
+.points {
+  flex: none;
+}
+
+.points.taken {
+  visibility: hidden;
+}
+
+.coin {
+  position: absolute;
+  top: 24px;
+  right: 16px;
+}
+
+.score {
+  position: absolute;
+  top: -44px;
+  left: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: max-content;
+  min-width: 212px;
+  height: 40px;
+  padding: 0 12px;
+  background: #1d1c1a;
+}
+
+.score-kind {
+  flex: none;
+  color: #b1aba2;
+  font-size: 12.5px;
+}
+
+.score-sum {
+  display: flex;
+  height: 28px;
+  font: 700 20px/28px "Atkinson Hyperlegible Mono", monospace;
+}
+
+.score.counting .score-sum {
+  color: var(--points);
+}
+
+.digit {
+  width: 0.6em;
+  height: 1.4em;
+  overflow: hidden;
+}
+
+.reel {
+  white-space: pre;
+  transform: translateY(calc(var(--digit) * -1.4em));
+}
+
+.comma {
+  width: 0.35em;
+  text-indent: -0.1em;
+}
+
+.digit.empty,
+.comma.empty {
+  visibility: hidden;
+  width: 0;
+}
+
+.kind,
+.entries {
+  color: #b1aba2;
+  font-size: 12.5px;
+}
+
+.card.failed,
+.card.started,
+.card.challenge-failed {
+  --above: 0px;
+}
+
+.progress .title,
+.failed .title,
+.submitted .title {
+  display: -webkit-box;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.sprite {
+  flex: none;
+  width: 72px;
+  height: 72px;
+}
+
+.sprite svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.progress .badge {
+  filter: grayscale(1) brightness(0.8);
+}
+
+.bar {
+  position: relative;
+  height: 8px;
+  margin-top: 5px;
+  background: #57534d;
+}
+
+.bar.steps {
+  mask: linear-gradient(90deg, #000 calc(100% - 2px), #0000 0) 0 0 / calc((100% + 2px) / var(--steps)) 100%;
+}
+
+.done,
+.gain {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.done {
+  background: var(--points);
+  transform-origin: 0 0;
+}
+
+.gain {
+  background: #fff;
+}
+
+.count {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  font: 700 18px/1.3 "Atkinson Hyperlegible Mono", monospace;
+}
+
+.now {
+  color: var(--points);
+  text-align: right;
+  font-size: 30px;
+}
+
+.count.long,
+.count.long .now {
+  font-size: 16px;
+}
+
+.rank.reached .place {
+  color: var(--points);
+}
+
+.rank {
+  flex: none;
+  text-align: right;
+}
+
+.place {
+  display: flex;
+  justify-content: flex-end;
+  font: 700 30px/1.4 "Atkinson Hyperlegible Mono", monospace;
+}
+
+.entries {
+  margin-top: -5px;
+  color: #d9d3c6;
+}
+
+.hud {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  flex-flow: row-reverse wrap-reverse;
+  gap: 8px;
+  align-items: flex-start;
+  width: max-content;
+  max-width: 752px;
+  color: #eeebe6;
+  font-family: "Atkinson Hyperlegible Next", sans-serif;
+  line-height: 1.25;
+}
+
+#stage[data-corner^="top"] .hud {
+  top: 24px;
+  bottom: auto;
+  flex-wrap: wrap;
+}
+
+#stage[data-corner$="left"] .hud {
+  right: auto;
+  left: 24px;
+  flex-direction: row;
+}
+
+.challenge,
+.tracker,
+.progress {
+  background: #1d1c1a;
+  animation: appear 0.32s cubic-bezier(0.3, 1.8, 0.5, 1) both;
+}
+
+.challenge {
+  padding: 4px;
+}
+
+.progress {
+  --points: #e8b54a;
+
+  order: 2;
+  width: 408px;
+  height: 88px;
+}
+
+.crossed {
+  position: relative;
+  flex: none;
+}
+
+.challenge .badge,
+.challenge .sprite {
+  width: 56px;
+  height: 56px;
+}
+
+.crossed .badge {
+  display: block;
+  filter: grayscale(var(--grey, 0)) brightness(calc(1 - 0.25 * var(--grey, 0)));
+}
+
+.crossed .sprite {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.tracker {
+  display: flex;
+  order: 1;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px 0 4px;
+}
+
+.tracker .sprite {
+  width: 36px;
+  height: 36px;
+}
+
+.value {
+  font: 700 22px/40px "Atkinson Hyperlegible Mono", monospace;
+  white-space: pre;
+}
+
+.hud .leaving {
+  animation: vanish 0.18s ease-in both;
+}
+
+@keyframes appear {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+
+@keyframes vanish {
+  to {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+}

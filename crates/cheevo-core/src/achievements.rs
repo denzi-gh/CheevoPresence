@@ -27,3 +27,12 @@ pub struct Progress {
     pub earned: u32,
     pub earned_hardcore: u32,
 }
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AchievementDetails {
+    pub unlock: Unlock,
+    pub title: String,
+    pub description: String,
+    pub points: u32,
+    pub badge: Option<String>,
+}

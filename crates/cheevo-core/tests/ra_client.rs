@@ -2,7 +2,9 @@ use std::collections::BTreeMap;
 use std::net::TcpListener;
 use std::time::Duration;
 
-use cheevo_core::achievements::{Achievement, PlayMode, Progress, Unlock};
+use cheevo_core::achievements::{Achievement, AchievementDetails, PlayMode, Progress, Unlock};
+use cheevo_core::leaderboards::{Leaderboard, Standing};
+use cheevo_core::popup::Points;
 use cheevo_core::ra::{
     Credentials, GameInfo, GameMetadata, PlayerGame, RaClient, RaError, UserActivity, latest_mode,
 };
@@ -124,7 +126,7 @@ async fn fetch_games(payload: &Value) -> Result<Vec<PlayerGame>, RaError> {
         .await
 }
 
-async fn all_failures(client: &RaClient) -> [Option<RaError>; 7] {
+async fn all_failures(client: &RaClient) -> [Option<RaError>; 10] {
     let user = user();
     [
         client.user_activity(&user).await.err(),
@@ -134,6 +136,9 @@ async fn all_failures(client: &RaClient) -> [Option<RaError>; 7] {
         client.game(&user, 123).await.err(),
         client.user_progress(&user, 123).await.err(),
         client.game_info(&user, 123).await.err(),
+        client.leaderboards(&user, 123).await.err(),
+        client.standings(&user, 123).await.err(),
+        client.leaderboard_entries(&user, 123).await.err(),
     ]
 }
 
@@ -623,6 +628,9 @@ async fn game_info_lists_achievements_in_display_order() {
                 "DateEarned": "2026-09-24 10:30:00",
                 "DateEarnedHardcore": "2026-09-24 10:30:00",
                 "BadgeName": "00136",
+                "Title": "Key Moment",
+                "Description": "Find the key",
+                "Points": 25,
             },
             "8": {"DisplayOrder": 3, "DateEarned": ""},
         },
@@ -649,6 +657,16 @@ async fn game_info_lists_achievements_in_display_order() {
                 achievement(Unlock::Softcore, Some("250336")),
                 achievement(Unlock::Locked, None),
             ],
+            details: BTreeMap::from([(
+                11,
+                AchievementDetails {
+                    unlock: Unlock::Hardcore,
+                    title: "Key Moment".to_owned(),
+                    description: "Find the key".to_owned(),
+                    points: 25,
+                    badge: Some("00136".to_owned()),
+                },
+            )]),
         }),
         api.client.game_info(&user(), 668).await
     );
@@ -703,15 +721,18 @@ async fn http_errors_are_reported_without_a_second_request() {
         (503, RaError::Status(503)),
     ] {
         let api = Api::answering(ResponseTemplate::new(status)).await;
-        assert_eq!([Some(expected); 7], all_failures(&api.client).await);
-        assert_eq!(7, api.requests().await.len());
+        assert_eq!([Some(expected); 10], all_failures(&api.client).await);
+        assert_eq!(10, api.requests().await.len());
     }
 }
 
 #[tokio::test]
 async fn a_slow_answer_times_out() {
     let api = Api::answering(ResponseTemplate::new(200).set_delay(TIMEOUT * 4)).await;
-    assert_eq!([Some(RaError::Timeout); 7], all_failures(&api.client).await);
+    assert_eq!(
+        [Some(RaError::Timeout); 10],
+        all_failures(&api.client).await
+    );
 }
 
 #[tokio::test]
@@ -722,7 +743,7 @@ async fn an_unreachable_server_is_a_network_error() {
         .unwrap()
         .port();
     let client = client(&format!("http://127.0.0.1:{port}"), REFUSAL_TIMEOUT);
-    assert_eq!([Some(RaError::Network); 7], all_failures(&client).await);
+    assert_eq!([Some(RaError::Network); 10], all_failures(&client).await);
 }
 
 #[tokio::test]
@@ -730,7 +751,7 @@ async fn invalid_json_is_an_unexpected_response() {
     let body = ResponseTemplate::new(200).set_body_string("<html>secret-key</html>");
     let api = Api::answering(body).await;
     assert_eq!(
-        [Some(RaError::UnexpectedResponse); 7],
+        [Some(RaError::UnexpectedResponse); 10],
         all_failures(&api.client).await
     );
 }
@@ -787,4 +808,112 @@ fn errors_read_like_in_1_5_and_never_name_the_key() {
         assert_eq!(text, error.to_string());
     }
     assert!(!format!("{:?}", user()).contains("secret-key"));
+}
+
+#[tokio::test]
+async fn both_scores_come_from_the_profile() {
+    let api = Api::json(&json!({"TotalPoints": 12480, "TotalSoftcorePoints": "1935"})).await;
+    assert_eq!(
+        Ok(Points {
+            hardcore: 12480,
+            softcore: 1935
+        }),
+        api.client.points(&user()).await
+    );
+
+    let api = Api::json(&json!({"TotalPoints": 12480})).await;
+    assert_eq!(
+        Err(RaError::UnexpectedResponse),
+        api.client.points(&user()).await
+    );
+}
+
+#[tokio::test]
+async fn leaderboards_are_requested_all_at_once() {
+    let results = json!([
+        {"ID": 1, "RankAsc": true, "Description": "Be fast", "Format": "MILLISECS"},
+        {"ID": 2, "RankAsc": false, "Description": "Keep time left", "Format": "TIMESECS"},
+        {"ID": 3, "RankAsc": true, "Description": null, "Format": "VALUE"},
+        {"RankAsc": true, "Description": "Nameless", "Format": "TIME"},
+    ]);
+    let api = Api::json(&json!({"Count": 4, "Total": 4, "Results": results})).await;
+    let leaderboard = |description: &str, is_race| Leaderboard {
+        description: description.to_owned(),
+        is_race,
+        rank: None,
+    };
+    assert_eq!(
+        Ok(BTreeMap::from([
+            (1, leaderboard("Be fast", true)),
+            (2, leaderboard("Keep time left", false)),
+            (3, leaderboard("", false)),
+        ])),
+        api.client.leaderboards(&user(), 14402).await
+    );
+    let (path, parameters, _) = api.only_request().await;
+    assert_eq!("/API/API_GetGameLeaderboards.php", path);
+    assert_eq!(
+        query(&[
+            ("z", "user"),
+            ("y", "secret-key"),
+            ("i", "14402"),
+            ("c", "500")
+        ]),
+        parameters
+    );
+}
+
+#[tokio::test]
+async fn standings_skip_entries_without_a_rank() {
+    let entry = |id: u32, rank: Value| {
+        json!({"ID": id, "RankAsc": true, "UserEntry": {
+            "User": "user", "Score": 12620, "FormattedScore": "2:06.20", "Rank": rank,
+        }})
+    };
+    let results = [
+        entry(19062, json!(2)),
+        entry(19063, json!(0)),
+        entry(19064, Value::Null),
+    ];
+    let api = Api::json(&json!({"Count": 3, "Total": 3, "Results": results})).await;
+    let standing = Standing {
+        score: 12620,
+        rank: 2,
+        lower_is_better: true,
+    };
+    assert_eq!(
+        Ok(BTreeMap::from([(19062, standing)])),
+        api.client.standings(&user(), 14402).await
+    );
+    let (path, parameters, _) = api.only_request().await;
+    assert_eq!("/API/API_GetUserGameLeaderboards.php", path);
+    assert_eq!(
+        query(&[
+            ("u", "user"),
+            ("y", "secret-key"),
+            ("i", "14402"),
+            ("c", "500")
+        ]),
+        parameters
+    );
+}
+
+#[tokio::test]
+async fn the_size_of_a_leaderboard_needs_only_one_entry() {
+    let api = Api::json(&json!({"Count": 1, "Total": 1287, "Results": []})).await;
+    assert_eq!(
+        Ok(1287),
+        api.client.leaderboard_entries(&user(), 104370).await
+    );
+    let (path, parameters, _) = api.only_request().await;
+    assert_eq!("/API/API_GetLeaderboardEntries.php", path);
+    assert_eq!(
+        query(&[
+            ("z", "user"),
+            ("y", "secret-key"),
+            ("i", "104370"),
+            ("c", "1")
+        ]),
+        parameters
+    );
 }

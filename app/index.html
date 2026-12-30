@@ -17,6 +17,10 @@
         <polyline points="16 18 22 12 16 6" />
         <polyline points="8 6 2 12 8 18" />
       </symbol>
+      <symbol id="icon-settings" viewBox="0 0 24 24">
+        <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
     </svg>
 
     <aside class="now" aria-label="Now playing">
@@ -66,6 +70,17 @@
           </svg>
           Account
           <span id="account-attention" class="attention" role="img" aria-label="needs attention" hidden></span>
+        </button>
+        <button type="button" role="tab" class="tab" id="tab-popups" aria-controls="panel-popups" aria-selected="false" hidden>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 21h8" />
+            <path d="M12 17v4" />
+            <path d="M7 4h10v5a5 5 0 0 1-10 0z" />
+            <path d="M7 5H4v2a3 3 0 0 0 3 3" />
+            <path d="M17 5h3v2a3 3 0 0 1-3 3" />
+            <path d="M12 14v3" />
+          </svg>
+          Pop-ups
         </button>
         <button type="button" role="tab" class="tab" id="tab-app" aria-controls="panel-app" aria-selected="false">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -254,6 +269,178 @@
         <p id="key-note" class="caption signed-in"></p>
       </div>
 
+      <div role="tabpanel" class="panel" id="panel-popups" aria-labelledby="tab-popups" hidden>
+        <section aria-labelledby="popups-heading">
+          <div class="section-row"><h2 id="popups-heading">Achievement pop-ups</h2></div>
+          <div class="group">
+            <div class="row">
+              <div class="row-text">
+                <div class="row-title" id="show-popups-title">Show pop-ups over the game</div>
+                <div class="row-sub" id="show-popups-sub">Shows unlocks and leaderboard attempts live from RetroArch, Dolphin and RALibretro</div>
+              </div>
+              <button type="button" role="switch" class="switch" data-setting="show_popups" aria-checked="false" aria-labelledby="show-popups-title" aria-describedby="show-popups-sub"></button>
+            </div>
+            <div class="row">
+              <div class="row-text">
+                <label class="row-title" for="popup-corner">Corner</label>
+                <div class="row-sub" id="popup-corner-sub">Where the pop-up sits in the game window</div>
+              </div>
+              <div class="select">
+                <select id="popup-corner" aria-describedby="popup-corner-sub">
+                  <option value="bottom_right">Bottom right</option>
+                  <option value="bottom_left">Bottom left</option>
+                  <option value="top_right">Top right</option>
+                  <option value="top_left">Top left</option>
+                </select>
+                <svg class="select-arrow" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+              </div>
+            </div>
+            <div class="row">
+              <div class="row-text">
+                <label class="row-title" for="popup-sound">Sound</label>
+                <div class="row-sub" id="popup-sound-sub">What you hear when a pop-up shows</div>
+              </div>
+              <div class="select">
+                <select id="popup-sound" aria-describedby="popup-sound-sub">
+                  <option value="ps5">PS5 Style</option>
+                  <option value="xbox">XBOX Style</option>
+                  <option value="steam">Steam Style</option>
+                </select>
+                <svg class="select-arrow" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+              </div>
+            </div>
+            <div class="row">
+              <div class="row-text">
+                <div class="row-title">Volume</div>
+              </div>
+              <div id="popup-volume" class="stepper" role="group" aria-label="Pop-up volume">
+                <button type="button" data-step="down" aria-label="Quieter">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12" /></svg>
+                </button>
+                <span class="stepper-value" aria-live="polite"></span>
+                <button type="button" data-step="up" aria-label="Louder">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section aria-labelledby="emulators-heading">
+          <div class="section-row"><h2 id="emulators-heading">Emulators</h2></div>
+          <div class="group">
+            <div class="row">
+              <div class="row-text" aria-live="polite">
+                <div class="row-title">RetroArch</div>
+                <div class="row-sub" id="retroarch-state">Checking…</div>
+              </div>
+              <button type="button" id="retroarch-set-up" class="button row-button" aria-label="Set up RetroArch" aria-haspopup="dialog" hidden>Set up</button>
+              <button type="button" id="retroarch-settings" class="icon-button" aria-label="RetroArch setup" aria-haspopup="dialog">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-settings" /></svg>
+              </button>
+            </div>
+            <div class="row">
+              <div class="row-text" aria-live="polite">
+                <div class="row-title">Dolphin</div>
+                <div class="row-sub" id="dolphin-state">Checking…</div>
+              </div>
+              <button type="button" id="dolphin-set-up" class="button row-button" aria-label="Set up Dolphin" aria-haspopup="dialog" hidden>Set up</button>
+              <button type="button" id="dolphin-settings" class="icon-button" aria-label="Dolphin setup" aria-haspopup="dialog">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-settings" /></svg>
+              </button>
+            </div>
+            <div class="row">
+              <div class="row-text" aria-live="polite">
+                <div class="row-title">RALibretro</div>
+                <div class="row-sub" id="ralibretro-state">Checking…</div>
+              </div>
+              <button type="button" id="ralibretro-set-up" class="button row-button" aria-label="Set up RALibretro" aria-haspopup="dialog" hidden>Set up</button>
+              <button type="button" id="ralibretro-settings" class="icon-button" aria-label="RALibretro setup" aria-haspopup="dialog">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-settings" /></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+        <section aria-labelledby="popup-settings-toggle">
+          <h2 class="fold">
+            <button type="button" id="popup-settings-toggle" aria-expanded="false" aria-controls="popup-settings">
+              Pop-Up Settings
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+            </button>
+          </h2>
+          <div id="popup-settings" hidden>
+            <div id="popup-rows" class="group">
+              <div class="row">
+                <div class="row-text">
+                  <div class="row-title" id="show-popup-unlocked-title">Achievement unlock</div>
+                  <div class="row-sub" id="show-popup-unlocked-sub">Pops up when you unlock an achievement</div>
+                </div>
+                <button type="button" class="button row-button" data-sample="hardcore">Hardcore</button>
+                <button type="button" class="button row-button" data-sample="softcore">Softcore</button>
+                <button type="button" role="switch" class="switch" data-setting="show_popup_unlocked" aria-checked="false" aria-labelledby="show-popup-unlocked-title" aria-describedby="show-popup-unlocked-sub"></button>
+              </div>
+              <div class="row" hidden>
+                <div class="row-text">
+                  <div class="row-title" id="show-popup-progress-title">Progress counter</div>
+                  <div class="row-sub" id="show-popup-progress-sub">Counts up with each step, like 4/10 enemies, and stays while you keep going</div>
+                </div>
+                <button type="button" class="button row-button" data-sample="progress" aria-label="Test progress counter">Count up</button>
+                <button type="button" role="switch" class="switch" data-setting="show_popup_progress" aria-checked="false" aria-labelledby="show-popup-progress-title" aria-describedby="show-popup-progress-sub"></button>
+              </div>
+              <div class="row" id="challenge-row" hidden>
+                <div class="row-text">
+                  <div class="row-title" id="show-popup-challenge-title">Challenge indicator</div>
+                  <div class="row-sub" id="show-popup-challenge-sub">Badge that stays while a challenge can still be earned</div>
+                </div>
+                <button type="button" class="button row-button" data-sample="challenge" aria-label="Test challenge indicator">Test</button>
+                <button type="button" class="button row-button" data-sample="challenge_lost" aria-label="Fail the challenge" hidden>Fail</button>
+                <button type="button" class="button row-button" data-sample="challenge_earned" aria-label="Earn the challenge" hidden>Earn</button>
+                <button type="button" role="switch" class="switch" data-setting="show_popup_challenge" aria-checked="false" aria-labelledby="show-popup-challenge-title" aria-describedby="show-popup-challenge-sub"></button>
+              </div>
+              <div class="row" hidden>
+                <div class="row-text">
+                  <div class="row-title" id="show-popup-challenge-failed-title">Challenge failed</div>
+                  <div class="row-sub" id="show-popup-challenge-failed-sub">Pops up when a challenge can't be earned any more</div>
+                </div>
+                <button type="button" class="button row-button" data-sample="challenge_failed" aria-label="Test challenge failed">Test</button>
+                <button type="button" role="switch" class="switch" data-setting="show_popup_challenge_failed" aria-checked="false" aria-labelledby="show-popup-challenge-failed-title" aria-describedby="show-popup-challenge-failed-sub"></button>
+              </div>
+              <div class="row">
+                <div class="row-text">
+                  <div class="row-title" id="show-popup-leaderboard-started-title">Leaderboard started</div>
+                  <div class="row-sub" id="show-popup-leaderboard-started-sub">Pops up when an attempt begins</div>
+                </div>
+                <button type="button" class="button row-button" data-sample="leaderboard_started" aria-label="Test leaderboard started">Test</button>
+                <button type="button" role="switch" class="switch" data-setting="show_popup_leaderboard_started" aria-checked="false" aria-labelledby="show-popup-leaderboard-started-title" aria-describedby="show-popup-leaderboard-started-sub"></button>
+              </div>
+              <div class="row">
+                <div class="row-text">
+                  <div class="row-title" id="show-popup-leaderboard-failed-title">Leaderboard failed</div>
+                  <div class="row-sub" id="show-popup-leaderboard-failed-sub">Pops up when an attempt is cancelled</div>
+                </div>
+                <button type="button" class="button row-button" data-sample="leaderboard_failed" aria-label="Test leaderboard failed">Test</button>
+                <button type="button" role="switch" class="switch" data-setting="show_popup_leaderboard_failed" aria-checked="false" aria-labelledby="show-popup-leaderboard-failed-title" aria-describedby="show-popup-leaderboard-failed-sub"></button>
+              </div>
+              <div class="row">
+                <div class="row-text">
+                  <div class="row-title" id="show-popup-leaderboard-submitted-title">Leaderboard submitted</div>
+                  <div class="row-sub" id="show-popup-leaderboard-submitted-sub">Pops up with your score and your rank</div>
+                </div>
+                <button type="button" class="button row-button" data-sample="leaderboard_submitted" aria-label="Test leaderboard submitted">Test</button>
+                <button type="button" role="switch" class="switch" data-setting="show_popup_leaderboard_submitted" aria-checked="false" aria-labelledby="show-popup-leaderboard-submitted-title" aria-describedby="show-popup-leaderboard-submitted-sub"></button>
+              </div>
+              <div class="row">
+                <div class="row-text">
+                  <div class="row-title" id="show-popup-tracker-title">Leaderboard tracker <span class="tag">Experimental</span></div>
+                  <div class="row-sub" id="show-popup-tracker-sub">Live time of an attempt. Not accurate yet, it can differ from the game's own time.</div>
+                </div>
+                <button type="button" class="button row-button" data-sample="tracker" aria-label="Test leaderboard tracker" aria-pressed="false">Test</button>
+                <button type="button" role="switch" class="switch" data-setting="show_popup_tracker" aria-checked="false" aria-labelledby="show-popup-tracker-title" aria-describedby="show-popup-tracker-sub"></button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
       <div role="tabpanel" class="panel" id="panel-app" aria-labelledby="tab-app" hidden>
         <section aria-labelledby="general-heading">
           <div class="section-row"><h2 id="general-heading">General</h2></div>
@@ -268,10 +455,9 @@
             <div class="row">
               <div class="row-text">
                 <label class="row-title" for="theme">Theme</label>
-                <div class="row-sub" id="theme-sub">System uses Paper or Graphite, following Windows</div>
               </div>
               <div class="select">
-                <select id="theme" aria-describedby="theme-sub">
+                <select id="theme">
                   <option value="system">System</option>
                   <option value="graphite" selected>Graphite</option>
                   <option value="paper">Paper</option>
@@ -378,5 +564,52 @@
         <div class="caption">cheevo.log, rotated at 2 MB, the last 5 files are kept. Keys and passwords are always redacted.</div>
       </div>
     </main>
+
+    <dialog id="emulator-setup" class="dialog" aria-labelledby="emulator-setup-title">
+      <header class="dialog-head">
+        <h2 id="emulator-setup-title"></h2>
+        <button type="button" id="emulator-setup-close" class="icon-button" aria-label="Close">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18" /><line x1="18" y1="6" x2="6" y2="18" /></svg>
+        </button>
+      </header>
+      <div id="emulator-setup-body" class="dialog-body">
+        <div class="group">
+          <div class="row">
+            <div class="row-text" aria-live="polite">
+              <div class="row-title" id="emulator-setup-state"></div>
+              <div class="row-sub setup-code" id="emulator-setup-program" hidden></div>
+            </div>
+            <button type="button" id="emulator-setup-revert" class="button row-button" aria-haspopup="dialog" hidden>Revert</button>
+            <button type="button" id="emulator-setup-run" class="button button-primary row-button" aria-haspopup="dialog" hidden>Set up</button>
+          </div>
+          <div class="row" id="emulator-setup-log-row" hidden>
+            <div class="row-text">
+              <div class="row-title">Log</div>
+              <div class="row-sub setup-code" id="emulator-setup-log"></div>
+            </div>
+          </div>
+        </div>
+        <p id="emulator-setup-problem" class="alert" role="alert" hidden></p>
+        <section aria-labelledby="emulator-setup-changes-heading">
+          <div class="section-row"><h2 id="emulator-setup-changes-heading">Changes</h2></div>
+          <div id="emulator-setup-files" class="column"></div>
+        </section>
+        <section aria-labelledby="emulator-setup-notes-heading">
+          <div class="section-row"><h2 id="emulator-setup-notes-heading">Notes</h2></div>
+          <ul id="emulator-setup-notes" class="notes"></ul>
+        </section>
+      </div>
+    </dialog>
+
+    <dialog id="setup-confirm" class="dialog dialog-small" aria-labelledby="setup-confirm-title">
+      <div class="dialog-body">
+        <h2 id="setup-confirm-title" class="dialog-question"></h2>
+        <div id="setup-confirm-changes" class="group"></div>
+        <div class="dialog-actions">
+          <button type="button" id="setup-confirm-cancel" class="button">Cancel</button>
+          <button type="button" id="setup-confirm-run" class="button button-primary">Change settings</button>
+        </div>
+      </div>
+    </dialog>
   </body>
 </html>

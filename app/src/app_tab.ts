@@ -4,19 +4,18 @@ import { element, setText } from "./dom";
 import type { SettingsStore } from "./settings";
 import { applyTheme, type Theme } from "./theme";
 
-const INTERVAL = { min: 45, max: 120, step: 15 };
+const INTERVAL = { min: 45, max: 120, step: 15, unit: " s" };
 
-const TEXTS: Record<System, { autostart: string; tray: string; system: string }> = {
-  windows: { autostart: "Start with Windows", tray: "tray", system: "Windows" },
-  mac: { autostart: "Open at login", tray: "menu bar", system: "macOS" },
-  linux: { autostart: "Start at login", tray: "tray", system: "your system" },
+const TEXTS: Record<System, { autostart: string; tray: string }> = {
+  windows: { autostart: "Start with Windows", tray: "tray" },
+  mac: { autostart: "Open at login", tray: "menu bar" },
+  linux: { autostart: "Start at login", tray: "tray" },
 };
 
 export function showAppInfo({ system }: AppInfo): void {
-  const { autostart, tray, system: name } = TEXTS[system];
+  const { autostart, tray } = TEXTS[system];
   setText("start-on-boot-title", autostart);
   setText("start-on-boot-sub", `Opens in the ${tray} and reconnects with your saved account`);
-  setText("theme-sub", `System uses Paper or Graphite, following ${name}`);
 }
 
 export function bindAppTab(store: SettingsStore): void {

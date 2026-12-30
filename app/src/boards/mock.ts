@@ -51,9 +51,12 @@ export function mockBackend(
         case "log_lines":
           return LOG_LINES;
         case "open_logs":
+        case "test_popup":
           return true;
         case "app_info":
           return info;
+        case "emulators":
+          return state.emulators;
         case "updates":
           return state.updates;
         default:

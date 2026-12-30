@@ -1,11 +1,13 @@
-use cheevo_core::config::{ClearAfter, Config, LogLevel, SCHEMA_VERSION, Theme};
+use cheevo_core::config::{
+    ClearAfter, Config, Corner, LogLevel, PopupSound, SCHEMA_VERSION, Theme,
+};
 use serde_json::{Value, json};
 
 fn config(raw: Value) -> Config {
     Config::from(raw)
 }
 
-const FLAGS: [(&str, bool); 9] = [
+const FLAGS: [(&str, bool); 18] = [
     ("show_profile_button", true),
     ("show_gamepage_button", true),
     ("show_achievement_progress", true),
@@ -15,6 +17,15 @@ const FLAGS: [(&str, bool); 9] = [
     ("use_retroachievements_developer_titles", true),
     ("show_developer_sets_button", true),
     ("start_on_boot", false),
+    ("show_popups", false),
+    ("show_popup_unlocked", true),
+    ("show_popup_progress", false),
+    ("show_popup_challenge", false),
+    ("show_popup_challenge_failed", false),
+    ("show_popup_leaderboard_started", true),
+    ("show_popup_leaderboard_failed", true),
+    ("show_popup_leaderboard_submitted", true),
+    ("show_popup_tracker", false),
 ];
 
 fn flag(raw: Value, key: &str) -> bool {
@@ -167,4 +178,47 @@ fn unknown_theme_and_log_level_use_the_defaults() {
     let parsed = config(json!({"theme": "system", "log_level": "warning"}));
     assert_eq!(Theme::System, parsed.theme);
     assert_eq!(LogLevel::Warning, parsed.log_level);
+}
+
+#[test]
+fn the_popup_volume_stays_between_0_and_100() {
+    for (raw, expected) in [
+        (json!(0), 0),
+        (json!("45"), 45),
+        (json!(-5), 0),
+        (json!(900), 100),
+        (json!(null), 70),
+    ] {
+        assert_eq!(
+            expected,
+            config(json!({ "popup_volume": raw })).popup_volume
+        );
+    }
+}
+
+#[test]
+fn an_unknown_popup_sound_becomes_the_steam_one() {
+    for (raw, expected) in [
+        (json!("ps5"), PopupSound::Ps5),
+        (json!("xbox"), PopupSound::Xbox),
+        (json!("steam"), PopupSound::Steam),
+        (json!("flute"), PopupSound::Steam),
+        (json!(null), PopupSound::Steam),
+    ] {
+        assert_eq!(expected, config(json!({ "popup_sound": raw })).popup_sound);
+    }
+}
+
+#[test]
+fn an_unknown_corner_becomes_the_lower_right_one() {
+    for (raw, expected) in [
+        (json!("top_left"), Corner::TopLeft),
+        (json!("middle"), Corner::BottomRight),
+        (json!(null), Corner::BottomRight),
+    ] {
+        assert_eq!(
+            expected,
+            config(json!({ "popup_corner": raw })).popup_corner
+        );
+    }
 }
