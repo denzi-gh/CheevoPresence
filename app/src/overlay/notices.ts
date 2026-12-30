@@ -62,7 +62,7 @@ export class FailedView implements View {
 
   constructor(parent: HTMLElement, title: string, times: Times) {
     this.#times = times;
-    this.#root = add(parent, "card small failed");
+    this.#root = add(parent, "card failed");
     this.#face = add(this.#root, "face");
     this.#cross = new Sprite(this.#face);
     addWords(this.#face, "Leaderboard failed", title, "");

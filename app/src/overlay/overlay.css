@@ -34,12 +34,20 @@ body {
   transition: transform 0.2s ease-out;
 }
 
+#stage.has-hud {
+  --lift: 72px;
+}
+
+#stage.has-hud:has(.progress:not(.leaving)) {
+  --lift: 96px;
+}
+
 #stage.has-hud .cards {
-  transform: translateY(-72px);
+  transform: translateY(calc(-1 * var(--lift)));
 }
 
 #stage.has-hud[data-corner^="top"] .cards {
-  transform: translateY(72px);
+  transform: translateY(var(--lift));
 }
 
 .card {
@@ -56,7 +64,6 @@ body {
   color: #eeebe6;
   font-family: "Atkinson Hyperlegible Next", sans-serif;
   line-height: 1.25;
-  will-change: transform, opacity;
 }
 
 .card.softcore {
@@ -191,7 +198,6 @@ body {
 .reel {
   white-space: pre;
   transform: translateY(calc(var(--digit) * -1.4em));
-  will-change: transform;
 }
 
 .comma {
@@ -211,36 +217,10 @@ body {
   font-size: 12.5px;
 }
 
-.card.small,
+.card.failed,
 .card.started,
 .card.challenge-failed {
   --above: 0px;
-}
-
-.card.small {
-  --width: 320px;
-  --height: 64px;
-}
-
-.small .face {
-  gap: 12px;
-}
-
-.small .face::before {
-  top: -22px;
-  right: -36px;
-  width: 218px;
-  height: 119.5px;
-}
-
-.small .badge,
-.small .sprite {
-  width: 48px;
-  height: 48px;
-}
-
-.small .title {
-  font-size: 16px;
 }
 
 .progress .title,
@@ -262,11 +242,6 @@ body {
   display: block;
   width: 100%;
   height: 100%;
-}
-
-.progress .title {
-  font-size: 15px;
-  line-height: 1.2;
 }
 
 .progress .badge {
@@ -382,8 +357,8 @@ body {
   --points: #e8b54a;
 
   order: 2;
-  width: 320px;
-  height: 64px;
+  width: 408px;
+  height: 88px;
 }
 
 .crossed {

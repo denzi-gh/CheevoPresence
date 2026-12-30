@@ -56,7 +56,7 @@ export class Hud {
       return;
     }
     this.#progress?.node.remove();
-    const node = this.#add("progress small");
+    const node = this.#add("progress");
     const shown = { node, counter: new ProgressCounter(node, progress) };
     this.#progress = shown;
     await shown.counter.play();
